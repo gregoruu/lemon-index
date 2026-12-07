@@ -1,6 +1,8 @@
 package ee.lemonindex.ingestion;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -8,11 +10,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Stream;
 
 import ee.lemonindex.TestcontainersConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -69,13 +75,39 @@ class InspectionImporterTests {
 	void importingAnotherYearKeepsOtherYears() throws IOException {
 		importer.importFile(sampleFile());
 
-		ImportResult result = importer.importFile(file(HEADER,
+		ImportResult result = importer.importFile(file(List.of(HEADER,
 				"BSN Auto OÜ,MM,0878,2024-03,KORRALINE,KORRAS,,1,2010,TOYOTA,AVENSIS,M1,UNIVERSAAL",
-				"BSN Auto OÜ,MM,0878,2024-04,KORRALINE,KORRAS,,2,2012,FORD,FOCUS,M1,LUUKPÄRA"));
+				"BSN Auto OÜ,MM,0878,2024-04,KORRALINE,KORRAS,,2,2012,FORD,FOCUS,M1,LUUKPÄRA")));
 
 		assertThat(result.year()).isEqualTo(2024);
 		assertThat(countRows(2024)).isEqualTo(2);
 		assertThat(countRows(2025)).isEqualTo(13);
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("invalidFiles")
+	void failedImportChangesNothing(String problem, List<String> lines, String expectedError) throws IOException {
+		importer.importFile(sampleFile());
+		List<InspectionRow> before = allRows();
+		Path file = file(lines);
+
+		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining(expectedError);
+		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(before);
+	}
+
+	static Stream<Arguments> invalidFiles() {
+		String row = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN";
+		return Stream.of(
+				arguments("wrong header", List.of(HEADER.replace("MARK,MUDEL", "MUDEL,MARK"), row),
+						"column name mismatch in header line"),
+				arguments("empty file", List.of(), "wrong number of fields in header line"),
+				arguments("header only", List.of(HEADER), "has no rows"),
+				arguments("two years", List.of(HEADER, row, row.replace("2025-10", "2024-12")),
+						"must have rows from exactly one year, found [2024, 2025]"),
+				arguments("abc as first registration year", List.of(HEADER, row.replace("2002", "abc")),
+						"invalid input syntax for type smallint: \"abc\""),
+				arguments("abc as inspection year", List.of(HEADER, row.replace("2025-10", "abc-10")),
+						"invalid input syntax for type date: \"abc-10-01\""));
 	}
 
 	Path sampleFile() {
@@ -87,8 +119,8 @@ class InspectionImporterTests {
 		}
 	}
 
-	Path file(String... lines) throws IOException {
-		return Files.write(tempDir.resolve("yv.csv"), List.of(lines));
+	Path file(List<String> lines) throws IOException {
+		return Files.write(tempDir.resolve("yv.csv"), lines);
 	}
 
 	long countRows(int year) {
@@ -96,6 +128,10 @@ class InspectionImporterTests {
 			.param(year)
 			.query(Long.class)
 			.single();
+	}
+
+	List<InspectionRow> allRows() {
+		return jdbcClient.sql("select * from inspection").query(InspectionRow.class).list();
 	}
 
 	InspectionRow row(int vehicleId) {

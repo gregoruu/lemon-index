@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.postgresql.PGConnection;
 import org.springframework.jdbc.core.ConnectionCallback;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class InspectionImporter {
 
+	// Column names equal the file header, so COPY with HEADER MATCH rejects any other header.
 	private static final String CREATE_STAGING_TABLE = """
 			create temporary table inspection_staging (
 			    "TEHNOYLEVAATUSPUNKT" text,
@@ -35,7 +37,7 @@ public class InspectionImporter {
 			""";
 
 	private static final String COPY_INTO_STAGING = """
-			copy inspection_staging from stdin with (format csv, header true, encoding 'UTF8')
+			copy inspection_staging from stdin with (format csv, header match, encoding 'UTF8')
 			""";
 
 	private static final String SELECT_YEARS = """
@@ -80,7 +82,14 @@ public class InspectionImporter {
 	public ImportResult importFile(Path file) {
 		jdbcClient.sql(CREATE_STAGING_TABLE).update();
 		long rowsInFile = copyIntoStaging(file);
-		int year = jdbcClient.sql(SELECT_YEARS).query(Integer.class).single();
+		if (rowsInFile == 0) {
+			throw new IllegalArgumentException(file + " has no rows");
+		}
+		List<Integer> years = jdbcClient.sql(SELECT_YEARS).query(Integer.class).list();
+		if (years.size() != 1 || years.getFirst() == null) {
+			throw new IllegalArgumentException(file + " must have rows from exactly one year, found " + years);
+		}
+		int year = years.getFirst();
 		jdbcClient.sql(DELETE_YEAR).param("year", year).update();
 		int rowsImported = jdbcClient.sql(INSERT_PASSENGER_CARS).update();
 		jdbcClient.sql("analyze inspection").update();
