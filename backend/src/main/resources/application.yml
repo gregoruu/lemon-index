@@ -5,6 +5,10 @@ spring:
     password: ${DB_PASSWORD:lemon}
 
 management:
+  endpoint:
+    health:
+      probes:
+        enabled: false
   endpoints:
     web:
       exposure:
