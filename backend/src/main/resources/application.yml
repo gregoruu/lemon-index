@@ -3,3 +3,11 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/lemonindex}
     username: ${DB_USER:lemon}
     password: ${DB_PASSWORD:lemon}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
