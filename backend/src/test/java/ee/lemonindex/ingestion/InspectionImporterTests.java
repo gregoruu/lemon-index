@@ -120,9 +120,14 @@ class InspectionImporterTests {
 
 		ImportResult result = importer.importFile(file(List.of(HEADER,
 				"BSN Auto OÜ,MM,0878,2024-03,KORRALINE,KORRAS,,1,2010,TOYOTA,AVENSIS,M1,UNIVERSAAL",
-				"BSN Auto OÜ,MM,0878,2024-04,KORRALINE,KORRAS,,2,2012,FORD,FOCUS,M1,LUUKPÄRA")));
+				"BSN Auto OÜ,MM,0878,2024-12,KORRALINE,KORRAS,,2,2012,FORD,FOCUS,M1,LUUKPÄRA")));
 
 		assertThat(result.year()).isEqualTo(2024);
+		assertThat(countRows(2024)).isEqualTo(2);
+		assertThat(countRows(2025)).isEqualTo(13);
+
+		importer.importFile(sampleFile());
+
 		assertThat(countRows(2024)).isEqualTo(2);
 		assertThat(countRows(2025)).isEqualTo(13);
 	}
