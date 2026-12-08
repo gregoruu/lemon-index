@@ -172,7 +172,7 @@ class InspectionImporterTests {
 		String headerWithMakeAndModelSwapped = HEADER.replace("MARK,MUDEL", "MUDEL,MARK");
 		Path file = file(List.of(headerWithMakeAndModelSwapped, VALID_ROW));
 
-		assertImportFailsAndChangesNothing(file, "unexpected header");
+		assertImportFailsAndChangesNothing(file, "Mismatched header column #10: expected \"MARK\", actual \"MUDEL\"");
 	}
 
 	@Test
@@ -180,7 +180,7 @@ class InspectionImporterTests {
 		importer.importFile(sampleFile());
 		Path file = file(List.of());
 
-		assertImportFailsAndChangesNothing(file, "unexpected header []");
+		assertImportFailsAndChangesNothing(file, "Missing header column #1, expecting \"TEHNOYLEVAATUSPUNKT\"");
 	}
 
 	@Test
@@ -206,7 +206,7 @@ class InspectionImporterTests {
 		String rowWithInvalidYear = VALID_ROW.replace(",2002,", ",abc,");
 		Path file = file(List.of(HEADER, rowWithInvalidYear));
 
-		assertImportFailsAndChangesNothing(file, "line 2: For input string: \"abc\"");
+		assertImportFailsAndChangesNothing(file, "from String \"abc\"", "line: 2");
 	}
 
 	@Test
@@ -215,7 +215,7 @@ class InspectionImporterTests {
 		String rowWithInvalidMonth = VALID_ROW.replace("2025-10", "abc-10");
 		Path file = file(List.of(HEADER, rowWithInvalidMonth));
 
-		assertImportFailsAndChangesNothing(file, "line 2: Text 'abc-10' could not be parsed");
+		assertImportFailsAndChangesNothing(file, "Text 'abc-10' could not be parsed", "line: 2");
 	}
 
 	@Test
@@ -224,7 +224,7 @@ class InspectionImporterTests {
 		String rowWithoutMonth = VALID_ROW.replace("2025-10", "");
 		Path file = file(List.of(HEADER, VALID_ROW, rowWithoutMonth));
 
-		assertImportFailsAndChangesNothing(file, "line 3: no YV_KUUPAEV");
+		assertImportFailsAndChangesNothing(file, "Invalid `null` value encountered for property \"YV_KUUPAEV\"", "line: 3");
 	}
 
 	@Test
@@ -237,13 +237,22 @@ class InspectionImporterTests {
 	}
 
 	@Test
-	void rejectsARowWithTheWrongNumberOfValues() throws IOException {
+	void rejectsARowWithTooFewValues() throws IOException {
 		importer.importFile(sampleFile());
 		String lineWithOneValue = "\\.";
 		String rowFromNovember = VALID_ROW.replace("2025-10", "2025-11");
 		Path file = file(List.of(HEADER, VALID_ROW, lineWithOneValue, rowFromNovember));
 
-		assertImportFailsAndChangesNothing(file, "line 3: expected 13 values, found 1");
+		assertImportFailsAndChangesNothing(file, "Not enough column values: expected 13, found 1");
+	}
+
+	@Test
+	void rejectsARowWithTooManyValues() throws IOException {
+		importer.importFile(sampleFile());
+		String rowWithExtraValue = VALID_ROW + ",X";
+		Path file = file(List.of(HEADER, VALID_ROW, rowWithExtraValue));
+
+		assertImportFailsAndChangesNothing(file, "Too many entries: expected at most 13", "line: 3");
 	}
 
 	@Test
@@ -252,7 +261,7 @@ class InspectionImporterTests {
 		String rowWithUnclosedQuote = VALID_ROW.replace(",MM,", ",\"MM,");
 		Path file = file(List.of(HEADER, VALID_ROW, rowWithUnclosedQuote));
 
-		assertImportFailsAndChangesNothing(file, "EOF reached before encapsulated token finished");
+		assertImportFailsAndChangesNothing(file, "Missing closing quote for value");
 	}
 
 	@Test
@@ -263,13 +272,13 @@ class InspectionImporterTests {
 		Path file = tempDir.resolve("yv.csv");
 		Files.write(file, latin1Content);
 
-		assertImportFailsAndChangesNothing(file, "is not valid UTF-8");
+		assertImportFailsAndChangesNothing(file, file + ": ", "does not look like UTF-8");
 	}
 
-	void assertImportFailsAndChangesNothing(Path file, String expectedMessage) {
+	void assertImportFailsAndChangesNothing(Path file, String... expectedMessageParts) {
 		List<InspectionRow> rowsBefore = allRows();
 
-		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining(expectedMessage);
+		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContainingAll(expectedMessageParts);
 		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(rowsBefore);
 	}
 

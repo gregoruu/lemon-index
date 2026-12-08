@@ -1,184 +1,34 @@
 package ee.lemonindex.inspection;
 
-import static ee.lemonindex.inspection.FileColumn.ESMANE_REG_AASTA;
-import static ee.lemonindex.inspection.FileColumn.KATEGOORIA;
-import static ee.lemonindex.inspection.FileColumn.KERETYYP;
-import static ee.lemonindex.inspection.FileColumn.MARK;
-import static ee.lemonindex.inspection.FileColumn.MUDEL;
-import static ee.lemonindex.inspection.FileColumn.RIKKED;
-import static ee.lemonindex.inspection.FileColumn.SOIDUK_ID;
-import static ee.lemonindex.inspection.FileColumn.YLEVAATUSLIIK;
-import static ee.lemonindex.inspection.FileColumn.YLEVAATUSOTSUS;
-import static ee.lemonindex.inspection.FileColumn.YV_KUUPAEV;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.MalformedInputException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.YearMonth;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.NoSuchElementException;
 
-import org.apache.commons.csv.CSVException;
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
-import org.apache.commons.csv.CSVRecord;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.MappingIterator;
+import tools.jackson.dataformat.csv.CsvMapper;
+import tools.jackson.dataformat.csv.CsvReadFeature;
+import tools.jackson.dataformat.csv.CsvSchema;
 
-class InspectionFileReader implements AutoCloseable, Iterator<Inspection> {
+@Component
+class InspectionFileReader {
 
-	private final Path file;
+	private final CsvMapper csvMapper = CsvMapper.builder()
+		.enable(CsvReadFeature.EMPTY_STRING_AS_NULL)
+		.enable(CsvReadFeature.FAIL_ON_MISSING_COLUMNS)
+		.build();
 
-	private final BufferedReader reader;
-
-	private final CSVParser parser;
-
-	private final Iterator<CSVRecord> rows;
-
-	InspectionFileReader(Path file) {
-		this.file = file;
-		this.reader = openAsUtf8();
-		try {
-			this.parser = createParser();
-			checkHeader();
-			this.rows = parser.iterator();
-		}
-		catch (RuntimeException ex) {
-			close();
-			throw ex;
-		}
+	MappingIterator<Inspection> read(Path file) {
+		CsvSchema schema = fileSchema();
+		return csvMapper.readerFor(Inspection.class).with(schema).readValues(file);
 	}
 
-	@Override
-	public boolean hasNext() {
-		try {
-			return rows.hasNext();
-		}
-		catch (UncheckedIOException ex) {
-			throw readFailure(ex.getCause());
-		}
-	}
-
-	@Override
-	public Inspection next() {
-		if (!hasNext()) {
-			throw new NoSuchElementException();
-		}
-		CSVRecord row = rows.next();
-		return toInspection(row);
-	}
-
-	@Override
-	public void close() {
-		try {
-			reader.close();
-		}
-		catch (IOException ex) {
-			throw new UncheckedIOException(ex);
-		}
-	}
-
-	private BufferedReader openAsUtf8() {
-		try {
-			return Files.newBufferedReader(file, StandardCharsets.UTF_8);
-		}
-		catch (IOException ex) {
-			throw new UncheckedIOException(ex);
-		}
-	}
-
-	private CSVParser createParser() {
-		CSVFormat format = CSVFormat.RFC4180.builder().setHeader().get();
-		try {
-			return format.parse(reader);
-		}
-		catch (IOException ex) {
-			throw readFailure(ex);
-		}
-	}
-
-	private void checkHeader() {
-		List<String> expectedHeader = new ArrayList<>();
+	private CsvSchema fileSchema() {
+		CsvSchema.Builder schema = CsvSchema.builder();
 		for (FileColumn column : FileColumn.values()) {
-			expectedHeader.add(column.name());
+			schema.addColumn(column.name());
 		}
-		List<String> header = parser.getHeaderNames();
-		if (!header.equals(expectedHeader)) {
-			throw new IllegalArgumentException(file + ": unexpected header " + header);
-		}
-	}
-
-	private Inspection toInspection(CSVRecord row) {
-		checkValueCount(row);
-		checkMonthIsPresent(row);
-		try {
-			YearMonth inspectionMonth = YearMonth.parse(row.get(YV_KUUPAEV));
-			String inspectionType = emptyToNull(row.get(YLEVAATUSLIIK));
-			String decision = emptyToNull(row.get(YLEVAATUSOTSUS));
-			String faults = emptyToNull(row.get(RIKKED));
-			Integer vehicleId = parseInteger(row.get(SOIDUK_ID));
-			Integer firstRegYear = parseInteger(row.get(ESMANE_REG_AASTA));
-			String make = emptyToNull(row.get(MARK));
-			String model = emptyToNull(row.get(MUDEL));
-			String category = emptyToNull(row.get(KATEGOORIA));
-			String bodyType = emptyToNull(row.get(KERETYYP));
-			return new Inspection(inspectionMonth, inspectionType, decision, faults, vehicleId, firstRegYear, make, model,
-					category, bodyType);
-		}
-		catch (DateTimeParseException | NumberFormatException ex) {
-			String message = location(row) + ": " + ex.getMessage();
-			throw new IllegalArgumentException(message, ex);
-		}
-	}
-
-	private void checkValueCount(CSVRecord row) {
-		int expectedCount = FileColumn.values().length;
-		int count = row.size();
-		if (count != expectedCount) {
-			String message = location(row) + ": expected " + expectedCount + " values, found " + count;
-			throw new IllegalArgumentException(message);
-		}
-	}
-
-	private void checkMonthIsPresent(CSVRecord row) {
-		String month = row.get(YV_KUUPAEV);
-		if (month.isEmpty()) {
-			throw new IllegalArgumentException(location(row) + ": no YV_KUUPAEV");
-		}
-	}
-
-	private String location(CSVRecord row) {
-		long lineNumber = row.getRecordNumber() + 1;
-		return file + " line " + lineNumber;
-	}
-
-	private Integer parseInteger(String value) {
-		if (value.isEmpty()) {
-			return null;
-		}
-		return Integer.valueOf(value);
-	}
-
-	private String emptyToNull(String value) {
-		if (value.isEmpty()) {
-			return null;
-		}
-		return value;
-	}
-
-	private RuntimeException readFailure(IOException ex) {
-		if (ex instanceof MalformedInputException) {
-			return new IllegalArgumentException(file + " is not valid UTF-8", ex);
-		}
-		if (ex instanceof CSVException) {
-			return new IllegalArgumentException(file + ": " + ex.getMessage(), ex);
-		}
-		return new UncheckedIOException(ex);
+		schema.setUseHeader(true);
+		schema.setStrictHeaders(true);
+		return schema.build();
 	}
 
 }

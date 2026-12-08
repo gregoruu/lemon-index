@@ -8,14 +8,19 @@ import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.MappingIterator;
 
 @Service
 public class InspectionImporter {
 
 	private final JdbcClient jdbcClient;
 
-	InspectionImporter(JdbcClient jdbcClient) {
+	private final InspectionFileReader fileReader;
+
+	InspectionImporter(JdbcClient jdbcClient, InspectionFileReader fileReader) {
 		this.jdbcClient = jdbcClient;
+		this.fileReader = fileReader;
 	}
 
 	@Transactional
@@ -37,9 +42,9 @@ public class InspectionImporter {
 		int year = 0;
 		long rowsInFile = 0;
 		long rowsImported = 0;
-		try (InspectionFileReader reader = new InspectionFileReader(file)) {
-			while (reader.hasNext()) {
-				Inspection inspection = reader.next();
+		try (MappingIterator<Inspection> inspections = fileReader.read(file)) {
+			while (inspections.hasNext()) {
+				Inspection inspection = inspections.next();
 				rowsInFile++;
 				boolean isFirstRow = rowsInFile == 1;
 				if (isFirstRow) {
@@ -56,6 +61,9 @@ public class InspectionImporter {
 					batch.clear();
 				}
 			}
+		}
+		catch (JacksonException ex) {
+			throw new IllegalArgumentException(file + ": " + ex.getMessage(), ex);
 		}
 		insert(batch);
 		return new ImportResult(year, rowsInFile, rowsImported);
