@@ -36,7 +36,6 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- Starts compose.yaml for local runs; the Maven plugin leaves it out of the jar. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-docker-compose</artifactId>
