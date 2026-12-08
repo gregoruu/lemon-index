@@ -1,12 +1,12 @@
 package ee.lemonindex.inspection;
 
-import java.time.LocalDate;
+import java.time.YearMonth;
 
-record Inspection(LocalDate month, String inspectionType, String decision, String faults, Integer vehicleId,
-		Integer firstRegYear, String make, String model, String category, String bodyType) {
+record Inspection(YearMonth inspectionMonth, String inspectionType, String decision, String faults,
+		Integer vehicleId, Integer firstRegYear, String make, String model, String category, String bodyType) {
 
 	int year() {
-		return month.getYear();
+		return inspectionMonth.getYear();
 	}
 
 	boolean isPassengerCar() {

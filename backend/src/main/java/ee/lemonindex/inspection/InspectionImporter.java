@@ -1,6 +1,7 @@
 package ee.lemonindex.inspection;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -87,15 +88,33 @@ public class InspectionImporter {
 	}
 
 	private void insert(List<Inspection> inspections) {
-		jdbcClient.sql("""
+		if (inspections.isEmpty()) {
+			return;
+		}
+		JdbcClient.BatchSpec batch = jdbcClient.sql("""
 				insert into inspection (inspection_month, inspection_type, decision, faults, vehicle_id,
 				                        first_reg_year, make, model, category, body_type)
-				values (:month, :inspectionType, :decision, :faults, :vehicleId,
+				values (:inspectionMonth, :inspectionType, :decision, :faults, :vehicleId,
 				        :firstRegYear, :make, :model, :category, :bodyType)
-				""")
-			.batch()
-			.entries(inspections)
-			.update();
+				""").batch();
+		for (Inspection inspection : inspections) {
+			batch.entry(entry -> addParameters(entry, inspection));
+		}
+		batch.update();
+	}
+
+	private void addParameters(JdbcClient.BatchEntry entry, Inspection inspection) {
+		LocalDate firstDayOfMonth = inspection.inspectionMonth().atDay(1);
+		entry.param("inspectionMonth", firstDayOfMonth);
+		entry.param("inspectionType", inspection.inspectionType());
+		entry.param("decision", inspection.decision());
+		entry.param("faults", inspection.faults());
+		entry.param("vehicleId", inspection.vehicleId());
+		entry.param("firstRegYear", inspection.firstRegYear());
+		entry.param("make", inspection.make());
+		entry.param("model", inspection.model());
+		entry.param("category", inspection.category());
+		entry.param("bodyType", inspection.bodyType());
 	}
 
 	private void updateTableStatistics() {

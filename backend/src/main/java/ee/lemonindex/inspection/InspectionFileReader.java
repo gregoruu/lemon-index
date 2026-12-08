@@ -18,7 +18,6 @@ import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -118,7 +117,7 @@ class InspectionFileReader implements AutoCloseable, Iterator<Inspection> {
 		checkValueCount(row);
 		checkMonthIsPresent(row);
 		try {
-			LocalDate month = parseMonth(row.get(YV_KUUPAEV));
+			YearMonth inspectionMonth = YearMonth.parse(row.get(YV_KUUPAEV));
 			String inspectionType = emptyToNull(row.get(YLEVAATUSLIIK));
 			String decision = emptyToNull(row.get(YLEVAATUSOTSUS));
 			String faults = emptyToNull(row.get(RIKKED));
@@ -128,7 +127,7 @@ class InspectionFileReader implements AutoCloseable, Iterator<Inspection> {
 			String model = emptyToNull(row.get(MUDEL));
 			String category = emptyToNull(row.get(KATEGOORIA));
 			String bodyType = emptyToNull(row.get(KERETYYP));
-			return new Inspection(month, inspectionType, decision, faults, vehicleId, firstRegYear, make, model,
+			return new Inspection(inspectionMonth, inspectionType, decision, faults, vehicleId, firstRegYear, make, model,
 					category, bodyType);
 		}
 		catch (DateTimeParseException | NumberFormatException ex) {
@@ -156,11 +155,6 @@ class InspectionFileReader implements AutoCloseable, Iterator<Inspection> {
 	private String location(CSVRecord row) {
 		long lineNumber = row.getRecordNumber() + 1;
 		return file + " line " + lineNumber;
-	}
-
-	private LocalDate parseMonth(String value) {
-		YearMonth yearMonth = YearMonth.parse(value);
-		return yearMonth.atDay(1);
 	}
 
 	private Integer parseInteger(String value) {
