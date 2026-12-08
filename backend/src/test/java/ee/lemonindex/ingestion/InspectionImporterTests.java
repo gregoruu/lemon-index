@@ -107,7 +107,9 @@ class InspectionImporterTests {
 				arguments("abc as first registration year", List.of(HEADER, row.replace("2002", "abc")),
 						"invalid input syntax for type smallint: \"abc\""),
 				arguments("abc as inspection year", List.of(HEADER, row.replace("2025-10", "abc-10")),
-						"invalid input syntax for type date: \"abc-10-01\""));
+						"invalid input syntax for type date: \"abc-10-01\""),
+				arguments("end-of-data line", List.of(HEADER, row, "\\.", row.replace("2025-10", "2025-11")),
+						"line 3 is \\."));
 	}
 
 	Path sampleFile() {

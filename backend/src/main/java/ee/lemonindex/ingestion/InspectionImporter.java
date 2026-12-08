@@ -1,5 +1,6 @@
 package ee.lemonindex.ingestion;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -80,6 +81,7 @@ public class InspectionImporter {
 
 	@Transactional
 	public ImportResult importFile(Path file) {
+		rejectEndOfDataLine(file);
 		jdbcClient.sql(CREATE_STAGING_TABLE).update();
 		long rowsInFile = copyIntoStaging(file);
 		if (rowsInFile == 0) {
@@ -94,6 +96,23 @@ public class InspectionImporter {
 		int rowsImported = jdbcClient.sql(INSERT_PASSENGER_CARS).update();
 		jdbcClient.sql("analyze inspection").update();
 		return new ImportResult(year, rowsInFile, rowsImported);
+	}
+
+	private static void rejectEndOfDataLine(Path file) {
+		try (BufferedReader reader = Files.newBufferedReader(file)) {
+			int n = 0;
+			String line;
+			while ((line = reader.readLine()) != null) {
+				n++;
+				if (line.equals("\\.")) {
+					throw new IllegalArgumentException(
+							file + ": line " + n + " is \\., which COPY reads as end of data");
+				}
+			}
+		}
+		catch (IOException ex) {
+			throw new UncheckedIOException(ex);
+		}
 	}
 
 	private long copyIntoStaging(Path file) {
