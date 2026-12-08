@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: lemonindex
       POSTGRES_USER: lemon
-      POSTGRES_PASSWORD: lemon # local development only
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, see .env.example}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
