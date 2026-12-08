@@ -7,8 +7,11 @@ the database half-loaded.
 
 ## Decision
 - Importing is a separate run mode of the backend: it loads one file and exits.
-- The file is read in Java with Apache Commons CSV: each row becomes an
-  `Inspection` record and is validated, and passenger cars are inserted in batches.
+- The file is read with Jackson CSV into `Inspection` records; a wrong header,
+  a wrong number of values or a row without a month fails the import.
+- Passenger cars are inserted in JDBC batches. Spring Data JDBC was rejected: it
+  needs a primary key and inserted one row at a time (about 4 minutes per year
+  instead of 5 seconds).
 - One transaction replaces all rows of that year in `inspection`;
   a failed import changes nothing.
 - Only passenger cars (M1, M1G) are stored. Station and inspector columns are dropped.
