@@ -256,6 +256,15 @@ class InspectionImporterTests {
 	}
 
 	@Test
+	void rejectsARowShiftedByAnUnquotedCommaWhenItsLastValueIsEmpty() throws IOException {
+		importer.importFile(sampleFile());
+		String shiftedRow = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60, R-DESIGN,M1,";
+		Path file = file(List.of(HEADER, VALID_ROW, shiftedRow));
+
+		assertImportFailsAndChangesNothing(file, "Too many entries: expected at most 13", "line: 3");
+	}
+
+	@Test
 	void rejectsAnUnclosedQuote() throws IOException {
 		importer.importFile(sampleFile());
 		String rowWithUnclosedQuote = VALID_ROW.replace(",MM,", ",\"MM,");

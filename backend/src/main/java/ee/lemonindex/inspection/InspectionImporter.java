@@ -1,5 +1,9 @@
 package ee.lemonindex.inspection;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -42,7 +46,8 @@ public class InspectionImporter {
 		int year = 0;
 		long rowsInFile = 0;
 		long rowsImported = 0;
-		try (MappingIterator<Inspection> inspections = fileReader.read(file)) {
+		try (InputStream input = Files.newInputStream(file);
+				MappingIterator<Inspection> inspections = fileReader.read(input)) {
 			while (inspections.hasNext()) {
 				Inspection inspection = inspections.next();
 				rowsInFile++;
@@ -64,6 +69,9 @@ public class InspectionImporter {
 		}
 		catch (JacksonException ex) {
 			throw new IllegalArgumentException(file + ": " + ex.getMessage(), ex);
+		}
+		catch (IOException ex) {
+			throw new UncheckedIOException(ex);
 		}
 		insert(batch);
 		return new ImportResult(year, rowsInFile, rowsImported);
