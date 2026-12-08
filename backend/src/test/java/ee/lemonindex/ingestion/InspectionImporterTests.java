@@ -112,36 +112,40 @@ class InspectionImporterTests {
 	}
 
 	@Test
-	void concurrentImportsOfTheSameYearDoNotDuplicateRows() throws Exception {
-		CountDownLatch firstImported = new CountDownLatch(1);
-		CountDownLatch releaseFirst = new CountDownLatch(1);
+	void aSecondImportOfTheSameYearWaitsForTheFirst() throws Exception {
+		CountDownLatch releaseFirstImport = new CountDownLatch(1);
 		try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-			Future<?> first = executor.submit(() -> transactionTemplate.executeWithoutResult(status -> {
-				importer.importFile(sampleFile());
-				firstImported.countDown();
-				awaitLatch(releaseFirst, Duration.ofSeconds(30));
-			}));
 			try {
-				awaitLatch(firstImported, Duration.ofSeconds(10));
-				Long rowsSeenByAReader = transactionTemplate.execute(status -> {
-					jdbcClient.sql("set local lock_timeout = '2s'").update();
-					return jdbcClient.sql("select count(*) from inspection").query(Long.class).single();
-				});
-				assertThat(rowsSeenByAReader).as("rows seen by a plain read during the first import").isZero();
-				Future<ImportResult> second = executor.submit(() -> importer.importFile(sampleFile()));
-				await().atMost(Duration.ofSeconds(10))
-					.pollInterval(Duration.ofMillis(50))
-					.until(() -> second.isDone() || pendingLocksOnInspection() > 0);
-				releaseFirst.countDown();
-				first.get(10, TimeUnit.SECONDS);
-				second.get(10, TimeUnit.SECONDS);
+				Future<?> firstImport = startImportThatStaysOpen(executor, releaseFirstImport);
+				Future<ImportResult> secondImport = executor.submit(() -> importer.importFile(sampleFile()));
+				waitUntilBlockedOrDone(secondImport);
+				releaseFirstImport.countDown();
+				firstImport.get(10, TimeUnit.SECONDS);
+				secondImport.get(10, TimeUnit.SECONDS);
 			}
 			finally {
-				releaseFirst.countDown();
+				releaseFirstImport.countDown();
 			}
 		}
 
 		assertThat(countRows(2025)).isEqualTo(13);
+	}
+
+	@Test
+	void plainReadsAreNotBlockedDuringAnImport() {
+		CountDownLatch releaseImport = new CountDownLatch(1);
+		try (ExecutorService executor = Executors.newSingleThreadExecutor()) {
+			try {
+				startImportThatStaysOpen(executor, releaseImport);
+
+				long rowsSeen = countRowsWithoutWaitingForLocks();
+
+				assertThat(rowsSeen).isZero();
+			}
+			finally {
+				releaseImport.countDown();
+			}
+		}
 	}
 
 	@Test
@@ -295,6 +299,34 @@ class InspectionImporterTests {
 			.param(year)
 			.query(Long.class)
 			.single();
+	}
+
+	Future<?> startImportThatStaysOpen(ExecutorService executor, CountDownLatch release) {
+		CountDownLatch imported = new CountDownLatch(1);
+		Future<?> openImport = executor.submit(() -> importInOpenTransaction(imported, release));
+		awaitLatch(imported, Duration.ofSeconds(10));
+		return openImport;
+	}
+
+	void importInOpenTransaction(CountDownLatch imported, CountDownLatch release) {
+		transactionTemplate.executeWithoutResult(status -> {
+			importer.importFile(sampleFile());
+			imported.countDown();
+			awaitLatch(release, Duration.ofSeconds(30));
+		});
+	}
+
+	void waitUntilBlockedOrDone(Future<?> importInProgress) {
+		await().atMost(Duration.ofSeconds(10))
+			.pollInterval(Duration.ofMillis(50))
+			.until(() -> importInProgress.isDone() || pendingLocksOnInspection() > 0);
+	}
+
+	long countRowsWithoutWaitingForLocks() {
+		return transactionTemplate.execute(status -> {
+			jdbcClient.sql("set local lock_timeout = '2s'").update();
+			return jdbcClient.sql("select count(*) from inspection").query(Long.class).single();
+		});
 	}
 
 	long pendingLocksOnInspection() {
