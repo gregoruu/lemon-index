@@ -12,8 +12,8 @@ the database half-loaded.
 - One transaction replaces all rows of that year in `inspection`;
   a failed import changes nothing.
 - Only passenger cars (M1, M1G) are stored. Station and inspector columns are dropped.
-- No Spring Batch: the job is one bulk load plus SQL, so chunking, restarts and
-  job-state tables would add complexity without benefit.
+- No Spring Batch: the job reads one file in one transaction, so chunking, restarts
+  and job-state tables would add complexity without benefit.
 
 ## Consequences
 - Re-importing a year is safe and gives the same result.
