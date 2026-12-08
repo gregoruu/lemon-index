@@ -117,16 +117,26 @@ class InspectionImporterTests {
 			Future<?> first = executor.submit(() -> transactionTemplate.executeWithoutResult(status -> {
 				importer.importFile(sampleFile());
 				firstImported.countDown();
-				awaitLatch(releaseFirst);
+				awaitLatch(releaseFirst, Duration.ofSeconds(30));
 			}));
-			awaitLatch(firstImported);
-			Future<ImportResult> second = executor.submit(() -> importer.importFile(sampleFile()));
-			await().atMost(Duration.ofSeconds(10))
-				.pollInterval(Duration.ofMillis(50))
-				.until(() -> second.isDone() || sessionsWaitingForALock() > 0);
-			releaseFirst.countDown();
-			first.get(10, TimeUnit.SECONDS);
-			second.get(10, TimeUnit.SECONDS);
+			try {
+				awaitLatch(firstImported, Duration.ofSeconds(10));
+				Long rowsSeenByAReader = transactionTemplate.execute(status -> {
+					jdbcClient.sql("set local lock_timeout = '2s'").update();
+					return jdbcClient.sql("select count(*) from inspection").query(Long.class).single();
+				});
+				assertThat(rowsSeenByAReader).as("rows seen by a plain read during the first import").isZero();
+				Future<ImportResult> second = executor.submit(() -> importer.importFile(sampleFile()));
+				await().atMost(Duration.ofSeconds(10))
+					.pollInterval(Duration.ofMillis(50))
+					.until(() -> second.isDone() || pendingLocksOnInspection() > 0);
+				releaseFirst.countDown();
+				first.get(10, TimeUnit.SECONDS);
+				second.get(10, TimeUnit.SECONDS);
+			}
+			finally {
+				releaseFirst.countDown();
+			}
 		}
 
 		assertThat(countRows(2025)).isEqualTo(13);
@@ -221,16 +231,16 @@ class InspectionImporterTests {
 			.single();
 	}
 
-	long sessionsWaitingForALock() {
+	long pendingLocksOnInspection() {
 		return jdbcClient.sql("""
-				select count(*) from pg_stat_activity
-				where datname = current_database() and wait_event_type = 'Lock'
+				select count(*) from pg_locks
+				where relation = 'inspection'::regclass and not granted
 				""").query(Long.class).single();
 	}
 
-	static void awaitLatch(CountDownLatch latch) {
+	static void awaitLatch(CountDownLatch latch, Duration timeout) {
 		try {
-			assertThat(latch.await(10, TimeUnit.SECONDS)).as("latch released in time").isTrue();
+			assertThat(latch.await(timeout.toMillis(), TimeUnit.MILLISECONDS)).as("latch released in time").isTrue();
 		}
 		catch (InterruptedException ex) {
 			Thread.currentThread().interrupt();
