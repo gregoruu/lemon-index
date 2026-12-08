@@ -3,7 +3,7 @@ create table inspection (
     inspection_type  text,              -- YLEVAATUSLIIK
     decision         text,              -- YLEVAATUSOTSUS
     faults           text,              -- RIKKED as in the file, e.g. "OV:100103882;OV:100104012"
-    vehicle_id       integer,           -- SOIDUK_ID; unique only within one year's file
+    vehicle_id       integer,           -- SOIDUK_ID, anonymised vehicle id
     first_reg_year   smallint,          -- ESMANE_REG_AASTA
     make             text,              -- MARK as in the file
     model            text,              -- MUDEL as in the file
