@@ -1,4 +1,4 @@
-package ee.lemonindex.ingestion;
+package ee.lemonindex.inspection;
 
 enum FileColumn {
 

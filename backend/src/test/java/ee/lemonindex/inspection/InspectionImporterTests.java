@@ -1,4 +1,4 @@
-package ee.lemonindex.ingestion;
+package ee.lemonindex.inspection;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

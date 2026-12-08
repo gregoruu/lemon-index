@@ -1,15 +1,15 @@
-package ee.lemonindex.ingestion;
+package ee.lemonindex.inspection;
 
-import static ee.lemonindex.ingestion.FileColumn.ESMANE_REG_AASTA;
-import static ee.lemonindex.ingestion.FileColumn.KATEGOORIA;
-import static ee.lemonindex.ingestion.FileColumn.KERETYYP;
-import static ee.lemonindex.ingestion.FileColumn.MARK;
-import static ee.lemonindex.ingestion.FileColumn.MUDEL;
-import static ee.lemonindex.ingestion.FileColumn.RIKKED;
-import static ee.lemonindex.ingestion.FileColumn.SOIDUK_ID;
-import static ee.lemonindex.ingestion.FileColumn.YLEVAATUSLIIK;
-import static ee.lemonindex.ingestion.FileColumn.YLEVAATUSOTSUS;
-import static ee.lemonindex.ingestion.FileColumn.YV_KUUPAEV;
+import static ee.lemonindex.inspection.FileColumn.ESMANE_REG_AASTA;
+import static ee.lemonindex.inspection.FileColumn.KATEGOORIA;
+import static ee.lemonindex.inspection.FileColumn.KERETYYP;
+import static ee.lemonindex.inspection.FileColumn.MARK;
+import static ee.lemonindex.inspection.FileColumn.MUDEL;
+import static ee.lemonindex.inspection.FileColumn.RIKKED;
+import static ee.lemonindex.inspection.FileColumn.SOIDUK_ID;
+import static ee.lemonindex.inspection.FileColumn.YLEVAATUSLIIK;
+import static ee.lemonindex.inspection.FileColumn.YLEVAATUSOTSUS;
+import static ee.lemonindex.inspection.FileColumn.YV_KUUPAEV;
 
 import java.io.BufferedReader;
 import java.io.IOException;
