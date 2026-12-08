@@ -3,7 +3,8 @@
 spring:
   docker:
     compose:
-      file: ../compose.yaml
+      file: ../compose.yaml # relative to the working directory, so local runs start from backend/
+      lifecycle-management: start-only # one local run exiting must not stop the database another run uses
 
 management:
   endpoint:
