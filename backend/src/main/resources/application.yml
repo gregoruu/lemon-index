@@ -1,10 +1,8 @@
-# No datasource settings: local runs get them from Docker Compose,
-# deployments from SPRING_DATASOURCE_URL, _USERNAME and _PASSWORD.
 spring:
   docker:
     compose:
-      file: ../compose.yaml # relative to the working directory, so local runs start from backend/
-      lifecycle-management: start-only # one local run exiting must not stop the database another run uses
+      file: ../compose.yaml
+      lifecycle-management: start-only
 
 management:
   endpoint:
