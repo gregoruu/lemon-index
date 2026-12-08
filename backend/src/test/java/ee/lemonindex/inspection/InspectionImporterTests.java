@@ -67,9 +67,9 @@ class InspectionImporterTests {
 		importer.importFile(sampleFile());
 
 		assertThat(row(4)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORDUVALE",
-				"OV:100103882;OV:100104012", 4, (short) 2002, "VOLVO", "S60", "M1", "SEDAAN"));
+				"OV:100103882;OV:100104012", 4, 2002, "VOLVO", "S60", "M1", "SEDAAN"));
 		assertThat(row(6)).isEqualTo(new InspectionRow(LocalDate.of(2025, 1, 1), "KORRALINE", "KORRAS", null, 6,
-				(short) 2008, "SKODA", "OCTAVIA", "M1", null));
+				2008, "SKODA", "OCTAVIA", "M1", null));
 	}
 
 	@Test
@@ -78,7 +78,7 @@ class InspectionImporterTests {
 				"BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,\"\",1,2002,VOLVO,S60,M1,\"\"")));
 
 		assertThat(row(1)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORRAS", null, 1,
-				(short) 2002, "VOLVO", "S60", "M1", null));
+				2002, "VOLVO", "S60", "M1", null));
 	}
 
 	@Test
@@ -98,9 +98,9 @@ class InspectionImporterTests {
 
 		assertThat(result).isEqualTo(new ImportResult(2025, 2, 2));
 		assertThat(row(1)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORRAS", null, 1,
-				(short) 2002, "VOLVO", "S60", "M1", "SEDAAN"));
+				2002, "VOLVO", "S60", "M1", "SEDAAN"));
 		assertThat(row(2)).isEqualTo(new InspectionRow(LocalDate.of(2025, 2, 1), "KORRALINE", "KORRAS", null, 2,
-				(short) 2017, "FORD", "FOCUS", "M1", null));
+				2017, "FORD", "FOCUS", "M1", null));
 	}
 
 	@Test
@@ -358,7 +358,7 @@ class InspectionImporterTests {
 	}
 
 	record InspectionRow(LocalDate inspectionMonth, String inspectionType, String decision, String faults,
-			Integer vehicleId, Short firstRegYear, String make, String model, String category, String bodyType) {
+			Integer vehicleId, Integer firstRegYear, String make, String model, String category, String bodyType) {
 	}
 
 }

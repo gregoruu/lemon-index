@@ -3,7 +3,7 @@ package ee.lemonindex.inspection;
 import java.time.LocalDate;
 
 record Inspection(LocalDate month, String inspectionType, String decision, String faults, Integer vehicleId,
-		Short firstRegYear, String make, String model, String category, String bodyType) {
+		Integer firstRegYear, String make, String model, String category, String bodyType) {
 
 	int year() {
 		return month.getYear();

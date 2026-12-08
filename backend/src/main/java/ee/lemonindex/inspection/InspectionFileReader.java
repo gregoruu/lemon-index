@@ -123,7 +123,7 @@ class InspectionFileReader implements AutoCloseable, Iterator<Inspection> {
 			String decision = emptyToNull(row.get(YLEVAATUSOTSUS));
 			String faults = emptyToNull(row.get(RIKKED));
 			Integer vehicleId = parseInteger(row.get(SOIDUK_ID));
-			Short firstRegYear = parseShort(row.get(ESMANE_REG_AASTA));
+			Integer firstRegYear = parseInteger(row.get(ESMANE_REG_AASTA));
 			String make = emptyToNull(row.get(MARK));
 			String model = emptyToNull(row.get(MUDEL));
 			String category = emptyToNull(row.get(KATEGOORIA));
@@ -168,13 +168,6 @@ class InspectionFileReader implements AutoCloseable, Iterator<Inspection> {
 			return null;
 		}
 		return Integer.valueOf(value);
-	}
-
-	private Short parseShort(String value) {
-		if (value.isEmpty()) {
-			return null;
-		}
-		return Short.valueOf(value);
 	}
 
 	private String emptyToNull(String value) {
