@@ -106,6 +106,9 @@ public class InspectionImporter {
 		int year = years.getFirst();
 		jdbcClient.sql(DELETE_YEAR).param("year", year).update();
 		int rowsImported = jdbcClient.sql(INSERT_PASSENGER_CARS).update();
+		if (rowsImported == 0) {
+			throw new IllegalArgumentException(file + " has no M1 or M1G rows");
+		}
 		jdbcClient.sql("analyze inspection").update();
 		return new ImportResult(year, rowsInFile, rowsImported);
 	}

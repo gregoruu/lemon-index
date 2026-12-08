@@ -172,6 +172,8 @@ class InspectionImporterTests {
 						"must have rows from exactly one year, found [2024, 2025]"),
 				arguments("missing month", List.of(HEADER, row, row.replace("2025-10", "")),
 						"1 rows have no YV_KUUPAEV"),
+				arguments("no passenger cars", List.of(HEADER, row.replace(",M1,", ",N1,")),
+						"has no M1 or M1G rows"),
 				arguments("abc as first registration year", List.of(HEADER, row.replace("2002", "abc")),
 						"invalid input syntax for type smallint: \"abc\""),
 				arguments("abc as inspection year", List.of(HEADER, row.replace("2025-10", "abc-10")),
