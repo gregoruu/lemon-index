@@ -7,8 +7,8 @@ the database half-loaded.
 
 ## Decision
 - Importing is a separate run mode of the backend: it loads one file and exits.
-- The file is streamed with PostgreSQL COPY into a temporary staging table,
-  then validated and converted in SQL.
+- The file is read in Java with Apache Commons CSV: each row becomes an
+  `Inspection` record and is validated, and passenger cars are inserted in batches.
 - One transaction replaces all rows of that year in `inspection`;
   a failed import changes nothing.
 - Only passenger cars (M1, M1G) are stored. Station and inspector columns are dropped.
