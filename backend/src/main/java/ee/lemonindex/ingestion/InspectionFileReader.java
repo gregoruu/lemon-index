@@ -31,7 +31,7 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 
-class InspectionFileReader implements AutoCloseable, Iterable<Inspection> {
+class InspectionFileReader implements AutoCloseable, Iterator<Inspection> {
 
 	private final Path file;
 
@@ -39,12 +39,15 @@ class InspectionFileReader implements AutoCloseable, Iterable<Inspection> {
 
 	private final CSVParser parser;
 
+	private final Iterator<CSVRecord> rows;
+
 	InspectionFileReader(Path file) {
 		this.file = file;
 		this.reader = openAsUtf8();
 		try {
 			this.parser = createParser();
 			checkHeader();
+			this.rows = parser.iterator();
 		}
 		catch (RuntimeException ex) {
 			close();
@@ -53,30 +56,22 @@ class InspectionFileReader implements AutoCloseable, Iterable<Inspection> {
 	}
 
 	@Override
-	public Iterator<Inspection> iterator() {
-		Iterator<CSVRecord> rows = parser.iterator();
-		return new Iterator<>() {
+	public boolean hasNext() {
+		try {
+			return rows.hasNext();
+		}
+		catch (UncheckedIOException ex) {
+			throw readFailure(ex.getCause());
+		}
+	}
 
-			@Override
-			public boolean hasNext() {
-				try {
-					return rows.hasNext();
-				}
-				catch (UncheckedIOException ex) {
-					throw readFailure(ex.getCause());
-				}
-			}
-
-			@Override
-			public Inspection next() {
-				if (!hasNext()) {
-					throw new NoSuchElementException();
-				}
-				CSVRecord row = rows.next();
-				return toInspection(row);
-			}
-
-		};
+	@Override
+	public Inspection next() {
+		if (!hasNext()) {
+			throw new NoSuchElementException();
+		}
+		CSVRecord row = rows.next();
+		return toInspection(row);
 	}
 
 	@Override

@@ -37,9 +37,11 @@ public class InspectionImporter {
 		long rowsInFile = 0;
 		long rowsImported = 0;
 		try (InspectionFileReader reader = new InspectionFileReader(file)) {
-			for (Inspection inspection : reader) {
+			while (reader.hasNext()) {
+				Inspection inspection = reader.next();
 				rowsInFile++;
-				if (rowsInFile == 1) {
+				boolean isFirstRow = rowsInFile == 1;
+				if (isFirstRow) {
 					year = inspection.year();
 					deleteYear(year);
 				}
