@@ -64,6 +64,15 @@ class InspectionImporterTests {
 	}
 
 	@Test
+	void quotedEmptyValuesAreStoredAsNull() throws IOException {
+		importer.importFile(file(List.of(HEADER,
+				"BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,\"\",1,2002,VOLVO,S60,M1,\"\"")));
+
+		assertThat(row(1)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORRAS", null, 1,
+				(short) 2002, "VOLVO", "S60", "M1", null));
+	}
+
+	@Test
 	void reimportingAYearReplacesItsRows() {
 		importer.importFile(sampleFile());
 		importer.importFile(sampleFile());
@@ -109,7 +118,9 @@ class InspectionImporterTests {
 				arguments("abc as inspection year", List.of(HEADER, row.replace("2025-10", "abc-10")),
 						"invalid input syntax for type date: \"abc-10-01\""),
 				arguments("end-of-data line", List.of(HEADER, row, "\\.", row.replace("2025-10", "2025-11")),
-						"line 3 is \\."));
+						"line 3 is \\."),
+				arguments("quoted empty make", List.of(HEADER, row.replace("VOLVO", "\"\"")),
+						"null value in column \"make\""));
 	}
 
 	Path sampleFile() {

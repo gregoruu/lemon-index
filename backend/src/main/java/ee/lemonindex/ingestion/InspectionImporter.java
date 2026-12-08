@@ -37,8 +37,9 @@ public class InspectionImporter {
 			) on commit drop
 			""";
 
+	// FORCE_NULL makes a quoted empty value null, like an unquoted one.
 	private static final String COPY_INTO_STAGING = """
-			copy inspection_staging from stdin with (format csv, header match, encoding 'UTF8')
+			copy inspection_staging from stdin with (format csv, header match, encoding 'UTF8', force_null *)
 			""";
 
 	private static final String SELECT_YEARS = """
