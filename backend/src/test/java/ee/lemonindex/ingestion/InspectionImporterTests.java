@@ -161,6 +161,17 @@ class InspectionImporterTests {
 		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(before);
 	}
 
+	@Test
+	void rejectsAnEndOfDataLineWithCrlfLineEndings() throws IOException {
+		importer.importFile(sampleFile());
+		List<InspectionRow> before = allRows();
+		String row = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN";
+		Path file = file(List.of(HEADER, row, "\\.", row.replace("2025-10", "2025-11")), "\r\n");
+
+		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining("line 3 is \\.");
+		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(before);
+	}
+
 	static Stream<Arguments> invalidFiles() {
 		String row = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN";
 		return Stream.of(
@@ -192,7 +203,15 @@ class InspectionImporterTests {
 	}
 
 	Path file(List<String> lines) throws IOException {
-		return Files.write(tempDir.resolve("yv.csv"), lines);
+		return file(lines, "\n");
+	}
+
+	Path file(List<String> lines, String lineSeparator) throws IOException {
+		StringBuilder content = new StringBuilder();
+		for (String line : lines) {
+			content.append(line).append(lineSeparator);
+		}
+		return Files.writeString(tempDir.resolve("yv.csv"), content);
 	}
 
 	long countRows(int year) {
