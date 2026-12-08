@@ -88,7 +88,7 @@ public class InspectionImporter {
 	@Transactional
 	public ImportResult importFile(Path file) {
 		rejectEndOfDataLine(file);
-		// One import at a time, otherwise two imports of a year can both insert it. Selects are not blocked.
+		// One import at a time, otherwise two imports of a year can both insert it. Plain selects are not blocked.
 		jdbcClient.sql("lock table inspection in exclusive mode").update();
 		jdbcClient.sql(CREATE_STAGING_TABLE).update();
 		long rowsInFile = copyIntoStaging(file);
@@ -115,6 +115,7 @@ public class InspectionImporter {
 
 	private static void rejectEndOfDataLine(Path file) {
 		// Latin-1 reads any byte, so a file that is not UTF-8 gets past here and COPY reports it clearly.
+		// \, ., CR and LF never occur inside UTF-8 multi-byte sequences, so no \. line is missed.
 		try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.ISO_8859_1)) {
 			int n = 0;
 			String line;
@@ -122,7 +123,7 @@ public class InspectionImporter {
 				n++;
 				if (line.equals("\\.")) {
 					throw new IllegalArgumentException(
-							file + ": line " + n + " is \\., which COPY reads as end of data");
+							file + ": line " + n + " is \\., which COPY may read as end of data");
 				}
 			}
 		}
