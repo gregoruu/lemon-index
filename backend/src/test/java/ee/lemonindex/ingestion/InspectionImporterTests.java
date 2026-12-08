@@ -3,7 +3,6 @@ package ee.lemonindex.ingestion;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -18,15 +17,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
 
 import ee.lemonindex.TestcontainersConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -39,6 +34,8 @@ class InspectionImporterTests {
 
 	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
 			+ "YLEVAATUSOTSUS,RIKKED,SOIDUK_ID,ESMANE_REG_AASTA,MARK,MUDEL,KATEGOORIA,KERETYYP";
+
+	static final String VALID_ROW = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN";
 
 	@Autowired
 	InspectionImporter importer;
@@ -93,12 +90,17 @@ class InspectionImporterTests {
 	}
 
 	@Test
-	void rejectsAFileThatIsNotUtf8() throws IOException {
-		String latin1 = HEADER + "\nBSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN\n";
-		Path file = Files.write(tempDir.resolve("yv.csv"), latin1.getBytes(StandardCharsets.ISO_8859_1));
+	void importsAFileWithCrlfLineEndings() throws IOException {
+		String rowWithoutBodyType = "Tähva OÜ,HA,0904,2025-02,KORRALINE,KORRAS,,2,2017,FORD,FOCUS,M1,";
+		Path file = file(List.of(HEADER, VALID_ROW, rowWithoutBodyType), "\r\n");
 
-		assertThatThrownBy(() -> importer.importFile(file))
-			.hasMessageContaining("invalid byte sequence for encoding \"UTF8\"");
+		ImportResult result = importer.importFile(file);
+
+		assertThat(result).isEqualTo(new ImportResult(2025, 2, 2));
+		assertThat(row(1)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORRAS", null, 1,
+				(short) 2002, "VOLVO", "S60", "M1", "SEDAAN"));
+		assertThat(row(2)).isEqualTo(new InspectionRow(LocalDate.of(2025, 2, 1), "KORRALINE", "KORRAS", null, 2,
+				(short) 2017, "FORD", "FOCUS", "M1", null));
 	}
 
 	@Test
@@ -160,47 +162,111 @@ class InspectionImporterTests {
 		assertThat(countRows(2025)).isEqualTo(13);
 	}
 
-	@ParameterizedTest(name = "{0}")
-	@MethodSource("invalidFiles")
-	void failedImportChangesNothing(String problem, List<String> lines, String expectedError) throws IOException {
+	@Test
+	void rejectsAFileWithAWrongHeader() throws IOException {
 		importer.importFile(sampleFile());
-		List<InspectionRow> before = allRows();
-		Path file = file(lines);
+		String headerWithMakeAndModelSwapped = HEADER.replace("MARK,MUDEL", "MUDEL,MARK");
+		Path file = file(List.of(headerWithMakeAndModelSwapped, VALID_ROW));
 
-		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining(expectedError);
-		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(before);
+		assertImportFailsAndChangesNothing(file, "unexpected header");
 	}
 
 	@Test
-	void rejectsAnEndOfDataLineWithCrlfLineEndings() throws IOException {
+	void rejectsAnEmptyFile() throws IOException {
 		importer.importFile(sampleFile());
-		List<InspectionRow> before = allRows();
-		String row = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN";
-		Path file = file(List.of(HEADER, row, "\\.", row.replace("2025-10", "2025-11")), "\r\n");
+		Path file = file(List.of());
 
-		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining("line 3 is \\.");
-		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(before);
+		assertImportFailsAndChangesNothing(file, "unexpected header []");
 	}
 
-	static Stream<Arguments> invalidFiles() {
-		String row = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN";
-		return Stream.of(
-				arguments("wrong header", List.of(HEADER.replace("MARK,MUDEL", "MUDEL,MARK"), row),
-						"column name mismatch in header line"),
-				arguments("empty file", List.of(), "wrong number of fields in header line"),
-				arguments("header only", List.of(HEADER), "has no rows"),
-				arguments("two years", List.of(HEADER, row, row.replace("2025-10", "2024-12")),
-						"must have rows from exactly one year, found [2024, 2025]"),
-				arguments("missing month", List.of(HEADER, row, row.replace("2025-10", "")),
-						"1 rows have no YV_KUUPAEV"),
-				arguments("no passenger cars", List.of(HEADER, row.replace(",M1,", ",N1,")),
-						"has no M1 or M1G rows"),
-				arguments("abc as first registration year", List.of(HEADER, row.replace("2002", "abc")),
-						"invalid input syntax for type smallint: \"abc\""),
-				arguments("abc as inspection year", List.of(HEADER, row.replace("2025-10", "abc-10")),
-						"invalid input syntax for type date: \"abc-10-01\""),
-				arguments("end-of-data line", List.of(HEADER, row, "\\.", row.replace("2025-10", "2025-11")),
-						"line 3 is \\."));
+	@Test
+	void rejectsAFileWithOnlyAHeader() throws IOException {
+		importer.importFile(sampleFile());
+		Path file = file(List.of(HEADER));
+
+		assertImportFailsAndChangesNothing(file, "has no rows");
+	}
+
+	@Test
+	void rejectsAFileWithTwoYears() throws IOException {
+		importer.importFile(sampleFile());
+		String rowFrom2024 = VALID_ROW.replace("2025-10", "2024-12");
+		Path file = file(List.of(HEADER, VALID_ROW, rowFrom2024));
+
+		assertImportFailsAndChangesNothing(file, "has rows from years 2025 and 2024");
+	}
+
+	@Test
+	void rejectsAnInvalidFirstRegistrationYear() throws IOException {
+		importer.importFile(sampleFile());
+		String rowWithInvalidYear = VALID_ROW.replace(",2002,", ",abc,");
+		Path file = file(List.of(HEADER, rowWithInvalidYear));
+
+		assertImportFailsAndChangesNothing(file, "line 2: For input string: \"abc\"");
+	}
+
+	@Test
+	void rejectsAnInvalidMonth() throws IOException {
+		importer.importFile(sampleFile());
+		String rowWithInvalidMonth = VALID_ROW.replace("2025-10", "abc-10");
+		Path file = file(List.of(HEADER, rowWithInvalidMonth));
+
+		assertImportFailsAndChangesNothing(file, "line 2: Text 'abc-10' could not be parsed");
+	}
+
+	@Test
+	void rejectsARowWithoutMonth() throws IOException {
+		importer.importFile(sampleFile());
+		String rowWithoutMonth = VALID_ROW.replace("2025-10", "");
+		Path file = file(List.of(HEADER, VALID_ROW, rowWithoutMonth));
+
+		assertImportFailsAndChangesNothing(file, "line 3: no YV_KUUPAEV");
+	}
+
+	@Test
+	void rejectsAFileWithoutPassengerCars() throws IOException {
+		importer.importFile(sampleFile());
+		String vanRow = VALID_ROW.replace(",M1,", ",N1,");
+		Path file = file(List.of(HEADER, vanRow));
+
+		assertImportFailsAndChangesNothing(file, "has no M1 or M1G rows");
+	}
+
+	@Test
+	void rejectsARowWithTheWrongNumberOfValues() throws IOException {
+		importer.importFile(sampleFile());
+		String lineWithOneValue = "\\.";
+		String rowFromNovember = VALID_ROW.replace("2025-10", "2025-11");
+		Path file = file(List.of(HEADER, VALID_ROW, lineWithOneValue, rowFromNovember));
+
+		assertImportFailsAndChangesNothing(file, "line 3: expected 13 values, found 1");
+	}
+
+	@Test
+	void rejectsAnUnclosedQuote() throws IOException {
+		importer.importFile(sampleFile());
+		String rowWithUnclosedQuote = VALID_ROW.replace(",MM,", ",\"MM,");
+		Path file = file(List.of(HEADER, VALID_ROW, rowWithUnclosedQuote));
+
+		assertImportFailsAndChangesNothing(file, "EOF reached before encapsulated token finished");
+	}
+
+	@Test
+	void rejectsAFileThatIsNotUtf8() throws IOException {
+		importer.importFile(sampleFile());
+		String content = HEADER + "\n" + VALID_ROW + "\n";
+		byte[] latin1Content = content.getBytes(StandardCharsets.ISO_8859_1);
+		Path file = tempDir.resolve("yv.csv");
+		Files.write(file, latin1Content);
+
+		assertImportFailsAndChangesNothing(file, "is not valid UTF-8");
+	}
+
+	void assertImportFailsAndChangesNothing(Path file, String expectedMessage) {
+		List<InspectionRow> rowsBefore = allRows();
+
+		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining(expectedMessage);
+		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(rowsBefore);
 	}
 
 	Path sampleFile() {
