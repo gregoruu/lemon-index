@@ -83,6 +83,8 @@ public class InspectionImporter {
 	@Transactional
 	public ImportResult importFile(Path file) {
 		rejectEndOfDataLine(file);
+		// One import at a time, otherwise two imports of a year can both insert it. Selects are not blocked.
+		jdbcClient.sql("lock table inspection in exclusive mode").update();
 		jdbcClient.sql(CREATE_STAGING_TABLE).update();
 		long rowsInFile = copyIntoStaging(file);
 		if (rowsInFile == 0) {

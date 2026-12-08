@@ -2,14 +2,21 @@ package ee.lemonindex.ingestion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import ee.lemonindex.TestcontainersConfiguration;
@@ -23,6 +30,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -36,6 +44,9 @@ class InspectionImporterTests {
 
 	@Autowired
 	JdbcClient jdbcClient;
+
+	@Autowired
+	TransactionTemplate transactionTemplate;
 
 	@TempDir
 	Path tempDir;
@@ -76,6 +87,29 @@ class InspectionImporterTests {
 	void reimportingAYearReplacesItsRows() {
 		importer.importFile(sampleFile());
 		importer.importFile(sampleFile());
+
+		assertThat(countRows(2025)).isEqualTo(13);
+	}
+
+	@Test
+	void concurrentImportsOfTheSameYearDoNotDuplicateRows() throws Exception {
+		CountDownLatch firstImported = new CountDownLatch(1);
+		CountDownLatch releaseFirst = new CountDownLatch(1);
+		try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+			Future<?> first = executor.submit(() -> transactionTemplate.executeWithoutResult(status -> {
+				importer.importFile(sampleFile());
+				firstImported.countDown();
+				awaitLatch(releaseFirst);
+			}));
+			awaitLatch(firstImported);
+			Future<ImportResult> second = executor.submit(() -> importer.importFile(sampleFile()));
+			await().atMost(Duration.ofSeconds(10))
+				.pollInterval(Duration.ofMillis(50))
+				.until(() -> second.isDone() || sessionsWaitingForALock() > 0);
+			releaseFirst.countDown();
+			first.get(10, TimeUnit.SECONDS);
+			second.get(10, TimeUnit.SECONDS);
+		}
 
 		assertThat(countRows(2025)).isEqualTo(13);
 	}
@@ -141,6 +175,23 @@ class InspectionImporterTests {
 			.param(year)
 			.query(Long.class)
 			.single();
+	}
+
+	long sessionsWaitingForALock() {
+		return jdbcClient.sql("""
+				select count(*) from pg_stat_activity
+				where datname = current_database() and wait_event_type = 'Lock'
+				""").query(Long.class).single();
+	}
+
+	static void awaitLatch(CountDownLatch latch) {
+		try {
+			assertThat(latch.await(10, TimeUnit.SECONDS)).as("latch released in time").isTrue();
+		}
+		catch (InterruptedException ex) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException(ex);
+		}
 	}
 
 	List<InspectionRow> allRows() {
