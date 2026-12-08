@@ -7,6 +7,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -81,6 +82,15 @@ class InspectionImporterTests {
 
 		assertThat(row(1)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORRAS", null, 1,
 				(short) 2002, "VOLVO", "S60", "M1", null));
+	}
+
+	@Test
+	void rejectsAFileThatIsNotUtf8() throws IOException {
+		String latin1 = HEADER + "\nBSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN\n";
+		Path file = Files.write(tempDir.resolve("yv.csv"), latin1.getBytes(StandardCharsets.ISO_8859_1));
+
+		assertThatThrownBy(() -> importer.importFile(file))
+			.hasMessageContaining("invalid byte sequence for encoding \"UTF8\"");
 	}
 
 	@Test

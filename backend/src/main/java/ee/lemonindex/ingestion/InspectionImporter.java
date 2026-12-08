@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -102,7 +103,8 @@ public class InspectionImporter {
 	}
 
 	private static void rejectEndOfDataLine(Path file) {
-		try (BufferedReader reader = Files.newBufferedReader(file)) {
+		// Latin-1 reads any byte, so a file that is not UTF-8 gets past here and COPY reports it clearly.
+		try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.ISO_8859_1)) {
 			int n = 0;
 			String line;
 			while ((line = reader.readLine()) != null) {
