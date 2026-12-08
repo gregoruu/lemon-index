@@ -1,8 +1,9 @@
+# No datasource settings: local runs get them from Docker Compose,
+# deployments from SPRING_DATASOURCE_URL, _USERNAME and _PASSWORD.
 spring:
-  datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/lemonindex}
-    username: ${DB_USER:lemon}
-    password: ${DB_PASSWORD:lemon}
+  docker:
+    compose:
+      file: ../compose.yaml
 
 management:
   endpoint:
