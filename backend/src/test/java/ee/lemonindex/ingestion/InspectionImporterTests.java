@@ -85,6 +85,14 @@ class InspectionImporterTests {
 	}
 
 	@Test
+	void savesARowThatHasOnlyMonthAndCategory() throws IOException {
+		importer.importFile(file(List.of(HEADER, ",,,2025-10,,,,,,,,M1,")));
+
+		assertThat(allRows()).containsExactly(new InspectionRow(LocalDate.of(2025, 10, 1), null, null, null, null,
+				null, null, null, "M1", null));
+	}
+
+	@Test
 	void rejectsAFileThatIsNotUtf8() throws IOException {
 		String latin1 = HEADER + "\nBSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN\n";
 		Path file = Files.write(tempDir.resolve("yv.csv"), latin1.getBytes(StandardCharsets.ISO_8859_1));
@@ -162,14 +170,14 @@ class InspectionImporterTests {
 				arguments("header only", List.of(HEADER), "has no rows"),
 				arguments("two years", List.of(HEADER, row, row.replace("2025-10", "2024-12")),
 						"must have rows from exactly one year, found [2024, 2025]"),
+				arguments("missing month", List.of(HEADER, row, row.replace("2025-10", "")),
+						"1 rows have no YV_KUUPAEV"),
 				arguments("abc as first registration year", List.of(HEADER, row.replace("2002", "abc")),
 						"invalid input syntax for type smallint: \"abc\""),
 				arguments("abc as inspection year", List.of(HEADER, row.replace("2025-10", "abc-10")),
 						"invalid input syntax for type date: \"abc-10-01\""),
 				arguments("end-of-data line", List.of(HEADER, row, "\\.", row.replace("2025-10", "2025-11")),
-						"line 3 is \\."),
-				arguments("quoted empty make", List.of(HEADER, row.replace("VOLVO", "\"\"")),
-						"null value in column \"make\""));
+						"line 3 is \\."));
 	}
 
 	Path sampleFile() {
@@ -221,7 +229,7 @@ class InspectionImporterTests {
 	}
 
 	record InspectionRow(LocalDate inspectionMonth, String inspectionType, String decision, String faults,
-			int vehicleId, short firstRegYear, String make, String model, String category, String bodyType) {
+			Integer vehicleId, Short firstRegYear, String make, String model, String category, String bodyType) {
 	}
 
 }

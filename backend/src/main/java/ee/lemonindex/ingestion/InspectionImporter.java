@@ -43,6 +43,10 @@ public class InspectionImporter {
 			copy inspection_staging from stdin with (format csv, header match, encoding 'UTF8', force_null *)
 			""";
 
+	private static final String COUNT_ROWS_WITHOUT_MONTH = """
+			select count(*) from inspection_staging where "YV_KUUPAEV" is null
+			""";
+
 	private static final String SELECT_YEARS = """
 			select distinct extract(year from cast("YV_KUUPAEV" || '-01' as date))::int
 			from inspection_staging
@@ -91,8 +95,12 @@ public class InspectionImporter {
 		if (rowsInFile == 0) {
 			throw new IllegalArgumentException(file + " has no rows");
 		}
+		long rowsWithoutMonth = jdbcClient.sql(COUNT_ROWS_WITHOUT_MONTH).query(Long.class).single();
+		if (rowsWithoutMonth > 0) {
+			throw new IllegalArgumentException(file + ": " + rowsWithoutMonth + " rows have no YV_KUUPAEV");
+		}
 		List<Integer> years = jdbcClient.sql(SELECT_YEARS).query(Integer.class).list();
-		if (years.size() != 1 || years.getFirst() == null) {
+		if (years.size() != 1) {
 			throw new IllegalArgumentException(file + " must have rows from exactly one year, found " + years);
 		}
 		int year = years.getFirst();
