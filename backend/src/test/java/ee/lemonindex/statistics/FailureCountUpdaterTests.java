@@ -1,0 +1,174 @@
+package ee.lemonindex.statistics;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import ee.lemonindex.TestcontainersConfiguration;
+import ee.lemonindex.inspection.InspectionImporter;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class FailureCountUpdaterTests {
+
+	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
+			+ "YLEVAATUSOTSUS,RIKKED,SOIDUK_ID,ESMANE_REG_AASTA,MARK,MUDEL,KATEGOORIA,KERETYYP";
+
+	@Autowired
+	InspectionImporter importer;
+
+	@Autowired
+	JdbcClient jdbcClient;
+
+	@TempDir
+	Path tempDir;
+
+	@BeforeEach
+	void emptyTables() {
+		jdbcClient.sql("truncate inspection, failure_count").update();
+	}
+
+	@Test
+	void savesTheCountsOfAnImportedYear() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-05", "KORRALINE", "KORDUVALE", "2", "2015", "VOLVO", "S60"),
+				row("2025-07", "KORRALINE", "KORRAS", "3", "2010", "TOYOTA", "AVENSIS"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactlyInAnyOrder(
+				new FailureCountRow("VOLVO", "S60", 2025, 10, 2, 1),
+				new FailureCountRow("TOYOTA", "AVENSIS", 2025, 15, 1, 0));
+	}
+
+	@Test
+	void ignoresRepeatInspections() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORDUVALE", "1", "2015", "VOLVO", "S60"),
+				row("2025-04", "KORDUV", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-05", "KORDUV", "KORRAS", "2", "2010", "TOYOTA", "AVENSIS"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 1));
+	}
+
+	@Test
+	void ignoresOtherInspectionTypes() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-06", "ERAKORRALINE", "KORDUVALE", "1", "2015", "VOLVO", "S60"),
+				row("2025-06", "ERAKORRALINE", "KORDUVALE", "2", "2010", "TOYOTA", "AVENSIS"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 0));
+	}
+
+	@Test
+	void leavesOutRowsWithoutVehicleId() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-04", "KORRALINE", "KORDUVALE", "", "2015", "VOLVO", "S60"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 0));
+	}
+
+	@Test
+	void leavesOutRowsWithoutFirstRegistrationYear() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-04", "KORRALINE", "KORDUVALE", "2", "", "VOLVO", "S60"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 0));
+	}
+
+	@Test
+	void leavesOutRowsWithoutMakeOrModel() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-04", "KORRALINE", "KORDUVALE", "2", "2015", "", "S60"),
+				row("2025-05", "KORRALINE", "KORDUVALE", "3", "2015", "VOLVO", ""));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 0));
+	}
+
+	@Test
+	void leavesOutRowsWithoutDecision() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-04", "KORRALINE", "", "2", "2015", "VOLVO", "S60"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 0));
+	}
+
+	@Test
+	void reimportingAYearReplacesItsCounts() throws IOException {
+		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "1", "2015", "VOLVO", "S60"));
+		importer.importFile(firstFile);
+		Path secondFile = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-08", "KORRALINE", "KORRAS", "2", "2010", "TOYOTA", "AVENSIS"));
+
+		importer.importFile(secondFile);
+
+		assertThat(allCounts()).containsExactlyInAnyOrder(
+				new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 0),
+				new FailureCountRow("TOYOTA", "AVENSIS", 2025, 15, 1, 0));
+	}
+
+	@Test
+	void importingAnotherYearKeepsItsCounts() throws IOException {
+		Path fileFrom2024 = file(row("2024-03", "KORRALINE", "KORDUVALE", "1", "2015", "VOLVO", "S60"));
+		importer.importFile(fileFrom2024);
+		Path fileFrom2025 = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"));
+
+		importer.importFile(fileFrom2025);
+
+		assertThat(allCounts()).containsExactlyInAnyOrder(
+				new FailureCountRow("VOLVO", "S60", 2024, 9, 1, 1),
+				new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 0));
+	}
+
+	String row(String month, String type, String decision, String vehicleId, String firstRegYear, String make,
+			String model) {
+		return String.join(",", "BSN Auto OÜ", "MM", "0878", month, type, decision, "", vehicleId, firstRegYear, make,
+				model, "M1", "SEDAAN");
+	}
+
+	Path file(String... rows) throws IOException {
+		StringBuilder content = new StringBuilder(HEADER).append("\n");
+		for (String row : rows) {
+			content.append(row).append("\n");
+		}
+		return Files.writeString(tempDir.resolve("yv.csv"), content);
+	}
+
+	List<FailureCountRow> allCounts() {
+		return jdbcClient.sql("select * from failure_count").query(FailureCountRow.class).list();
+	}
+
+	record FailureCountRow(String make, String model, int inspectionYear, int vehicleAge, int vehicles,
+			int failedVehicles) {
+	}
+
+}
