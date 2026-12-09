@@ -1,6 +1,8 @@
 package ee.lemonindex.statistics;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -9,6 +11,7 @@ import java.util.List;
 
 import ee.lemonindex.TestcontainersConfiguration;
 import ee.lemonindex.inspection.InspectionImporter;
+import ee.lemonindex.inspection.PeriodicInspections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -16,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -29,6 +33,9 @@ class FailureCountUpdaterTests {
 
 	@Autowired
 	JdbcClient jdbcClient;
+
+	@MockitoSpyBean
+	PeriodicInspections periodicInspections;
 
 	@TempDir
 	Path tempDir;
@@ -149,6 +156,20 @@ class FailureCountUpdaterTests {
 				new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 0));
 	}
 
+	@Test
+	void aFailedCountRollsBackTheImport() throws IOException {
+		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "1", "2015", "VOLVO", "S60"));
+		importer.importFile(firstFile);
+		Path secondFile = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
+				row("2025-08", "KORRALINE", "KORRAS", "2", "2010", "TOYOTA", "AVENSIS"));
+		doThrow(new IllegalStateException("counting failed")).when(periodicInspections).inYear(2025);
+
+		assertThatThrownBy(() -> importer.importFile(secondFile)).hasMessage("counting failed");
+		assertThat(allCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 1));
+		assertThat(countInspections()).isEqualTo(1);
+	}
+
 	String row(String month, String type, String decision, String vehicleId, String firstRegYear, String make,
 			String model) {
 		return String.join(",", "BSN Auto OÜ", "MM", "0878", month, type, decision, "", vehicleId, firstRegYear, make,
@@ -161,6 +182,10 @@ class FailureCountUpdaterTests {
 			content.append(row).append("\n");
 		}
 		return Files.writeString(tempDir.resolve("yv.csv"), content);
+	}
+
+	long countInspections() {
+		return jdbcClient.sql("select count(*) from inspection").query(Long.class).single();
 	}
 
 	List<FailureCountRow> allCounts() {
