@@ -181,10 +181,10 @@ class InspectionImporterTests {
 
 	@Test
 	void doesNotPublishAnEventWhenTheImportFails() throws IOException {
-		String rowFrom2024 = VALID_ROW.replace("2025-10", "2024-12");
-		Path file = file(List.of(HEADER, VALID_ROW, rowFrom2024));
+		String vanRow = VALID_ROW.replace(",M1,", ",N1,");
+		Path file = file(List.of(HEADER, vanRow));
 
-		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining("has rows from years 2025 and 2024");
+		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining("has no M1 or M1G rows");
 		assertThat(events.stream(InspectionYearImported.class)).isEmpty();
 	}
 
