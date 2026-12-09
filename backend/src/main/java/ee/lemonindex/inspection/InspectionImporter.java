@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,9 +23,13 @@ public class InspectionImporter {
 
 	private final InspectionFileReader fileReader;
 
-	InspectionImporter(JdbcClient jdbcClient, InspectionFileReader fileReader) {
+	private final ApplicationEventPublisher eventPublisher;
+
+	InspectionImporter(JdbcClient jdbcClient, InspectionFileReader fileReader,
+			ApplicationEventPublisher eventPublisher) {
 		this.jdbcClient = jdbcClient;
 		this.fileReader = fileReader;
+		this.eventPublisher = eventPublisher;
 	}
 
 	@Transactional
@@ -33,6 +38,7 @@ public class InspectionImporter {
 		ImportResult result = saveInspections(file);
 		checkRowsWereFound(file, result);
 		updateTableStatistics();
+		publishYearImported(result.year());
 		return result;
 	}
 
@@ -135,6 +141,11 @@ public class InspectionImporter {
 
 	private void updateTableStatistics() {
 		jdbcClient.sql("analyze inspection").update();
+	}
+
+	private void publishYearImported(int year) {
+		InspectionYearImported event = new InspectionYearImported(year);
+		eventPublisher.publishEvent(event);
 	}
 
 }

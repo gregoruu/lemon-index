@@ -26,10 +26,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
+@RecordApplicationEvents
 class InspectionImporterTests {
 
 	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
@@ -45,6 +48,9 @@ class InspectionImporterTests {
 
 	@Autowired
 	TransactionTemplate transactionTemplate;
+
+	@Autowired
+	ApplicationEvents events;
 
 	@TempDir
 	Path tempDir;
@@ -164,6 +170,22 @@ class InspectionImporterTests {
 
 		assertThat(countRows(2024)).isEqualTo(2);
 		assertThat(countRows(2025)).isEqualTo(13);
+	}
+
+	@Test
+	void publishesTheImportedYear() {
+		importer.importFile(sampleFile());
+
+		assertThat(events.stream(InspectionYearImported.class)).containsExactly(new InspectionYearImported(2025));
+	}
+
+	@Test
+	void doesNotPublishAnEventWhenTheImportFails() throws IOException {
+		String rowFrom2024 = VALID_ROW.replace("2025-10", "2024-12");
+		Path file = file(List.of(HEADER, VALID_ROW, rowFrom2024));
+
+		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining("has rows from years 2025 and 2024");
+		assertThat(events.stream(InspectionYearImported.class)).isEmpty();
 	}
 
 	@Test
