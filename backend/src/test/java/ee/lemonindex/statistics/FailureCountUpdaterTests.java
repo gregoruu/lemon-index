@@ -130,7 +130,9 @@ class FailureCountUpdaterTests {
 
 	@Test
 	void reimportingAYearReplacesItsCounts() throws IOException {
-		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "1", "2015", "VOLVO", "S60"));
+		Path firstFile = file(
+				row("2025-03", "KORRALINE", "KORDUVALE", "1", "2015", "VOLVO", "S60"),
+				row("2025-04", "KORRALINE", "KORRAS", "2", "2012", "BMW", "320D"));
 		importer.importFile(firstFile);
 		Path secondFile = file(
 				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
