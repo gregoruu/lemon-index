@@ -16,8 +16,7 @@ class FailureCounter {
 	}
 
 	void add(PeriodicInspection inspection) {
-		Vehicle vehicle = new Vehicle(inspection.vehicleId(), inspection.make(), inspection.model(),
-				inspection.firstRegYear());
+		Vehicle vehicle = vehicleOf(inspection);
 		boolean failedEarlier = failedByVehicle.getOrDefault(vehicle, false);
 		boolean failed = failedEarlier || inspection.failed();
 		failedByVehicle.put(vehicle, failed);
@@ -35,6 +34,10 @@ class FailureCounter {
 			counts.put(modelAge, countWithVehicle);
 		}
 		return counts;
+	}
+
+	private Vehicle vehicleOf(PeriodicInspection inspection) {
+		return new Vehicle(inspection.vehicleId(), inspection.make(), inspection.model(), inspection.firstRegYear());
 	}
 
 	private ModelAge modelAgeOf(Vehicle vehicle) {
