@@ -26,10 +26,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
+@RecordApplicationEvents
 class InspectionImporterTests {
 
 	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
@@ -45,6 +48,9 @@ class InspectionImporterTests {
 
 	@Autowired
 	TransactionTemplate transactionTemplate;
+
+	@Autowired
+	ApplicationEvents events;
 
 	@TempDir
 	Path tempDir;
@@ -164,6 +170,22 @@ class InspectionImporterTests {
 
 		assertThat(countRows(2024)).isEqualTo(2);
 		assertThat(countRows(2025)).isEqualTo(13);
+	}
+
+	@Test
+	void publishesTheImportedYear() {
+		importer.importFile(sampleFile());
+
+		assertThat(events.stream(InspectionYearImported.class)).containsExactly(new InspectionYearImported(2025));
+	}
+
+	@Test
+	void doesNotPublishAnEventWhenTheImportFails() throws IOException {
+		String vanRow = VALID_ROW.replace(",M1,", ",N1,");
+		Path file = file(List.of(HEADER, vanRow));
+
+		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining("has no M1 or M1G rows");
+		assertThat(events.stream(InspectionYearImported.class)).isEmpty();
 	}
 
 	@Test
