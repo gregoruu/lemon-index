@@ -29,7 +29,7 @@ public class FailureRates {
 		if (modelCounts.isEmpty()) {
 			return Optional.empty();
 		}
-		List<AgeCount> allCounts = countsByAge(years);
+		List<AgeCount> allCounts = allCountsByAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 		ModelFailureRates failureRates = new ModelFailureRates(make, model, ageBands);
 		return Optional.of(failureRates);
@@ -64,7 +64,7 @@ public class FailureRates {
 			.list();
 	}
 
-	private List<AgeCount> countsByAge(List<Integer> years) {
+	private List<AgeCount> allCountsByAge(List<Integer> years) {
 		return jdbcClient.sql("""
 				select vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
 				from failure_count
