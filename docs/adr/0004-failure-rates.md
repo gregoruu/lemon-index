@@ -16,7 +16,7 @@ the counts per exact age and year. Small samples give misleading rates.
 - The database filters and sums per exact age; Java applies these rules.
 
 ## Consequences
-- A model page costs two small queries (about 7 ms for all models locally).
+- A model page costs three small queries (about 15 ms together locally).
 - Make and model must match the stored uppercase strings. Names containing
   "/" can't be used in the URL until normalisation is added.
 - After New Year, the previous year's file must be imported once more in full
