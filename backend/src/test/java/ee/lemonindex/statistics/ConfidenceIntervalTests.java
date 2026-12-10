@@ -31,4 +31,18 @@ class ConfidenceIntervalTests {
 		assertThat(interval.upper()).isCloseTo(1, within(1e-6));
 	}
 
+	@Test
+	void neverGoesBelowZero() {
+		ConfidenceInterval interval = ConfidenceInterval.wilson(0, 101);
+
+		assertThat(interval.lower()).isEqualTo(0.0);
+	}
+
+	@Test
+	void neverGoesAboveOne() {
+		ConfidenceInterval interval = ConfidenceInterval.wilson(102, 102);
+
+		assertThat(interval.upper()).isEqualTo(1.0);
+	}
+
 }
