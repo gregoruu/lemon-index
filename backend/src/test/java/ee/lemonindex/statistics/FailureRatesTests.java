@@ -128,6 +128,20 @@ class FailureRatesTests {
 		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.2, within(1e-6));
 	}
 
+	@Test
+	void averagesOnlyOverThePooledYears() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+		insert("VOLVO", "S60", twoYearsAgo, 8, 100, 30);
+		insert("VOLVO", "S60", currentYear, 8, 400, 400);
+		insert("VOLVO", "S60", threeYearsAgo, 8, 400, 400);
+
+		ModelFailureRates corolla = failureRates.forModel("TOYOTA", "COROLLA").orElseThrow();
+
+		assertThat(corolla.ageBands()).hasSize(1);
+		AgeBandFailureRate eightToNine = corolla.ageBands().getFirst();
+		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.2, within(1e-6));
+	}
+
 	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {
 		jdbcClient.sql("""
 				insert into failure_count (make, model, inspection_year, vehicle_age, vehicles, failed_vehicles)
