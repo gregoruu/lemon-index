@@ -7,6 +7,8 @@ import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class FailureRates {
@@ -17,6 +19,7 @@ public class FailureRates {
 		this.jdbcClient = jdbcClient;
 	}
 
+	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Optional<ModelFailureRates> forModel(String make, String model) {
 		List<Integer> years = lastTwoFullYears();
 		if (years.isEmpty()) {
