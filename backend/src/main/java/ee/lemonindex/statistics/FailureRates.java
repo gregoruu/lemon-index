@@ -1,26 +1,76 @@
 package ee.lemonindex.statistics;
 
+import java.time.Year;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 @Component
 public class FailureRates {
 
-	public Optional<ModelFailureRates> forModel(String make, String model) {
-		if ("TOYOTA".equals(make) && "COROLLA".equals(model)) {
-			ModelFailureRates corolla = corolla();
-			return Optional.of(corolla);
-		}
-		return Optional.empty();
+	private final JdbcClient jdbcClient;
+
+	FailureRates(JdbcClient jdbcClient) {
+		this.jdbcClient = jdbcClient;
 	}
 
-	private ModelFailureRates corolla() {
-		AgeBandFailureRate sixToSeven = new AgeBandFailureRate("6-7", 812, 89, 0.11, 0.09, 0.13, 0.12);
-		AgeBandFailureRate eightToNine = new AgeBandFailureRate("8-9", 640, 96, 0.15, 0.12, 0.18, 0.17);
-		List<AgeBandFailureRate> ageBands = List.of(sixToSeven, eightToNine);
-		return new ModelFailureRates("TOYOTA", "COROLLA", ageBands);
+	public Optional<ModelFailureRates> forModel(String make, String model) {
+		List<Integer> years = lastTwoFullYears();
+		if (years.isEmpty()) {
+			return Optional.empty();
+		}
+		List<AgeCount> modelCounts = countsByAge(make, model, years);
+		if (modelCounts.isEmpty()) {
+			return Optional.empty();
+		}
+		List<AgeCount> allCounts = countsByAge(years);
+		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
+		ModelFailureRates failureRates = new ModelFailureRates(make, model, ageBands);
+		return Optional.of(failureRates);
+	}
+
+	private List<Integer> lastTwoFullYears() {
+		List<Integer> importedYears = jdbcClient
+			.sql("select distinct inspection_year from failure_count order by inspection_year desc")
+			.query(Integer.class)
+			.list();
+		int currentYear = Year.now().getValue();
+		List<Integer> years = new ArrayList<>();
+		for (int year : importedYears) {
+			if (year < currentYear && years.size() < 2) {
+				years.add(year);
+			}
+		}
+		return years;
+	}
+
+	private List<AgeCount> countsByAge(String make, String model, List<Integer> years) {
+		return jdbcClient.sql("""
+				select vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
+				from failure_count
+				where make = :make and model = :model and inspection_year in (:years)
+				group by vehicle_age
+				""")
+			.param("make", make)
+			.param("model", model)
+			.param("years", years)
+			.query(AgeCount.class)
+			.list();
+	}
+
+	private List<AgeCount> countsByAge(List<Integer> years) {
+		return jdbcClient.sql("""
+				select vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
+				from failure_count
+				where inspection_year in (:years)
+				group by vehicle_age
+				""")
+			.param("years", years)
+			.query(AgeCount.class)
+			.list();
 	}
 
 }
