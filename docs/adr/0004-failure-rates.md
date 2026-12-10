@@ -16,8 +16,9 @@ the counts per exact age and year. Small samples give misleading rates.
 - The database filters and sums per exact age; Java applies these rules.
 
 ## Consequences
-- A model page costs three small queries (about 15 ms together locally).
+- A model page costs three small queries (about 15 ms together locally). They
+  read one snapshot, so an import that commits in between can't mix data.
 - Make and model must match the stored uppercase strings. Names containing
   "/" can't be used in the URL until normalisation is added.
-- After New Year, the previous year's file must be imported once more in full
-  before it is pooled.
+- From 1 January the previous year is pooled at once, although its file
+  lacks December until it is imported again in full.
