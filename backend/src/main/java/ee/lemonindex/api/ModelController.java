@@ -4,6 +4,8 @@ import java.util.Optional;
 
 import ee.lemonindex.statistics.FailureRates;
 import ee.lemonindex.statistics.ModelFailureRates;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +22,8 @@ class ModelController {
 	}
 
 	@GetMapping("/api/models/{make}/{model}")
+	@ApiResponse(responseCode = "200", description = "Failure rates per age band")
+	@ApiResponse(responseCode = "404", description = "No inspections of this model in the pooled years", content = @Content)
 	ModelFailureRates model(@PathVariable String make, @PathVariable String model) {
 		Optional<ModelFailureRates> modelFailureRates = failureRates.forModel(make, model);
 		if (modelFailureRates.isEmpty()) {

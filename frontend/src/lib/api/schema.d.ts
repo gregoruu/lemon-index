@@ -65,14 +65,21 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
+            /** @description Failure rates per age band */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ModelFailureRates"];
+                    "application/json": components["schemas"]["ModelFailureRates"];
                 };
+            };
+            /** @description No inspections of this model in the pooled years */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
