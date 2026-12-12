@@ -58,6 +58,7 @@ jobs:
 
       - name: Check that the API types match openapi.json
         run: |
+          git ls-files --error-unmatch src/lib/api/schema.d.ts
           npm run generate:api
           git diff --exit-code src/lib/api/schema.d.ts
 
