@@ -11,8 +11,14 @@ record ConfidenceInterval(double lower, double upper) {
 		double center = (rate + zSquared / (2 * n)) / denominator;
 		double variance = rate * (1 - rate) / n + zSquared / (4 * n * n);
 		double margin = z * Math.sqrt(variance) / denominator;
-		double lower = Math.max(0, center - margin);
-		double upper = Math.min(1, center + margin);
+		double lower = center - margin;
+		if (failed == 0) {
+			lower = 0;
+		}
+		double upper = center + margin;
+		if (failed == total) {
+			upper = 1;
+		}
 		return new ConfidenceInterval(lower, upper);
 	}
 

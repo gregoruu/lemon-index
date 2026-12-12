@@ -45,4 +45,18 @@ class ConfidenceIntervalTests {
 		assertThat(interval.upper()).isEqualTo(1.0);
 	}
 
+	@Test
+	void isExactlyZeroWhenNoVehicleFailed() {
+		ConfidenceInterval interval = ConfidenceInterval.wilson(0, 108);
+
+		assertThat(interval.lower()).isEqualTo(0.0);
+	}
+
+	@Test
+	void isExactlyOneWhenEveryVehicleFailed() {
+		ConfidenceInterval interval = ConfidenceInterval.wilson(100, 100);
+
+		assertThat(interval.upper()).isEqualTo(1.0);
+	}
+
 }
