@@ -28,7 +28,8 @@ class OpenApiTests {
 	void documentMatchesTheFrontendCopy() throws IOException {
 		MvcTestResult result = mvc.get().uri("/v3/api-docs").exchange();
 		byte[] document = result.getResponse().getContentAsByteArray();
-		Files.write(Path.of("target/openapi.json"), document);
+		Path backendCopy = Path.of("target/openapi.json");
+		Files.write(backendCopy, document);
 
 		FileSystemResource frontendCopy = new FileSystemResource("../frontend/openapi.json");
 		assertThat(result).hasStatusOk();
