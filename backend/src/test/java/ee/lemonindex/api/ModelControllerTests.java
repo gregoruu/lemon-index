@@ -1,0 +1,69 @@
+package ee.lemonindex.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
+import java.util.List;
+import java.util.Optional;
+
+import ee.lemonindex.statistics.AgeBandFailureRate;
+import ee.lemonindex.statistics.FailureRates;
+import ee.lemonindex.statistics.ModelFailureRates;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+@WebMvcTest
+class ModelControllerTests {
+
+	@Autowired
+	MockMvcTester mvc;
+
+	@MockitoBean
+	FailureRates failureRates;
+
+	@Test
+	void returnsTheFailureRatesOfAModel() {
+		AgeBandFailureRate eightToNine = new AgeBandFailureRate("8-9", 640, 96, 0.15, 0.12, 0.18, 0.17);
+		List<AgeBandFailureRate> ageBands = List.of(eightToNine);
+		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", ageBands);
+		Optional<ModelFailureRates> found = Optional.of(corolla);
+		given(failureRates.forModel("TOYOTA", "COROLLA")).willReturn(found);
+
+		MvcTestResult result = mvc.get().uri("/api/models/TOYOTA/COROLLA").exchange();
+
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson().isStrictlyEqualTo("""
+				{
+				  "make": "TOYOTA",
+				  "model": "COROLLA",
+				  "ageBands": [
+				    {
+				      "ageBand": "8-9",
+				      "vehicles": 640,
+				      "failedVehicles": 96,
+				      "failureRate": 0.15,
+				      "lower": 0.12,
+				      "upper": 0.18,
+				      "averageFailureRate": 0.17
+				    }
+				  ]
+				}
+				""");
+	}
+
+	@Test
+	void returnsNotFoundForAnUnknownModel() {
+		Optional<ModelFailureRates> notFound = Optional.empty();
+		given(failureRates.forModel("TOYOTA", "UNKNOWN")).willReturn(notFound);
+
+		MvcTestResult result = mvc.get().uri("/api/models/TOYOTA/UNKNOWN").exchange();
+
+		assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+	}
+
+}

@@ -1,0 +1,159 @@
+package ee.lemonindex.statistics;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.assertj.core.api.Assertions.within;
+
+import java.time.Year;
+import java.util.List;
+import java.util.Optional;
+
+import ee.lemonindex.TestcontainersConfiguration;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class FailureRatesTests {
+
+	@Autowired
+	FailureRates failureRates;
+
+	@Autowired
+	JdbcClient jdbcClient;
+
+	int currentYear = Year.now().getValue();
+
+	int lastYear = currentYear - 1;
+
+	int twoYearsAgo = currentYear - 2;
+
+	int threeYearsAgo = currentYear - 3;
+
+	@BeforeEach
+	void emptyTable() {
+		jdbcClient.sql("truncate failure_count").update();
+	}
+
+	@Test
+	void poolsTheTwoLatestFullYears() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 60, 6);
+		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 40, 4);
+		insert("TOYOTA", "COROLLA", threeYearsAgo, 8, 500, 500);
+
+		ModelFailureRates corolla = failureRates.forModel("TOYOTA", "COROLLA").orElseThrow();
+
+		assertThat(corolla.ageBands())
+			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
+			.containsExactly(tuple("8-9", 100L, 10L));
+	}
+
+	@Test
+	void ignoresTheCurrentYear() {
+		insert("TOYOTA", "COROLLA", currentYear, 8, 500, 500);
+		insert("TOYOTA", "COROLLA", lastYear, 8, 60, 6);
+		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 40, 4);
+
+		ModelFailureRates corolla = failureRates.forModel("TOYOTA", "COROLLA").orElseThrow();
+
+		assertThat(corolla.ageBands())
+			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
+			.containsExactly(tuple("8-9", 100L, 10L));
+	}
+
+	@Test
+	void usesTheOnlyFullYearWhenThereIsOne() {
+		insert("TOYOTA", "COROLLA", currentYear, 8, 500, 500);
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+
+		ModelFailureRates corolla = failureRates.forModel("TOYOTA", "COROLLA").orElseThrow();
+
+		assertThat(corolla.ageBands())
+			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
+			.containsExactly(tuple("8-9", 100L, 10L));
+	}
+
+	@Test
+	void returnsNothingWhenNoFullYearIsImported() {
+		insert("TOYOTA", "COROLLA", currentYear, 8, 100, 10);
+
+		Optional<ModelFailureRates> corolla = failureRates.forModel("TOYOTA", "COROLLA");
+
+		assertThat(corolla).isEmpty();
+	}
+
+	@Test
+	void returnsNothingForAnUnknownModel() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+
+		Optional<ModelFailureRates> unknown = failureRates.forModel("TOYOTA", "UNKNOWN");
+
+		assertThat(unknown).isEmpty();
+	}
+
+	@Test
+	void returnsNoBandsWhenEveryBandHasTooFewVehicles() {
+		insert("BMW", "520D", lastYear, 4, 65, 2);
+		insert("BMW", "520D", lastYear, 10, 99, 9);
+
+		Optional<ModelFailureRates> bmw = failureRates.forModel("BMW", "520D");
+
+		assertThat(bmw).contains(new ModelFailureRates("BMW", "520D", List.of()));
+	}
+
+	@Test
+	void matchesMakeAndModelExactly() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+
+		Optional<ModelFailureRates> corolla = failureRates.forModel("toyota", "corolla");
+
+		assertThat(corolla).isEmpty();
+	}
+
+	@Test
+	void averagesOverAllModels() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+		insert("VOLVO", "S60", twoYearsAgo, 9, 390, 80);
+		insert("LADA", "NIVA", lastYear, 8, 10, 10);
+		insert("VOLVO", "S60", lastYear, 12, 500, 500);
+
+		ModelFailureRates corolla = failureRates.forModel("TOYOTA", "COROLLA").orElseThrow();
+
+		assertThat(corolla.ageBands()).hasSize(1);
+		AgeBandFailureRate eightToNine = corolla.ageBands().getFirst();
+		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.2, within(1e-6));
+	}
+
+	@Test
+	void averagesOnlyOverThePooledYears() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+		insert("VOLVO", "S60", twoYearsAgo, 8, 100, 30);
+		insert("VOLVO", "S60", currentYear, 8, 400, 400);
+		insert("VOLVO", "S60", threeYearsAgo, 8, 400, 400);
+
+		ModelFailureRates corolla = failureRates.forModel("TOYOTA", "COROLLA").orElseThrow();
+
+		assertThat(corolla.ageBands()).hasSize(1);
+		AgeBandFailureRate eightToNine = corolla.ageBands().getFirst();
+		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.2, within(1e-6));
+	}
+
+	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {
+		jdbcClient.sql("""
+				insert into failure_count (make, model, inspection_year, vehicle_age, vehicles, failed_vehicles)
+				values (:make, :model, :inspectionYear, :vehicleAge, :vehicles, :failedVehicles)
+				""")
+			.param("make", make)
+			.param("model", model)
+			.param("inspectionYear", inspectionYear)
+			.param("vehicleAge", vehicleAge)
+			.param("vehicles", vehicles)
+			.param("failedVehicles", failedVehicles)
+			.update();
+	}
+
+}

@@ -1,0 +1,31 @@
+package ee.lemonindex.api;
+
+import java.util.Optional;
+
+import ee.lemonindex.statistics.FailureRates;
+import ee.lemonindex.statistics.ModelFailureRates;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+class ModelController {
+
+	private final FailureRates failureRates;
+
+	ModelController(FailureRates failureRates) {
+		this.failureRates = failureRates;
+	}
+
+	@GetMapping("/api/models/{make}/{model}")
+	ModelFailureRates model(@PathVariable String make, @PathVariable String model) {
+		Optional<ModelFailureRates> modelFailureRates = failureRates.forModel(make, model);
+		if (modelFailureRates.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+		return modelFailureRates.get();
+	}
+
+}
