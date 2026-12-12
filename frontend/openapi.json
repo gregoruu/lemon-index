@@ -1,0 +1,101 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "OpenAPI definition",
+    "version" : "v0"
+  },
+  "servers" : [ {
+    "description" : "Generated server url",
+    "url" : "http://localhost"
+  } ],
+  "paths" : {
+    "/api/models/{make}/{model}" : {
+      "get" : {
+        "operationId" : "model",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "make",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "model",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModelFailureRates"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "model-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AgeBandFailureRate" : {
+        "type" : "object",
+        "properties" : {
+          "ageBand" : {
+            "type" : "string"
+          },
+          "averageFailureRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "failedVehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "failureRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "lower" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "upper" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "vehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "ageBand", "averageFailureRate", "failedVehicles", "failureRate", "lower", "upper", "vehicles" ]
+      },
+      "ModelFailureRates" : {
+        "type" : "object",
+        "properties" : {
+          "ageBands" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgeBandFailureRate"
+            }
+          },
+          "make" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "ageBands", "make", "model" ]
+      }
+    }
+  }
+}
