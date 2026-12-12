@@ -68,10 +68,10 @@ test("throws when the backend fails", async () => {
   await expect(reading).rejects.toThrow("500");
 });
 
-test('calls /api/models/TOYOTA/COROLLA%20VERSO for the model "COROLLA VERSO"', async () => {
-  const corollaVerso: ModelFailureRates = {
-    make: "TOYOTA",
-    model: "COROLLA VERSO",
+test('calls /api/models/CHRYSLER/TOWN%20%26%20COUNTRY for the model "TOWN & COUNTRY"', async () => {
+  const townAndCountry: ModelFailureRates = {
+    make: "CHRYSLER",
+    model: "TOWN & COUNTRY",
     ageBands: [],
   };
   let requestedPath = "";
@@ -80,12 +80,12 @@ test('calls /api/models/TOYOTA/COROLLA%20VERSO for the model "COROLLA VERSO"', a
     ({ request }) => {
       const url = new URL(request.url);
       requestedPath = url.pathname;
-      return HttpResponse.json(corollaVerso);
+      return HttpResponse.json(townAndCountry);
     },
   );
   server.use(anyModel);
 
-  await getModelFailureRates("TOYOTA", "COROLLA VERSO");
+  await getModelFailureRates("CHRYSLER", "TOWN & COUNTRY");
 
-  expect(requestedPath).toBe("/api/models/TOYOTA/COROLLA%20VERSO");
+  expect(requestedPath).toBe("/api/models/CHRYSLER/TOWN%20%26%20COUNTRY");
 });
