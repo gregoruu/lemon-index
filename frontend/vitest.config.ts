@@ -5,9 +5,26 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    environment: "node",
     env: {
       API_BASE_URL: "http://localhost:8080",
     },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "components",
+          include: ["src/**/*.test.tsx"],
+          environment: "jsdom",
+        },
+      },
+    ],
   },
 });
