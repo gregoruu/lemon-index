@@ -1,6 +1,13 @@
 package ee.lemonindex.statistics;
 
+import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
+
 import java.util.List;
 
-public record ModelFailureRates(String make, String model, List<AgeBandFailureRate> ageBands) {
+import io.swagger.v3.oas.annotations.media.Schema;
+
+public record ModelFailureRates(
+		@Schema(requiredMode = REQUIRED) String make,
+		@Schema(requiredMode = REQUIRED) String model,
+		@Schema(requiredMode = REQUIRED) List<AgeBandFailureRate> ageBands) {
 }

@@ -15,3 +15,12 @@ management:
         include: health
       discovery:
         enabled: false
+
+springdoc:
+  writer-with-default-pretty-printer: true
+  writer-with-order-by-keys: true
+  default-produces-media-type: application/json
+  open-api:
+    info:
+      title: Lemon Index API
+      version: "1"
