@@ -10,4 +10,18 @@ export const strings = {
     averageFailureRate: "Sama vanusega autode keskmine",
     vehicles: "Autosid",
   },
+  modelPage: {
+    reliability: "töökindlus",
+    intro:
+      "Kui suur osa autodest kukkus esimesel korralisel ülevaatusel läbi, vanusevahemiku kaupa, võrreldes kõigi sama vanusega sõiduautodega.",
+    inspectionYears: "Ülevaatuste aastad",
+    minimumVehicles:
+      "Näidatakse ainult vanusevahemikke, kus on vähemalt 100 autot.",
+    noAgeBands:
+      "Ühegi vanusevahemiku kohta pole vähemalt 100 autot, seega tulemusi ei näidata.",
+  },
+  modelNotFound: {
+    heading: "Mudelit ei leitud",
+    homeLink: "Avalehele",
+  },
 };
