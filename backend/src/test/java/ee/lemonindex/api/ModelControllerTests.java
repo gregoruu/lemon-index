@@ -30,7 +30,8 @@ class ModelControllerTests {
 	void returnsTheFailureRatesOfAModel() {
 		AgeBandFailureRate eightToNine = new AgeBandFailureRate("8-9", 640, 96, 0.15, 0.12, 0.18, 0.17);
 		List<AgeBandFailureRate> ageBands = List.of(eightToNine);
-		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", ageBands);
+		List<Integer> years = List.of(2024, 2025);
+		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", years, ageBands);
 		Optional<ModelFailureRates> found = Optional.of(corolla);
 		given(failureRates.forModel("TOYOTA", "COROLLA")).willReturn(found);
 
@@ -41,6 +42,7 @@ class ModelControllerTests {
 				{
 				  "make": "TOYOTA",
 				  "model": "COROLLA",
+				  "years": [2024, 2025],
 				  "ageBands": [
 				    {
 				      "ageBand": "8-9",

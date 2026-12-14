@@ -21,6 +21,7 @@ test("returns the age bands of a known model", async () => {
   const corolla: ModelFailureRates = {
     make: "TOYOTA",
     model: "COROLLA",
+    years: [2024, 2025],
     ageBands: [
       {
         ageBand: "8-9",
@@ -72,6 +73,7 @@ test('calls /api/models/CHRYSLER/TOWN%20%26%20COUNTRY for the model "TOWN & COUN
   const townAndCountry: ModelFailureRates = {
     make: "CHRYSLER",
     model: "TOWN & COUNTRY",
+    years: [2024, 2025],
     ageBands: [],
   };
   let requestedPath = "";

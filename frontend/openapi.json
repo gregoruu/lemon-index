@@ -95,9 +95,16 @@
           },
           "model" : {
             "type" : "string"
+          },
+          "years" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
           }
         },
-        "required" : [ "ageBands", "make", "model" ]
+        "required" : [ "ageBands", "make", "model", "years" ]
       }
     }
   }

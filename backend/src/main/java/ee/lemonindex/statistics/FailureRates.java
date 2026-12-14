@@ -31,7 +31,7 @@ public class FailureRates {
 		}
 		List<AgeCount> allCounts = allModelCountsByAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		ModelFailureRates failureRates = new ModelFailureRates(make, model, ageBands);
+		ModelFailureRates failureRates = new ModelFailureRates(make, model, years, ageBands);
 		return Optional.of(failureRates);
 	}
 
@@ -47,7 +47,7 @@ public class FailureRates {
 				years.add(year);
 			}
 		}
-		return years;
+		return years.reversed();
 	}
 
 	private List<AgeCount> countsByAge(String make, String model, List<Integer> years) {

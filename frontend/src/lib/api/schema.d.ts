@@ -43,6 +43,7 @@ export interface components {
             ageBands: components["schemas"]["AgeBandFailureRate"][];
             make: string;
             model: string;
+            years: number[];
         };
     };
     responses: never;

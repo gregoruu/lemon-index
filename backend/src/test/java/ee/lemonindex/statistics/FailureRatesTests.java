@@ -47,6 +47,7 @@ class FailureRatesTests {
 
 		ModelFailureRates corolla = failureRates.forModel("TOYOTA", "COROLLA").orElseThrow();
 
+		assertThat(corolla.years()).containsExactly(twoYearsAgo, lastYear);
 		assertThat(corolla.ageBands())
 			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
 			.containsExactly(tuple("8-9", 100L, 10L));
@@ -72,6 +73,7 @@ class FailureRatesTests {
 
 		ModelFailureRates corolla = failureRates.forModel("TOYOTA", "COROLLA").orElseThrow();
 
+		assertThat(corolla.years()).containsExactly(lastYear);
 		assertThat(corolla.ageBands())
 			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
 			.containsExactly(tuple("8-9", 100L, 10L));
@@ -102,7 +104,7 @@ class FailureRatesTests {
 
 		Optional<ModelFailureRates> bmw = failureRates.forModel("BMW", "520D");
 
-		assertThat(bmw).contains(new ModelFailureRates("BMW", "520D", List.of()));
+		assertThat(bmw).contains(new ModelFailureRates("BMW", "520D", List.of(lastYear), List.of()));
 	}
 
 	@Test
