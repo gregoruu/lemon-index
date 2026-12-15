@@ -13,7 +13,8 @@ missing. It can only add a `noindex` tag.
 - The page and its metadata share one API call per request through React `cache`.
 
 ## Consequences
-- An unknown model answers 404 with the page's own not-found text.
+- An unknown model answers 404. The server sends an empty body; the browser
+  draws the not-found text with JavaScript.
 - Every page view calls the API; nothing is cached yet.
 - Next.js plans to turn Cache Components on everywhere in its next major
   release, so this decision has to be revisited then.
