@@ -7,6 +7,7 @@ import {
   type AgeBandFailureRate,
   type ModelFailureRates,
 } from "@/lib/api/models";
+import { isSlug } from "@/lib/slug";
 import { strings } from "@/strings";
 
 type ModelPageProps = PageProps<"/mudel/[makeSlug]/[modelSlug]">;
@@ -14,6 +15,10 @@ type ModelPageProps = PageProps<"/mudel/[makeSlug]/[modelSlug]">;
 const readModelFailureRates = cache(getModelFailureRates);
 
 async function findModel(makeSlug: string, modelSlug: string) {
+  const isModelAddress = isSlug(makeSlug) && isSlug(modelSlug);
+  if (!isModelAddress) {
+    notFound();
+  }
   const failureRates = await readModelFailureRates(makeSlug, modelSlug);
   if (!failureRates) {
     notFound();
