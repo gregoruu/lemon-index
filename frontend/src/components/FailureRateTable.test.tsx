@@ -49,13 +49,13 @@ test("shows one row per age band in API order", () => {
     upper: 0.225,
     averageFailureRate: 0.254,
   };
-  const ageBands = [fourToFive, eightToNine, sixteenPlus];
+  const ageBands = [eightToNine, sixteenPlus, fourToFive];
 
   render(<FailureRateTable ageBands={ageBands} />);
 
   const rowHeaders = screen.getAllByRole("rowheader");
   const shownAgeBands = rowHeaders.map((rowHeader) => rowHeader.textContent);
-  expect(shownAgeBands).toEqual(["4-5", "8-9", "16+"]);
+  expect(shownAgeBands).toEqual(["8-9", "16+", "4-5"]);
 });
 
 test("shows the rate, interval, average and vehicles of an age band", () => {
