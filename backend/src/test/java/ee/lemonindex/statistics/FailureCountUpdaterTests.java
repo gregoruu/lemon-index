@@ -66,7 +66,8 @@ class FailureCountUpdaterTests {
 		importer.importFile(file);
 
 		List<SlugRow> slugs = allSlugs();
-		assertThat(slugs).containsExactly(new SlugRow("TOYOTA", "COROLLA VERSO", "toyota", "corolla-verso"));
+		SlugRow corollaVerso = new SlugRow("TOYOTA", "COROLLA VERSO", "toyota", "corolla-verso");
+		assertThat(slugs).containsExactly(corollaVerso);
 	}
 
 	@Test
