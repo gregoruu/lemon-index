@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/api/models/{make}/{model}": {
+    "/api/models/{makeSlug}/{modelSlug}": {
         parameters: {
             query?: never;
             header?: never;
@@ -59,8 +59,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                make: string;
-                model: string;
+                makeSlug: string;
+                modelSlug: string;
             };
             cookie?: never;
         };

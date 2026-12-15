@@ -33,9 +33,9 @@ class ModelControllerTests {
 		List<Integer> years = List.of(2024, 2025);
 		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", years, ageBands);
 		Optional<ModelFailureRates> found = Optional.of(corolla);
-		given(failureRates.forModel("TOYOTA", "COROLLA")).willReturn(found);
+		given(failureRates.forModel("toyota", "corolla")).willReturn(found);
 
-		MvcTestResult result = mvc.get().uri("/api/models/TOYOTA/COROLLA").exchange();
+		MvcTestResult result = mvc.get().uri("/api/models/toyota/corolla").exchange();
 
 		assertThat(result).hasStatusOk();
 		assertThat(result).bodyJson().isStrictlyEqualTo("""
@@ -61,9 +61,9 @@ class ModelControllerTests {
 	@Test
 	void returnsNotFoundForAnUnknownModel() {
 		Optional<ModelFailureRates> notFound = Optional.empty();
-		given(failureRates.forModel("TOYOTA", "UNKNOWN")).willReturn(notFound);
+		given(failureRates.forModel("toyota", "unknown")).willReturn(notFound);
 
-		MvcTestResult result = mvc.get().uri("/api/models/TOYOTA/UNKNOWN").exchange();
+		MvcTestResult result = mvc.get().uri("/api/models/toyota/unknown").exchange();
 
 		assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
 	}

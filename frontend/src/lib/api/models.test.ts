@@ -35,59 +35,36 @@ test("returns the age bands of a known model", async () => {
     ],
   };
   const knownModel = http.get(
-    "http://localhost:8080/api/models/TOYOTA/COROLLA",
+    "http://localhost:8080/api/models/toyota/corolla",
     () => HttpResponse.json(corolla),
   );
   server.use(knownModel);
 
-  const found = await getModelFailureRates("TOYOTA", "COROLLA");
+  const found = await getModelFailureRates("toyota", "corolla");
 
   expect(found).toEqual(corolla);
 });
 
 test("returns null for an unknown model", async () => {
   const unknownModel = http.get(
-    "http://localhost:8080/api/models/TOYOTA/UNKNOWN",
+    "http://localhost:8080/api/models/toyota/unknown",
     () => new HttpResponse(null, { status: 404 }),
   );
   server.use(unknownModel);
 
-  const found = await getModelFailureRates("TOYOTA", "UNKNOWN");
+  const found = await getModelFailureRates("toyota", "unknown");
 
   expect(found).toBeNull();
 });
 
 test("throws when the backend fails", async () => {
   const failingBackend = http.get(
-    "http://localhost:8080/api/models/TOYOTA/COROLLA",
+    "http://localhost:8080/api/models/toyota/corolla",
     () => new HttpResponse(null, { status: 500 }),
   );
   server.use(failingBackend);
 
-  const reading = getModelFailureRates("TOYOTA", "COROLLA");
+  const reading = getModelFailureRates("toyota", "corolla");
 
   await expect(reading).rejects.toThrow("500");
-});
-
-test('calls /api/models/CHRYSLER/TOWN%20%26%20COUNTRY for the model "TOWN & COUNTRY"', async () => {
-  const townAndCountry: ModelFailureRates = {
-    make: "CHRYSLER",
-    model: "TOWN & COUNTRY",
-    years: [2024, 2025],
-    ageBands: [],
-  };
-  let requestedPath = "";
-  const anyModel = http.get(
-    "http://localhost:8080/api/models/:make/:model",
-    ({ request }) => {
-      const url = new URL(request.url);
-      requestedPath = url.pathname;
-      return HttpResponse.json(townAndCountry);
-    },
-  );
-  server.use(anyModel);
-
-  await getModelFailureRates("CHRYSLER", "TOWN & COUNTRY");
-
-  expect(requestedPath).toBe("/api/models/CHRYSLER/TOWN%20%26%20COUNTRY");
 });

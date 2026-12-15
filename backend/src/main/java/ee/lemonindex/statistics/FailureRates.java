@@ -2,6 +2,7 @@ package ee.lemonindex.statistics;
 
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,17 +21,21 @@ public class FailureRates {
 	}
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-	public Optional<ModelFailureRates> forModel(String make, String model) {
+	public Optional<ModelFailureRates> forModel(String makeSlug, String modelSlug) {
 		List<Integer> years = lastTwoFullYears();
 		if (years.isEmpty()) {
 			return Optional.empty();
 		}
-		List<AgeCount> modelCounts = countsByAge(make, model, years);
-		if (modelCounts.isEmpty()) {
+		Optional<Spelling> mostCommonSpelling = mostCommonSpelling(makeSlug, modelSlug, years);
+		if (mostCommonSpelling.isEmpty()) {
 			return Optional.empty();
 		}
+		List<AgeCount> modelCounts = countsByAge(makeSlug, modelSlug, years);
 		List<AgeCount> allCounts = allModelCountsByAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
+		Spelling spelling = mostCommonSpelling.get();
+		String make = spelling.make();
+		String model = spelling.model();
 		ModelFailureRates failureRates = new ModelFailureRates(make, model, years, ageBands);
 		return Optional.of(failureRates);
 	}
@@ -50,15 +55,36 @@ public class FailureRates {
 		return years.reversed();
 	}
 
-	private List<AgeCount> countsByAge(String make, String model, List<Integer> years) {
+	private Optional<Spelling> mostCommonSpelling(String makeSlug, String modelSlug, List<Integer> years) {
+		List<Spelling> spellings = spellings(makeSlug, modelSlug, years);
+		Comparator<Spelling> byVehicles = Comparator.comparingLong(Spelling::vehicles);
+		return spellings.stream().max(byVehicles);
+	}
+
+	private List<Spelling> spellings(String makeSlug, String modelSlug, List<Integer> years) {
+		return jdbcClient.sql("""
+				select make, model, sum(vehicles) as vehicles
+				from failure_count
+				where make_slug = :makeSlug and model_slug = :modelSlug and inspection_year in (:years)
+				group by make, model
+				order by make, model
+				""")
+			.param("makeSlug", makeSlug)
+			.param("modelSlug", modelSlug)
+			.param("years", years)
+			.query(Spelling.class)
+			.list();
+	}
+
+	private List<AgeCount> countsByAge(String makeSlug, String modelSlug, List<Integer> years) {
 		return jdbcClient.sql("""
 				select vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
 				from failure_count
-				where make = :make and model = :model and inspection_year in (:years)
+				where make_slug = :makeSlug and model_slug = :modelSlug and inspection_year in (:years)
 				group by vehicle_age
 				""")
-			.param("make", make)
-			.param("model", model)
+			.param("makeSlug", makeSlug)
+			.param("modelSlug", modelSlug)
 			.param("years", years)
 			.query(AgeCount.class)
 			.list();
