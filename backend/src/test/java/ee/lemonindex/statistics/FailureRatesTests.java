@@ -136,12 +136,13 @@ class FailureRatesTests {
 	void namesTheModelAfterItsMostCommonSpelling() {
 		insert("RENAULT", "ARKANA / MEGANE CONQUEST", lastYear, 4, 18, 1);
 		insert("RENAULT", "ARKANA / MEGANE CONQUEST (*)", lastYear, 4, 47, 3);
-		insert("RENAULT", "ARKANA / MEGANE CONQUEST", currentYear, 4, 500, 50);
+		insert("RENAULT", "ARKANA / MEGANE CONQUEST", twoYearsAgo, 5, 40, 2);
+		insert("RENAULT", "ARKANA / MEGANE CONQUEST (*)", currentYear, 4, 500, 50);
 
 		ModelFailureRates arkana = failureRates.forModel("renault", "arkana-megane-conquest").orElseThrow();
 
 		String model = arkana.model();
-		assertThat(model).isEqualTo("ARKANA / MEGANE CONQUEST (*)");
+		assertThat(model).isEqualTo("ARKANA / MEGANE CONQUEST");
 	}
 
 	@Test
