@@ -148,12 +148,18 @@ class FailureRatesTests {
 	}
 
 	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {
+		String makeSlug = Slug.of(make);
+		String modelSlug = Slug.of(model);
 		jdbcClient.sql("""
-				insert into failure_count (make, model, inspection_year, vehicle_age, vehicles, failed_vehicles)
-				values (:make, :model, :inspectionYear, :vehicleAge, :vehicles, :failedVehicles)
+				insert into failure_count (make, model, make_slug, model_slug, inspection_year, vehicle_age,
+					vehicles, failed_vehicles)
+				values (:make, :model, :makeSlug, :modelSlug, :inspectionYear, :vehicleAge,
+					:vehicles, :failedVehicles)
 				""")
 			.param("make", make)
 			.param("model", model)
+			.param("makeSlug", makeSlug)
+			.param("modelSlug", modelSlug)
 			.param("inspectionYear", inspectionYear)
 			.param("vehicleAge", vehicleAge)
 			.param("vehicles", vehicles)
