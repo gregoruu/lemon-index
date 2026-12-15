@@ -49,10 +49,17 @@ class SlugTests {
 	}
 
 	@Test
-	void trimsHyphensAtBothEnds() {
+	void trimsATrailingHyphen() {
 		String slug = Slug.of("ARKANA / MEGANE CONQUEST (*)");
 
 		assertThat(slug).isEqualTo("arkana-megane-conquest");
+	}
+
+	@Test
+	void trimsALeadingHyphen() {
+		String slug = Slug.of("(*) ARKANA");
+
+		assertThat(slug).isEqualTo("arkana");
 	}
 
 	@Test
