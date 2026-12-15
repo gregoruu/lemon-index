@@ -35,8 +35,8 @@ const saabNineFive: ModelFailureRates = {
 };
 
 const modelsByPath = new Map<string, ModelFailureRates>([
-  ["/api/models/TOYOTA/COROLLA%20VERSO", corollaVerso],
-  ["/api/models/SAAB/9-5", saabNineFive],
+  ["/api/models/toyota/corolla-verso", corollaVerso],
+  ["/api/models/saab/9-5", saabNineFive],
 ]);
 
 function answer(request: IncomingMessage, response: ServerResponse) {

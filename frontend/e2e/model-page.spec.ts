@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("shows the failure rates of a model", async ({ page }) => {
-  const response = await page.goto("/mudel/TOYOTA/COROLLA%20VERSO");
+  const response = await page.goto("/mudel/toyota/corolla-verso");
 
   const status = response?.status();
   expect(status).toBe(200);
@@ -17,7 +17,7 @@ test("shows the failure rates of a model", async ({ page }) => {
 });
 
 test("shows a message instead of the table when no age band has enough vehicles", async ({ page }) => {
-  const response = await page.goto("/mudel/SAAB/9-5");
+  const response = await page.goto("/mudel/saab/9-5");
 
   const status = response?.status();
   expect(status).toBe(200);
@@ -32,7 +32,7 @@ test("shows a message instead of the table when no age band has enough vehicles"
 });
 
 test("answers 404 for an unknown model", async ({ page }) => {
-  const response = await page.goto("/mudel/TOYOTA/TUNDMATU");
+  const response = await page.goto("/mudel/toyota/tundmatu");
 
   const status = response?.status();
   expect(status).toBe(404);

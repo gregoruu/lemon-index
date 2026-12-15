@@ -9,12 +9,12 @@ import {
 } from "@/lib/api/models";
 import { strings } from "@/strings";
 
-type ModelPageProps = PageProps<"/mudel/[make]/[model]">;
+type ModelPageProps = PageProps<"/mudel/[makeSlug]/[modelSlug]">;
 
 const readModelFailureRates = cache(getModelFailureRates);
 
-async function findModel(make: string, model: string) {
-  const failureRates = await readModelFailureRates(make, model);
+async function findModel(makeSlug: string, modelSlug: string) {
+  const failureRates = await readModelFailureRates(makeSlug, modelSlug);
   if (!failureRates) {
     notFound();
   }
@@ -28,18 +28,16 @@ function modelName(failureRates: ModelFailureRates) {
 export async function generateMetadata({
   params,
 }: ModelPageProps): Promise<Metadata> {
-  const { make, model } = await params;
-  const failureRates = await findModel(make, model);
+  const { makeSlug, modelSlug } = await params;
+  const failureRates = await findModel(makeSlug, modelSlug);
   const name = modelName(failureRates);
   const title = `${name} ${strings.modelPage.reliability}`;
   return { title };
 }
 
 export default async function ModelPage({ params }: ModelPageProps) {
-  const encodedParams = await params;
-  const make = decodeURIComponent(encodedParams.make);
-  const model = decodeURIComponent(encodedParams.model);
-  const failureRates = await findModel(make, model);
+  const { makeSlug, modelSlug } = await params;
+  const failureRates = await findModel(makeSlug, modelSlug);
   const name = modelName(failureRates);
   const yearsLabel = inspectionYearsLabel(failureRates.years);
   const years = failureRates.years.join(", ");
