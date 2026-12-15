@@ -104,7 +104,10 @@ class FailureRatesTests {
 
 		Optional<ModelFailureRates> bmw = failureRates.forModel("BMW", "520D");
 
-		assertThat(bmw).contains(new ModelFailureRates("BMW", "520D", List.of(lastYear), List.of()));
+		List<Integer> years = List.of(lastYear);
+		List<AgeBandFailureRate> noAgeBands = List.of();
+		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "520D", years, noAgeBands);
+		assertThat(bmw).contains(withoutAgeBands);
 	}
 
 	@Test
