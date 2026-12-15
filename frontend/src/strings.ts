@@ -14,6 +14,7 @@ export const strings = {
     reliability: "töökindlus",
     intro:
       "Kui suur osa autodest kukkus esimesel korralisel ülevaatusel läbi, vanusevahemiku kaupa, võrreldes kõigi sama vanusega sõiduautodega.",
+    inspectionYear: "Ülevaatuse aasta",
     inspectionYears: "Ülevaatuste aastad",
     minimumVehicles:
       "Näidatakse ainult vanusevahemikke, kus on vähemalt 100 autot.",

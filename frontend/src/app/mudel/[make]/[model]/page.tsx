@@ -41,8 +41,9 @@ export default async function ModelPage({ params }: ModelPageProps) {
   const model = decodeURIComponent(encodedParams.model);
   const failureRates = await findModel(make, model);
   const name = modelName(failureRates);
+  const yearsLabel = inspectionYearsLabel(failureRates.years);
   const years = failureRates.years.join(", ");
-  const inspectionYears = `${strings.modelPage.inspectionYears}: ${years}`;
+  const inspectionYears = `${yearsLabel}: ${years}`;
   return (
     <main className="space-y-4">
       <h1>{name}</h1>
@@ -52,6 +53,13 @@ export default async function ModelPage({ params }: ModelPageProps) {
       <p className="text-sm">{strings.modelPage.minimumVehicles}</p>
     </main>
   );
+}
+
+function inspectionYearsLabel(years: number[]) {
+  if (years.length === 1) {
+    return strings.modelPage.inspectionYear;
+  }
+  return strings.modelPage.inspectionYears;
 }
 
 function AgeBands({ ageBands }: { ageBands: AgeBandFailureRate[] }) {

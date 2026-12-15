@@ -27,13 +27,27 @@ const corollaVerso: ModelFailureRates = {
   ],
 };
 
+const saabNineFive: ModelFailureRates = {
+  make: "SAAB",
+  model: "9-5",
+  years: [2025],
+  ageBands: [],
+};
+
+const modelsByPath = new Map<string, ModelFailureRates>([
+  ["/api/models/TOYOTA/COROLLA%20VERSO", corollaVerso],
+  ["/api/models/SAAB/9-5", saabNineFive],
+]);
+
 function answer(request: IncomingMessage, response: ServerResponse) {
-  if (request.url !== "/api/models/TOYOTA/COROLLA%20VERSO") {
+  const path = request.url ?? "";
+  const model = modelsByPath.get(path);
+  if (!model) {
     response.writeHead(404);
     response.end();
     return;
   }
-  const body = JSON.stringify(corollaVerso);
+  const body = JSON.stringify(model);
   response.writeHead(200, { "Content-Type": "application/json" });
   response.end(body);
 }
