@@ -84,6 +84,7 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
           isAnimationActive={false}
         />
         <Area
+          className="confidence-band"
           dataKey="confidenceInterval"
           name={texts.confidenceInterval}
           legendType="square"

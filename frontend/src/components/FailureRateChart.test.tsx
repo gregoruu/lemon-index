@@ -66,7 +66,7 @@ test("draws one model point per age band", () => {
 test("draws the 95% confidence interval as a band", () => {
   const { container } = render(<FailureRateChart ageBands={ageBands} name="TOYOTA RAV4" />);
 
-  const band = container.querySelector(".recharts-area-area");
+  const band = container.querySelector(".confidence-band path");
   const bandOutline = band?.getAttribute("d");
   expect(bandOutline).toMatch(/^M/);
 });

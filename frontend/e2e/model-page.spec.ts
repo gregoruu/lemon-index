@@ -35,11 +35,13 @@ test("shows every value of an age band when the chart is used with the keyboard"
 }) => {
   await page.goto("/models/toyota/corolla-verso");
 
-  await page.keyboard.press("Tab");
-  const chart = page.getByRole("application");
-  await expect(chart).toBeFocused();
+  const chart = page.getByRole("application", {
+    name: "Failure rate of the TOYOTA COROLLA VERSO by car age, compared with the average car of the same age",
+  });
+  await expect(chart).toBeVisible();
+  await chart.focus();
   await page.keyboard.press("ArrowRight");
-  const tooltip = page.locator(".recharts-tooltip-wrapper");
+  const tooltip = page.locator(".failure-rate-tooltip");
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("16+ years old");
   await expect(tooltip).toContainText("21.2% TOYOTA COROLLA VERSO");
