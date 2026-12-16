@@ -10,7 +10,7 @@ import {
 import { isSlug } from "@/lib/slug";
 import { strings } from "@/strings";
 
-type ModelPageProps = PageProps<"/mudel/[makeSlug]/[modelSlug]">;
+type ModelPageProps = PageProps<"/models/[makeSlug]/[modelSlug]">;
 
 const readModelFailureRates = cache(getModelFailureRates);
 

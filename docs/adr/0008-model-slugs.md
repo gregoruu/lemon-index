@@ -1,11 +1,11 @@
 # 8. Model slugs
 
 ## Context
-Model page addresses used the raw names: `/mudel/TOYOTA/COROLLA%20VERSO` needs
+Model page addresses used the raw names: `/models/TOYOTA/COROLLA%20VERSO` needs
 percent-encoding, and FORD "TRANSIT / TOURNEO" had no working address.
 
 ## Decision
-- Pages and the API address a model by slugs: `/mudel/toyota/corolla-verso`.
+- Pages and the API address a model by slugs: `/models/toyota/corolla-verso`.
   The failure counts store a make slug and a model slug next to the raw names.
 - A slug drops accents, is lowercase, writes "+" as "plus" so KA+ stays apart
   from KA, turns every run of characters other than a-z and 0-9 into a hyphen
