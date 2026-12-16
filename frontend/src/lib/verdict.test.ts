@@ -64,3 +64,68 @@ test("gives an interval around the average as less to more", () => {
 
   expect(interval).toBe("7% less to 16% more");
 });
+
+function overallComparison(
+  ratio: number,
+  lower: number,
+  upper: number,
+  comparison: OverallComparison["comparison"],
+): OverallComparison {
+  return { failedVehicles: 5000, expectedFailedVehicles: 5000, ratio, lower, upper, comparison };
+}
+
+test("says less than 1% less often when a better model's difference rounds to 0%", () => {
+  const nearlyAverage = overallComparison(0.996, 0.97, 0.999, "BETTER");
+
+  const difference = overallDifference(nearlyAverage);
+
+  expect(difference).toBe("less than 1% less often");
+});
+
+test("says less than 1% more often when a worse model's difference rounds to 0%", () => {
+  const nearlyAverage = overallComparison(1.004, 1.002, 1.03, "WORSE");
+
+  const difference = overallDifference(nearlyAverage);
+
+  expect(difference).toBe("less than 1% more often");
+});
+
+test("says less than 1% for an upper bound of a better model that rounds to 0%", () => {
+  const nearlyAverage = overallComparison(0.996, 0.97, 0.999, "BETTER");
+
+  const interval = overallInterval(nearlyAverage);
+
+  expect(interval).toBe("less than 1% to 3% less");
+});
+
+test("says less than 1% for a lower bound of a worse model that rounds to 0%", () => {
+  const nearlyAverage = overallComparison(1.004, 1.002, 1.03, "WORSE");
+
+  const interval = overallInterval(nearlyAverage);
+
+  expect(interval).toBe("less than 1% to 3% more");
+});
+
+test("says less than 1% less for a lower bound just below the average", () => {
+  const aroundAverage = overallComparison(1.05, 0.998, 1.16, "ABOUT_AVERAGE");
+
+  const interval = overallInterval(aroundAverage);
+
+  expect(interval).toBe("less than 1% less to 16% more");
+});
+
+test("says the same rate for a lower bound exactly at the average", () => {
+  const aroundAverage = overallComparison(1.05, 1, 1.16, "ABOUT_AVERAGE");
+
+  const interval = overallInterval(aroundAverage);
+
+  expect(interval).toBe("the same rate to 16% more");
+});
+
+test("says the same rate for an upper bound exactly at the average", () => {
+  const aroundAverage = overallComparison(0.96, 0.93, 1, "ABOUT_AVERAGE");
+
+  const interval = overallInterval(aroundAverage);
+
+  expect(interval).toBe("7% less to the same rate");
+});

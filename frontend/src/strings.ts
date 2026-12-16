@@ -38,7 +38,11 @@ export const strings = {
     asTheAverageCar: "as the average car of the same age.",
     intervalLess: (smaller: string, larger: string) => `${smaller} to ${larger} less`,
     intervalMore: (smaller: string, larger: string) => `${smaller} to ${larger} more`,
-    intervalAroundAverage: (less: string, more: string) => `${less} less to ${more} more`,
+    intervalAroundAverage: (lower: string, upper: string) => `${lower} to ${upper}`,
+    less: (difference: string) => `${difference} less`,
+    more: (difference: string) => `${difference} more`,
+    sameRate: "the same rate",
+    lessThanOnePercent: "less than 1%",
   },
   methodNote: {
     basedOn: (cars: string, years: string) =>
