@@ -1,5 +1,5 @@
 export function formatPercent(rate: number): string {
-  const percentFormat = new Intl.NumberFormat("et-EE", {
+  const percentFormat = new Intl.NumberFormat("en-US", {
     style: "percent",
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -8,6 +8,6 @@ export function formatPercent(rate: number): string {
 }
 
 export function formatCount(count: number): string {
-  const countFormat = new Intl.NumberFormat("et-EE");
+  const countFormat = new Intl.NumberFormat("en-US");
   return countFormat.format(count);
 }

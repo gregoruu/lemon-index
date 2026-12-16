@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="et">
-      <body className="mx-auto max-w-3xl p-4">
+    <html lang="en">
+      <body className="mx-auto max-w-6xl p-4">
         {children}
         <footer className="mt-8 text-sm">
           <a href="https://andmed.eesti.ee/datasets/maismaasoidukite-tehnoulevaatused-eestis">

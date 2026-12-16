@@ -1,28 +1,27 @@
 export const strings = {
   title: "Lemon Index",
   description:
-    "Autode töökindlus Transpordiameti tehnoülevaatuste andmete põhjal.",
-  source: "Allikas: Transpordiamet",
+    "Car reliability based on the periodic inspection data of the Estonian Transport Administration.",
+  source: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
   failureRateTable: {
-    ageBand: "Vanus (aastat)",
-    failureRate: "Läbi kukkunud",
-    confidenceInterval: "95% usaldusvahemik",
-    averageFailureRate: "Sama vanusega autode keskmine",
-    vehicles: "Autosid",
+    ageBand: "Age (years)",
+    failureRate: "Failed",
+    confidenceInterval: "95% confidence interval",
+    averageFailureRate: "Average car",
+    vehicles: "Cars",
   },
   modelPage: {
-    reliability: "töökindlus",
+    reliability: "reliability",
     intro:
-      "Kui suur osa autodest kukkus esimesel korralisel ülevaatusel läbi, vanusevahemiku kaupa, võrreldes kõigi sama vanusega sõiduautodega.",
-    inspectionYear: "Ülevaatuse aasta",
-    inspectionYears: "Ülevaatuste aastad",
-    minimumVehicles:
-      "Näidatakse ainult vanusevahemikke, kus on vähemalt 100 autot.",
+      "How many cars failed their first periodic inspection, by age group, compared with every passenger car of the same age.",
+    inspectionYear: "Inspection year",
+    inspectionYears: "Inspection years",
+    minimumVehicles: "Only age groups with at least 100 cars are shown.",
     noAgeBands:
-      "Ühegi vanusevahemiku kohta pole vähemalt 100 autot, seega tulemusi ei näidata.",
+      "No age group has at least 100 inspected cars yet, so there are no results to show.",
   },
   modelNotFound: {
-    heading: "Mudelit ei leitud",
-    homeLink: "Avalehele",
+    heading: "Model not found",
+    homeLink: "Back to the home page",
   },
 };

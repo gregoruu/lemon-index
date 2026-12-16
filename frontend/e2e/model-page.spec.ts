@@ -5,14 +5,16 @@ test("shows the failure rates of a model", async ({ page }) => {
 
   const status = response?.status();
   expect(status).toBe(200);
-  await expect(page).toHaveTitle("TOYOTA COROLLA VERSO töökindlus | Lemon Index");
+  await expect(page).toHaveTitle("TOYOTA COROLLA VERSO reliability | Lemon Index");
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("TOYOTA COROLLA VERSO");
-  const inspectionYears = page.getByText("Ülevaatuste aastad: 2024, 2025", { exact: true });
+  const inspectionYears = page.getByText("Inspection years: 2024, 2025", { exact: true });
   await expect(inspectionYears).toBeVisible();
   const sixteenPlus = page.getByRole("row").filter({ hasText: "16+" });
-  await expect(sixteenPlus).toContainText("21,2%");
-  const source = page.getByRole("link", { name: "Allikas: Transpordiamet" });
+  await expect(sixteenPlus).toContainText("21.2%");
+  const source = page.getByRole("link", {
+    name: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
+  });
   await expect(source).toBeVisible();
 });
 
@@ -21,10 +23,10 @@ test("shows a message instead of the table when no age band has enough vehicles"
 
   const status = response?.status();
   expect(status).toBe(200);
-  const inspectionYear = page.getByText("Ülevaatuse aasta: 2025", { exact: true });
+  const inspectionYear = page.getByText("Inspection year: 2025", { exact: true });
   await expect(inspectionYear).toBeVisible();
   const noAgeBands = page.getByText(
-    "Ühegi vanusevahemiku kohta pole vähemalt 100 autot, seega tulemusi ei näidata.",
+    "No age group has at least 100 inspected cars yet, so there are no results to show.",
   );
   await expect(noAgeBands).toBeVisible();
   const table = page.getByRole("table");
@@ -37,5 +39,5 @@ test("answers 404 for an unknown model", async ({ page }) => {
   const status = response?.status();
   expect(status).toBe(404);
   const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toHaveText("Mudelit ei leitud");
+  await expect(heading).toHaveText("Model not found");
 });

@@ -13,11 +13,11 @@ test("shows the column headers", () => {
   const headers = screen.getAllByRole("columnheader");
   const headerTexts = headers.map((header) => header.textContent);
   expect(headerTexts).toEqual([
-    "Vanus (aastat)",
-    "Läbi kukkunud",
-    "95% usaldusvahemik",
-    "Sama vanusega autode keskmine",
-    "Autosid",
+    "Age (years)",
+    "Failed",
+    "95% confidence interval",
+    "Average car",
+    "Cars",
   ]);
 });
 
@@ -78,5 +78,5 @@ test("shows the rate, interval, average and vehicles of an age band", () => {
 
   const cells = screen.getAllByRole("cell");
   const cellTexts = cells.map((cell) => cell.textContent);
-  expect(cellTexts).toEqual(["6,2%", "4,7%–8,1%", "8,5%", "794"]);
+  expect(cellTexts).toEqual(["6.2%", "4.7%–8.1%", "8.5%", "794"]);
 });
