@@ -87,3 +87,24 @@ test("answers 404 for the old Estonian address", async ({ page }) => {
   const status = response?.status();
   expect(status).toBe(404);
 });
+
+test("keeps the tooltip inside the chart on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/models/toyota/corolla-verso");
+
+  const chart = page.getByRole("application", {
+    name: "Failure rate of the TOYOTA COROLLA VERSO by car age, compared with the average car of the same age",
+  });
+  await expect(chart).toBeVisible();
+  await chart.focus();
+  await page.keyboard.press("ArrowRight");
+  const tooltip = page.locator(".failure-rate-tooltip");
+  await expect(tooltip).toBeVisible();
+
+  const chartBox = await chart.boundingBox();
+  const tooltipBox = await tooltip.boundingBox();
+  const chartRight = (chartBox?.x ?? 0) + (chartBox?.width ?? 0);
+  const tooltipRight = (tooltipBox?.x ?? 0) + (tooltipBox?.width ?? 0);
+  expect(tooltipBox?.x).toBeGreaterThanOrEqual(chartBox?.x ?? 0);
+  expect(tooltipRight).toBeLessThanOrEqual(chartRight);
+});

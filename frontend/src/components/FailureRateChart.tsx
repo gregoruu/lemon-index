@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
   useActiveTooltipLabel,
+  usePlotArea,
   useXAxisScale,
   useYAxisScale,
   type LegendPayload,
@@ -89,11 +90,7 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
           itemSorter={legendOrder}
           formatter={legendText}
         />
-        <Tooltip
-          content={<FailureRateTooltip name={name} />}
-          cursor={{ stroke: "var(--color-chart-axis)" }}
-          isAnimationActive={false}
-        />
+        <AgeBandTooltip name={name} />
         <Area
           className="confidence-band"
           dataKey="confidenceInterval"
@@ -155,6 +152,22 @@ function ActiveAgeBandListener({ onChange }: { onChange: (ageBand: string | unde
     onChange(activeAgeBand);
   }, [activeAgeBand, onChange]);
   return null;
+}
+
+function AgeBandTooltip({ name }: { name: string }) {
+  const plotArea = usePlotArea();
+  const tooltipWidth = 288;
+  const plotTooNarrow = plotArea !== undefined && plotArea.width < tooltipWidth;
+  const chartLeftEdge = { x: 0 };
+  const position = plotTooNarrow ? chartLeftEdge : undefined;
+  return (
+    <Tooltip
+      content={<FailureRateTooltip name={name} />}
+      cursor={{ stroke: "var(--color-chart-axis)" }}
+      position={position}
+      isAnimationActive={false}
+    />
+  );
 }
 
 function legendOrder(item: LegendPayload): number {
