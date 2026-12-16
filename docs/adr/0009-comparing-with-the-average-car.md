@@ -6,20 +6,15 @@ inspection more or less often than other cars. Older cars fail more often and
 models differ in age, so one rate per model can't be compared with one average.
 
 ## Decision
-- An age band is better than the average car of that age when its whole 95%
-  interval is below the average, worse when it is above, otherwise about
-  average. Touching the average counts as about average.
-- The whole model is compared over the shown bands by indirect age
-  standardisation, like a standardised mortality ratio: observed failures O
-  divided by expected failures E, the sum of each band's cars times the
-  band's average rate. Byar's approximation gives the 95% interval of O / E;
-  the same rule as for a band compares it with 1.
-- The API sends the comparison per band and the overall comparison, which is
-  left out when no band is shown.
+- A band is better than the average car of its age when its whole 95% interval
+  is below the average, worse when above, otherwise (also touching) about average.
+- The whole model is compared by indirect age standardisation over the shown
+  bands: observed failures O over expected failures E, the sum of each band's
+  cars times the band's average rate. Byar's approximation gives the 95%
+  interval of O / E, compared with 1 by the same rule. It is left out when no
+  band is shown or E is 0.
 
 ## Consequences
-- The average includes the model's own cars, which pulls it towards the
-  model, most for very common models. The average is treated as exact, so the
-  intervals are slightly too narrow.
-- Byar's interval matches the exact Poisson interval to about two decimals
-  and needs no statistics library.
+- The average includes the model's own cars and is treated as exact, so it leans
+  towards very common models and the intervals are slightly too narrow.
+- Byar's interval is close to the exact Poisson one, but not equal for small O.

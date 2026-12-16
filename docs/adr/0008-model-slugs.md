@@ -1,7 +1,7 @@
 # 8. Model slugs
 
 ## Context
-Model page addresses used the raw names: `/models/TOYOTA/COROLLA%20VERSO` needs
+Model page addresses used the raw names: `/mudel/TOYOTA/COROLLA%20VERSO` needs
 percent-encoding, and FORD "TRANSIT / TOURNEO" had no working address.
 
 ## Decision
