@@ -60,6 +60,17 @@ class FailureCountUpdaterTests {
 	}
 
 	@Test
+	void savesTheSlugsOfMakeAndModel() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2012", "TOYOTA", "COROLLA VERSO"));
+
+		importer.importFile(file);
+
+		List<SlugRow> slugs = allSlugs();
+		SlugRow corollaVerso = new SlugRow("TOYOTA", "COROLLA VERSO", "toyota", "corolla-verso");
+		assertThat(slugs).containsExactly(corollaVerso);
+	}
+
+	@Test
 	void ignoresRepeatInspections() throws IOException {
 		Path file = file(
 				row("2025-03", "KORRALINE", "KORDUVALE", "1", "2015", "VOLVO", "S60"),
@@ -194,8 +205,17 @@ class FailureCountUpdaterTests {
 		return jdbcClient.sql("select * from failure_count").query(FailureCountRow.class).list();
 	}
 
+	List<SlugRow> allSlugs() {
+		return jdbcClient.sql("select make, model, make_slug, model_slug from failure_count")
+			.query(SlugRow.class)
+			.list();
+	}
+
 	record FailureCountRow(String make, String model, int inspectionYear, int vehicleAge, int vehicles,
 			int failedVehicles) {
+	}
+
+	record SlugRow(String make, String model, String makeSlug, String modelSlug) {
 	}
 
 }

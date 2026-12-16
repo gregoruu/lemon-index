@@ -49,8 +49,10 @@ class FailureCountUpdater {
 			return;
 		}
 		JdbcClient.BatchSpec batch = jdbcClient.sql("""
-				insert into failure_count (make, model, inspection_year, vehicle_age, vehicles, failed_vehicles)
-				values (:make, :model, :inspectionYear, :vehicleAge, :vehicles, :failedVehicles)
+				insert into failure_count (make, model, make_slug, model_slug, inspection_year, vehicle_age,
+					vehicles, failed_vehicles)
+				values (:make, :model, :makeSlug, :modelSlug, :inspectionYear, :vehicleAge,
+					:vehicles, :failedVehicles)
 				""").batch();
 		for (Map.Entry<ModelAge, FailureCount> modelAgeCount : counts.entrySet()) {
 			ModelAge modelAge = modelAgeCount.getKey();
@@ -61,8 +63,14 @@ class FailureCountUpdater {
 	}
 
 	private void addParameters(JdbcClient.BatchEntry entry, int year, ModelAge modelAge, FailureCount count) {
-		entry.param("make", modelAge.make());
-		entry.param("model", modelAge.model());
+		String make = modelAge.make();
+		String model = modelAge.model();
+		String makeSlug = Slug.of(make);
+		String modelSlug = Slug.of(model);
+		entry.param("make", make);
+		entry.param("model", model);
+		entry.param("makeSlug", makeSlug);
+		entry.param("modelSlug", modelSlug);
 		entry.param("inspectionYear", year);
 		entry.param("vehicleAge", modelAge.vehicleAge());
 		entry.param("vehicles", count.vehicles());

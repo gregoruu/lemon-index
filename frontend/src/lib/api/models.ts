@@ -5,12 +5,12 @@ export type ModelFailureRates = components["schemas"]["ModelFailureRates"];
 export type AgeBandFailureRate = components["schemas"]["AgeBandFailureRate"];
 
 export async function getModelFailureRates(
-  make: string,
-  model: string,
+  makeSlug: string,
+  modelSlug: string,
 ): Promise<ModelFailureRates | null> {
   const client = createApiClient();
-  const { data, response } = await client.GET("/api/models/{make}/{model}", {
-    params: { path: { make, model } },
+  const { data, response } = await client.GET("/api/models/{makeSlug}/{modelSlug}", {
+    params: { path: { makeSlug, modelSlug } },
   });
   if (response.status === 404) {
     return null;

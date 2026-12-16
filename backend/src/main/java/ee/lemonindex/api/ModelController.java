@@ -21,11 +21,11 @@ class ModelController {
 		this.failureRates = failureRates;
 	}
 
-	@GetMapping("/api/models/{make}/{model}")
+	@GetMapping("/api/models/{makeSlug}/{modelSlug}")
 	@ApiResponse(responseCode = "200", description = "Failure rates per age band")
 	@ApiResponse(responseCode = "404", description = "No inspections of this model in the pooled years", content = @Content)
-	ModelFailureRates model(@PathVariable String make, @PathVariable String model) {
-		Optional<ModelFailureRates> modelFailureRates = failureRates.forModel(make, model);
+	ModelFailureRates model(@PathVariable String makeSlug, @PathVariable String modelSlug) {
+		Optional<ModelFailureRates> modelFailureRates = failureRates.forModel(makeSlug, modelSlug);
 		if (modelFailureRates.isEmpty()) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
