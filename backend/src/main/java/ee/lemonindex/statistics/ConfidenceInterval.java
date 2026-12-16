@@ -22,4 +22,18 @@ record ConfidenceInterval(double lower, double upper) {
 		return new ConfidenceInterval(lower, upper);
 	}
 
+	static ConfidenceInterval byar(long observed, double expected) {
+		double z = 1.96;
+		double lowerCount = observed;
+		double lowerBase = 1 - 1 / (9 * lowerCount) - z / (3 * Math.sqrt(lowerCount));
+		double lower = lowerCount / expected * Math.pow(lowerBase, 3);
+		if (observed == 0) {
+			lower = 0;
+		}
+		double upperCount = observed + 1;
+		double upperBase = 1 - 1 / (9 * upperCount) + z / (3 * Math.sqrt(upperCount));
+		double upper = upperCount / expected * Math.pow(upperBase, 3);
+		return new ConfidenceInterval(lower, upper);
+	}
+
 }
