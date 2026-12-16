@@ -11,3 +11,11 @@ export function formatCount(count: number): string {
   const countFormat = new Intl.NumberFormat("en-US");
   return countFormat.format(count);
 }
+
+export function formatWholePercent(rate: number): string {
+  const percentFormat = new Intl.NumberFormat("en-US", {
+    style: "percent",
+    maximumFractionDigits: 0,
+  });
+  return percentFormat.format(rate);
+}

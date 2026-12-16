@@ -16,6 +16,19 @@ export const strings = {
     ABOUT_AVERAGE: "About average",
     WORSE: "Worse than average",
   },
+  failureRateChart: {
+    label: (name: string) =>
+      `Failure rate of the ${name} by car age, compared with the average car of the same age`,
+    confidenceInterval: "95% confidence interval",
+    averageCar: "Average car of the same age",
+    averageCarShort: "Average car",
+    yAxis: "Failed the inspection",
+    xAxis: "Car age (years)",
+    ageBand: (ageBand: string) => `${ageBand} years old`,
+    confidenceIntervalRange: (lower: string, upper: string) =>
+      `95% confidence interval: ${lower}–${upper}`,
+    carsInspected: (vehicles: string) => `${vehicles} cars inspected`,
+  },
   modelPage: {
     reliability: "reliability",
     intro:

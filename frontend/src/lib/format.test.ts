@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatCount, formatPercent } from "./format";
+import { formatCount, formatPercent, formatWholePercent } from "./format";
 
 test("formats a rate as a percent with one decimal", () => {
   const percent = formatPercent(0.062);
@@ -17,4 +17,16 @@ test("separates the thousands of a count with a comma", () => {
   const count = formatCount(12345);
 
   expect(count).toBe("12,345");
+});
+
+test("formats a rate as a whole percent", () => {
+  const percent = formatWholePercent(0.2);
+
+  expect(percent).toBe("20%");
+});
+
+test("rounds a rate to a whole percent", () => {
+  const percent = formatWholePercent(0.2233);
+
+  expect(percent).toBe("22%");
 });

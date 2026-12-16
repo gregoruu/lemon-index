@@ -1,0 +1,160 @@
+"use client";
+
+import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  Label,
+  Legend,
+  Line,
+  Tooltip,
+  XAxis,
+  YAxis,
+  useXAxisScale,
+  useYAxisScale,
+  type LegendPayload,
+} from "recharts";
+import type { AgeBandFailureRate } from "@/lib/api/models";
+import { chartPoints, endLabelsFit, percentTicks, type ChartPoint } from "@/lib/failureRateChart";
+import { formatWholePercent } from "@/lib/format";
+import { strings } from "@/strings";
+import { FailureRateTooltip } from "./FailureRateTooltip";
+
+type FailureRateChartProps = {
+  ageBands: AgeBandFailureRate[];
+  name: string;
+};
+
+export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
+  const texts = strings.failureRateChart;
+  const points = chartPoints(ageBands);
+  const ticks = percentTicks(ageBands);
+  const highestTick = ticks[ticks.length - 1];
+  const label = texts.label(name);
+  return (
+    <div className="h-[clamp(440px,100svh_-_190px,820px)] w-full text-sm">
+      <ComposedChart
+        responsive
+        aria-label={label}
+        data={points}
+        margin={{ top: 0, right: 120, bottom: 24, left: 0 }}
+        style={{ width: "100%", height: "100%" }}
+      >
+        <CartesianGrid vertical={false} stroke="var(--color-chart-grid)" />
+        <XAxis
+          dataKey="ageBand"
+          scale="band"
+          stroke="var(--color-chart-axis)"
+          tick={{ fill: "var(--color-ink-secondary)", fontSize: 12 }}
+          tickLine={false}
+        >
+          <Label
+            value={texts.xAxis}
+            position="bottom"
+            fill="var(--color-ink-secondary)"
+            fontSize={12}
+          />
+        </XAxis>
+        <YAxis
+          domain={[0, highestTick]}
+          ticks={ticks}
+          tickFormatter={formatWholePercent}
+          tick={{ fill: "var(--color-ink-secondary)", fontSize: 12 }}
+          axisLine={false}
+          tickLine={false}
+        >
+          <Label
+            value={texts.yAxis}
+            position={{ x: 8, y: -16 }}
+            textAnchor="start"
+            fill="var(--color-ink-secondary)"
+            fontSize={12}
+          />
+        </YAxis>
+        <Legend
+          verticalAlign="top"
+          align="left"
+          wrapperStyle={{ paddingBottom: 32 }}
+          itemSorter={legendOrder}
+          formatter={legendText}
+        />
+        <Tooltip
+          content={<FailureRateTooltip name={name} />}
+          cursor={{ stroke: "var(--color-chart-axis)" }}
+          isAnimationActive={false}
+        />
+        <Area
+          dataKey="confidenceInterval"
+          name={texts.confidenceInterval}
+          legendType="square"
+          fill="var(--color-chart-band)"
+          fillOpacity={1}
+          stroke="none"
+          activeDot={false}
+          isAnimationActive={false}
+        />
+        <Line
+          dataKey="averageFailureRate"
+          name={texts.averageCar}
+          stroke="var(--color-chart-average)"
+          strokeWidth={2}
+          dot={{ r: 3.5, fill: "var(--color-chart-average)", stroke: "white", strokeWidth: 2 }}
+          activeDot={{ r: 5, fill: "var(--color-chart-average)", stroke: "white", strokeWidth: 2 }}
+          isAnimationActive={false}
+        />
+        <Line
+          dataKey="failureRate"
+          name={name}
+          stroke="var(--color-chart-model)"
+          strokeWidth={2}
+          dot={{
+            className: "model-point",
+            r: 5,
+            fill: "var(--color-chart-model)",
+            stroke: "white",
+            strokeWidth: 2,
+          }}
+          activeDot={{ r: 7, fill: "var(--color-chart-model)", stroke: "white", strokeWidth: 2 }}
+          isAnimationActive={false}
+        />
+        <EndLabels points={points} name={name} />
+      </ComposedChart>
+    </div>
+  );
+}
+
+function legendOrder(item: LegendPayload): number {
+  const order = ["failureRate", "confidenceInterval", "averageFailureRate"];
+  const dataKey = String(item.dataKey);
+  return order.indexOf(dataKey);
+}
+
+function legendText(value: string) {
+  return <span className="text-ink-secondary">{value}</span>;
+}
+
+function EndLabels({ points, name }: { points: ChartPoint[]; name: string }) {
+  const xScale = useXAxisScale();
+  const yScale = useYAxisScale();
+  const lastPoint = points[points.length - 1];
+  const x = xScale?.(lastPoint.ageBand, { position: "middle" });
+  const modelY = yScale?.(lastPoint.failureRate);
+  const averageY = yScale?.(lastPoint.averageFailureRate);
+  if (x === undefined || modelY === undefined || averageY === undefined) {
+    return null;
+  }
+  if (!endLabelsFit(modelY, averageY)) {
+    return null;
+  }
+  const labelX = x + 12;
+  return (
+    <g className="text-xs">
+      <text x={labelX} y={modelY} dy="0.32em" className="fill-ink font-semibold">
+        {name}
+      </text>
+      <text x={labelX} y={averageY} dy="0.32em" className="fill-ink-secondary">
+        {strings.failureRateChart.averageCarShort}
+      </text>
+    </g>
+  );
+}
