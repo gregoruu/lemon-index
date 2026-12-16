@@ -49,6 +49,10 @@ test("shows every value of an age band when the chart is used with the keyboard"
   await expect(tooltip).toContainText("25.4% Average car");
   await expect(tooltip).toContainText("3,539 inspection results");
   await expect(tooltip).toContainText("Better than average");
+  const announcement = page.locator('[aria-live="polite"]');
+  await expect(announcement).toHaveText(
+    "16+ years old: 21.2% failed, 95% confidence interval: 19.9%–22.5%. Average car: 25.4%. 3,539 inspection results. Better than average.",
+  );
 });
 
 test("shows a message instead of the results when no age band has enough cars", async ({ page }) => {

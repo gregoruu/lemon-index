@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { AgeBandFailureRate } from "@/lib/api/models";
 import { FailureRateChart } from "./FailureRateChart";
@@ -124,4 +124,26 @@ test("draws no interval marker when the band can be drawn", () => {
 
   const marker = container.querySelector(".confidence-marker");
   expect(marker).toBeNull();
+});
+
+test("keeps an empty live region while no age band is active", () => {
+  const { container } = render(<FailureRateChart ageBands={ageBands} name="TOYOTA RAV4" />);
+
+  const liveRegion = container.querySelector('[aria-live="polite"]');
+  expect(liveRegion?.textContent).toBe("");
+});
+
+test("announces the age band that the keyboard makes active", () => {
+  const { container } = render(<FailureRateChart ageBands={ageBands} name="TOYOTA RAV4" />);
+  const chart = screen.getByRole("application");
+
+  act(() => {
+    chart.focus();
+  });
+  fireEvent.keyDown(chart, { key: "ArrowRight" });
+
+  const liveRegion = container.querySelector('[aria-live="polite"]');
+  expect(liveRegion?.textContent).toBe(
+    "12-13 years old: 13.8% failed, 95% confidence interval: 11.8%–16.0%. Average car: 14.9%. 1,044 inspection results. About average.",
+  );
 });

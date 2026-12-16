@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Area,
   CartesianGrid,
@@ -10,6 +11,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  useActiveTooltipLabel,
   useXAxisScale,
   useYAxisScale,
   type LegendPayload,
@@ -38,6 +40,8 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
   const highestTick = ticks[ticks.length - 1];
   const label = texts.label(name);
   const singleAgeBand = points.length === 1;
+  const [activeAgeBand, setActiveAgeBand] = useState<string>();
+  const announcement = announcementFor(points, activeAgeBand);
   return (
     <div className="h-[clamp(440px,100svh_-_190px,820px)] w-full text-sm">
       <ComposedChart
@@ -127,9 +131,30 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
         />
         {singleAgeBand && <SingleAgeBandInterval point={points[0]} />}
         <EndLabels points={points} name={name} />
+        <ActiveAgeBandListener onChange={setActiveAgeBand} />
       </ComposedChart>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
     </div>
   );
+}
+
+function announcementFor(points: ChartPoint[], activeAgeBand: string | undefined): string {
+  const activePoint = points.find((point) => point.ageBand === activeAgeBand);
+  if (!activePoint) {
+    return "";
+  }
+  return activePoint.tooltip.announcement;
+}
+
+function ActiveAgeBandListener({ onChange }: { onChange: (ageBand: string | undefined) => void }) {
+  const activeLabel = useActiveTooltipLabel();
+  const activeAgeBand = activeLabel?.toString();
+  useEffect(() => {
+    onChange(activeAgeBand);
+  }, [activeAgeBand, onChange]);
+  return null;
 }
 
 function legendOrder(item: LegendPayload): number {

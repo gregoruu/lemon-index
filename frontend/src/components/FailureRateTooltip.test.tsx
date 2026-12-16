@@ -19,6 +19,8 @@ const fourToFive: ChartPoint = {
     averageFailureRate: "3.0%",
     vehicles: "2,330 inspection results",
     comparison: "Better than average",
+    announcement:
+      "4-5 years old: 0.9% failed, 95% confidence interval: 0.6%–1.4%. Average car: 3.0%. 2,330 inspection results. Better than average.",
   },
 };
 

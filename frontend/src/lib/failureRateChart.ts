@@ -9,6 +9,7 @@ export type TooltipTexts = {
   averageFailureRate: string;
   vehicles: string;
   comparison: string;
+  announcement: string;
 };
 
 export type ChartPoint = {
@@ -46,7 +47,23 @@ function tooltipTexts(ageBand: AgeBandFailureRate): TooltipTexts {
   const vehicleCount = formatCount(ageBand.vehicles);
   const vehicles = texts.inspectionResults(vehicleCount);
   const comparison = strings.comparison[ageBand.comparison];
-  return { age, failureRate, confidenceInterval, averageFailureRate, vehicles, comparison };
+  const announcement = texts.announcement(
+    age,
+    failureRate,
+    confidenceInterval,
+    averageFailureRate,
+    vehicles,
+    comparison,
+  );
+  return {
+    age,
+    failureRate,
+    confidenceInterval,
+    averageFailureRate,
+    vehicles,
+    comparison,
+    announcement,
+  };
 }
 
 export function percentTicks(ageBands: AgeBandFailureRate[]): number[] {

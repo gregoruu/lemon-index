@@ -28,6 +28,15 @@ export const strings = {
     confidenceIntervalRange: (lower: string, upper: string) =>
       `95% confidence interval: ${lower}–${upper}`,
     inspectionResults: (vehicles: string) => `${vehicles} inspection results`,
+    announcement: (
+      age: string,
+      failureRate: string,
+      confidenceInterval: string,
+      averageFailureRate: string,
+      vehicles: string,
+      comparison: string,
+    ) =>
+      `${age}: ${failureRate} failed, ${confidenceInterval}. Average car: ${averageFailureRate}. ${vehicles}. ${comparison}.`,
   },
   verdict: {
     sentenceStart: (name: string) => `The ${name} fails its periodic inspection`,
