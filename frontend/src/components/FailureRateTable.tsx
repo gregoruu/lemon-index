@@ -19,6 +19,7 @@ export function FailureRateTable({
             <ColumnHeader>{headers.confidenceInterval}</ColumnHeader>
             <ColumnHeader>{headers.averageFailureRate}</ColumnHeader>
             <ColumnHeader>{headers.vehicles}</ColumnHeader>
+            <ColumnHeader>{headers.comparison}</ColumnHeader>
           </tr>
         </thead>
         <tbody>
@@ -38,6 +39,7 @@ function AgeBandRow({ ageBand }: { ageBand: AgeBandFailureRate }) {
   const confidenceInterval = `${lower}–${upper}`;
   const averageFailureRate = formatPercent(ageBand.averageFailureRate);
   const vehicles = formatCount(ageBand.vehicles);
+  const comparison = strings.comparison[ageBand.comparison];
   return (
     <tr className="border-b">
       <th scope="row" className="p-2 text-left font-normal">
@@ -47,13 +49,14 @@ function AgeBandRow({ ageBand }: { ageBand: AgeBandFailureRate }) {
       <NumberCell>{confidenceInterval}</NumberCell>
       <NumberCell>{averageFailureRate}</NumberCell>
       <NumberCell>{vehicles}</NumberCell>
+      <TextCell>{comparison}</TextCell>
     </tr>
   );
 }
 
 function ColumnHeader({ children }: { children: ReactNode }) {
   return (
-    <th scope="col" className="p-2 text-right font-medium first:text-left">
+    <th scope="col" className="p-2 text-right font-medium first:text-left last:text-left">
       {children}
     </th>
   );
@@ -61,4 +64,8 @@ function ColumnHeader({ children }: { children: ReactNode }) {
 
 function NumberCell({ children }: { children: ReactNode }) {
   return <td className="p-2 text-right whitespace-nowrap">{children}</td>;
+}
+
+function TextCell({ children }: { children: ReactNode }) {
+  return <td className="p-2 text-left whitespace-nowrap">{children}</td>;
 }

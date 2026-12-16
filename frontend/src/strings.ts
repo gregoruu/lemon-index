@@ -9,6 +9,12 @@ export const strings = {
     confidenceInterval: "95% confidence interval",
     averageFailureRate: "Average car",
     vehicles: "Cars",
+    comparison: "Compared with average",
+  },
+  comparison: {
+    BETTER: "Better than average",
+    ABOUT_AVERAGE: "About average",
+    WORSE: "Worse than average",
   },
   modelPage: {
     reliability: "reliability",
