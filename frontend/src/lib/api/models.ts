@@ -3,6 +3,7 @@ import type { components } from "./schema";
 
 export type ModelFailureRates = components["schemas"]["ModelFailureRates"];
 export type AgeBandFailureRate = components["schemas"]["AgeBandFailureRate"];
+export type OverallComparison = components["schemas"]["OverallComparison"];
 
 export async function getModelFailureRates(
   makeSlug: string,

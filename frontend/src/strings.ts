@@ -29,13 +29,31 @@ export const strings = {
       `95% confidence interval: ${lower}–${upper}`,
     carsInspected: (vehicles: string) => `${vehicles} cars inspected`,
   },
+  verdict: {
+    sentenceStart: (name: string) => `The ${name} fails its periodic inspection`,
+    lessOften: (difference: string) => `${difference} less often`,
+    moreOften: (difference: string) => `${difference} more often`,
+    aboutAsOften: "about as often",
+    thanTheAverageCar: "than the average car of the same age.",
+    asTheAverageCar: "as the average car of the same age.",
+    intervalLess: (smaller: string, larger: string) => `${smaller} to ${larger} less`,
+    intervalMore: (smaller: string, larger: string) => `${smaller} to ${larger} more`,
+    intervalAroundAverage: (less: string, more: string) => `${less} less to ${more} more`,
+  },
+  methodNote: {
+    basedOn: (cars: string, years: string) =>
+      `Based on ${cars} cars at their periodic inspection in ${years}.`,
+    failed:
+      "A car counts as failed when a periodic inspection that year did not pass (re-inspections are not counted).",
+    comparedWith:
+      "Each age group is compared with every passenger car of the same age; only groups with at least 100 cars are shown.",
+    band: "The shaded band is the 95% confidence interval: the true rate is almost certainly inside it.",
+    overall: (difference: string, interval: string) =>
+      `Overall: ${difference} (95% confidence interval: ${interval}).`,
+  },
   modelPage: {
     reliability: "reliability",
-    intro:
-      "How many cars failed their first periodic inspection, by age group, compared with every passenger car of the same age.",
-    inspectionYear: "Inspection year",
-    inspectionYears: "Inspection years",
-    minimumVehicles: "Only age groups with at least 100 cars are shown.",
+    allNumbers: "All numbers",
     noAgeBands:
       "No age group has at least 100 inspected cars yet, so there are no results to show.",
   },

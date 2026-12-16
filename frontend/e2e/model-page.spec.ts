@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("shows the failure rates of a model", async ({ page }) => {
+test("leads with the verdict and the chart, with all numbers below", async ({ page }) => {
   const response = await page.goto("/models/toyota/corolla-verso");
 
   const status = response?.status();
@@ -8,29 +8,62 @@ test("shows the failure rates of a model", async ({ page }) => {
   await expect(page).toHaveTitle("TOYOTA COROLLA VERSO reliability | Lemon Index");
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("TOYOTA COROLLA VERSO");
-  const inspectionYears = page.getByText("Inspection years: 2024, 2025", { exact: true });
-  await expect(inspectionYears).toBeVisible();
+  const verdict = page.getByText(
+    "The TOYOTA COROLLA VERSO fails its periodic inspection 17% less often than the average car of the same age.",
+    { exact: true },
+  );
+  await expect(verdict).toBeVisible();
+  const chart = page.getByRole("application");
+  await expect(chart).toBeVisible();
+  const modelPoints = page.locator(".model-point");
+  await expect(modelPoints).toHaveCount(2);
   const sixteenPlus = page.getByRole("row").filter({ hasText: "16+" });
   await expect(sixteenPlus).toContainText("21.2%");
+  await expect(sixteenPlus).toContainText("Better than average");
+  const overall = page.getByText(
+    "Overall: 17% less often (95% confidence interval: 10% to 22% less).",
+  );
+  await expect(overall).toBeVisible();
   const source = page.getByRole("link", {
     name: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
   });
   await expect(source).toBeVisible();
 });
 
-test("shows a message instead of the table when no age band has enough vehicles", async ({ page }) => {
-  const response = await page.goto("/models/saab/9-5");
+test("shows every value of an age band when the chart is used with the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/models/toyota/corolla-verso");
+
+  await page.keyboard.press("Tab");
+  const chart = page.getByRole("application");
+  await expect(chart).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  const tooltip = page.locator(".recharts-tooltip-wrapper");
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText("16+ years old");
+  await expect(tooltip).toContainText("21.2% TOYOTA COROLLA VERSO");
+  await expect(tooltip).toContainText("95% confidence interval: 19.9%–22.5%");
+  await expect(tooltip).toContainText("25.4% Average car");
+  await expect(tooltip).toContainText("3,539 cars inspected");
+  await expect(tooltip).toContainText("Better than average");
+});
+
+test("shows a message instead of the results when no age band has enough cars", async ({ page }) => {
+  const response = await page.goto("/models/saab/9-3-cabrio");
 
   const status = response?.status();
   expect(status).toBe(200);
-  const inspectionYear = page.getByText("Inspection year: 2025", { exact: true });
-  await expect(inspectionYear).toBeVisible();
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("SAAB 9-3 CABRIO");
   const noAgeBands = page.getByText(
     "No age group has at least 100 inspected cars yet, so there are no results to show.",
   );
   await expect(noAgeBands).toBeVisible();
   const table = page.getByRole("table");
   await expect(table).toHaveCount(0);
+  const chart = page.getByRole("application");
+  await expect(chart).toHaveCount(0);
 });
 
 test("answers 404 for an unknown model", async ({ page }) => {

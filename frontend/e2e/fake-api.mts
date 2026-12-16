@@ -27,18 +27,26 @@ const corollaVerso: ModelFailureRates = {
       comparison: "BETTER",
     },
   ],
+  overall: {
+    failedVehicles: 774,
+    expectedFailedVehicles: 927.4341937420081,
+    ratio: 0.8345605599002853,
+    lower: 0.7767923836447388,
+    upper: 0.8954872846284536,
+    comparison: "BETTER",
+  },
 };
 
-const saabNineFive: ModelFailureRates = {
+const saabNineThreeCabrio: ModelFailureRates = {
   make: "SAAB",
-  model: "9-5",
-  years: [2025],
+  model: "9-3 CABRIO",
+  years: [2024, 2025],
   ageBands: [],
 };
 
 const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/toyota/corolla-verso", corollaVerso],
-  ["/api/models/saab/9-5", saabNineFive],
+  ["/api/models/saab/9-3-cabrio", saabNineThreeCabrio],
 ]);
 
 function answer(request: IncomingMessage, response: ServerResponse) {
