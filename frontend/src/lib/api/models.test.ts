@@ -31,6 +31,7 @@ test("returns the age bands of a known model", async () => {
         lower: 0.12,
         upper: 0.18,
         averageFailureRate: 0.17,
+        comparison: "ABOUT_AVERAGE",
       },
     ],
   };

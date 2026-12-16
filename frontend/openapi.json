@@ -58,6 +58,10 @@
             "type" : "number",
             "format" : "double"
           },
+          "comparison" : {
+            "type" : "string",
+            "enum" : [ "BETTER", "ABOUT_AVERAGE", "WORSE" ]
+          },
           "failedVehicles" : {
             "type" : "integer",
             "format" : "int64"
@@ -79,7 +83,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "ageBand", "averageFailureRate", "failedVehicles", "failureRate", "lower", "upper", "vehicles" ]
+        "required" : [ "ageBand", "averageFailureRate", "comparison", "failedVehicles", "failureRate", "lower", "upper", "vehicles" ]
       },
       "ModelFailureRates" : {
         "type" : "object",

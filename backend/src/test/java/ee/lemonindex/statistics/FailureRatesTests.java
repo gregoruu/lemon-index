@@ -160,6 +160,18 @@ class FailureRatesTests {
 	}
 
 	@Test
+	void comparesEachBandWithTheAverageCar() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 5);
+		insert("VOLVO", "S60", lastYear, 8, 900, 295);
+
+		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+
+		assertThat(corolla.ageBands())
+			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::comparison)
+			.containsExactly(tuple("8-9", Comparison.BETTER));
+	}
+
+	@Test
 	void averagesOnlyOverThePooledYears() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
 		insert("VOLVO", "S60", twoYearsAgo, 8, 100, 30);

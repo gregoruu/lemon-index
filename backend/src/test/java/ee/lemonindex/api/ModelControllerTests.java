@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 import ee.lemonindex.statistics.AgeBandFailureRate;
+import ee.lemonindex.statistics.Comparison;
 import ee.lemonindex.statistics.FailureRates;
 import ee.lemonindex.statistics.ModelFailureRates;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,8 @@ class ModelControllerTests {
 
 	@Test
 	void returnsTheFailureRatesOfAModel() {
-		AgeBandFailureRate eightToNine = new AgeBandFailureRate("8-9", 640, 96, 0.15, 0.12, 0.18, 0.17);
+		AgeBandFailureRate eightToNine = new AgeBandFailureRate("8-9", 640, 96, 0.15, 0.12, 0.18, 0.17,
+				Comparison.ABOUT_AVERAGE);
 		List<AgeBandFailureRate> ageBands = List.of(eightToNine);
 		List<Integer> years = List.of(2024, 2025);
 		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", years, ageBands);
@@ -51,7 +53,8 @@ class ModelControllerTests {
 				      "failureRate": 0.15,
 				      "lower": 0.12,
 				      "upper": 0.18,
-				      "averageFailureRate": 0.17
+				      "averageFailureRate": 0.17,
+				      "comparison": "ABOUT_AVERAGE"
 				    }
 				  ]
 				}

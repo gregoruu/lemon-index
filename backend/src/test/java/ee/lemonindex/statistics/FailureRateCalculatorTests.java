@@ -82,6 +82,18 @@ class FailureRateCalculatorTests {
 	}
 
 	@Test
+	void comparesEachBandWithTheAverage() {
+		List<AgeCount> modelCounts = List.of(new AgeCount(4, 100, 1), new AgeCount(8, 100, 50));
+		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 300), new AgeCount(8, 1000, 100));
+
+		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
+
+		assertThat(ageBands)
+			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::comparison)
+			.containsExactly(tuple("4-5", Comparison.BETTER), tuple("8-9", Comparison.WORSE));
+	}
+
+	@Test
 	void ordersBandsByAge() {
 		List<AgeCount> counts = List.of(new AgeCount(16, 100, 30), new AgeCount(4, 100, 1),
 				new AgeCount(10, 100, 12));

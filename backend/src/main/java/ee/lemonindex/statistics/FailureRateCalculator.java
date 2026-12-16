@@ -51,7 +51,9 @@ class FailureRateCalculator {
 		double lower = interval.lower();
 		double upper = interval.upper();
 		double averageFailureRate = allModels.failureRate();
-		return new AgeBandFailureRate(label, vehicles, failedVehicles, failureRate, lower, upper, averageFailureRate);
+		Comparison comparison = Comparison.of(interval, averageFailureRate);
+		return new AgeBandFailureRate(label, vehicles, failedVehicles, failureRate, lower, upper, averageFailureRate,
+				comparison);
 	}
 
 }

@@ -14,6 +14,7 @@ const corollaVerso: ModelFailureRates = {
       lower: 0.10224951246025135,
       upper: 0.20925882812442267,
       averageFailureRate: 0.17145842953313728,
+      comparison: "ABOUT_AVERAGE",
     },
     {
       ageBand: "16+",
@@ -23,6 +24,7 @@ const corollaVerso: ModelFailureRates = {
       lower: 0.1985001169532083,
       upper: 0.22540864600136462,
       averageFailureRate: 0.25387333120963773,
+      comparison: "BETTER",
     },
   ],
 };

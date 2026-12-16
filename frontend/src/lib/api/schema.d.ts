@@ -28,6 +28,8 @@ export interface components {
             ageBand: string;
             /** Format: double */
             averageFailureRate: number;
+            /** @enum {string} */
+            comparison: "BETTER" | "ABOUT_AVERAGE" | "WORSE";
             /** Format: int64 */
             failedVehicles: number;
             /** Format: double */

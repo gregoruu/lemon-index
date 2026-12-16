@@ -30,6 +30,7 @@ test("shows one row per age band in API order", () => {
     lower: 0.023,
     upper: 0.037,
     averageFailureRate: 0.03,
+    comparison: "ABOUT_AVERAGE",
   };
   const eightToNine: AgeBandFailureRate = {
     ageBand: "8-9",
@@ -39,6 +40,7 @@ test("shows one row per age band in API order", () => {
     lower: 0.047,
     upper: 0.081,
     averageFailureRate: 0.085,
+    comparison: "BETTER",
   };
   const sixteenPlus: AgeBandFailureRate = {
     ageBand: "16+",
@@ -48,6 +50,7 @@ test("shows one row per age band in API order", () => {
     lower: 0.199,
     upper: 0.225,
     averageFailureRate: 0.254,
+    comparison: "BETTER",
   };
   const ageBands = [eightToNine, sixteenPlus, fourToFive];
 
@@ -67,6 +70,7 @@ test("shows the rate, interval, average and vehicles of an age band", () => {
     lower: 0.047,
     upper: 0.0806,
     averageFailureRate: 0.085,
+    comparison: "BETTER",
   };
   const ageBands = [eightToNine];
 
