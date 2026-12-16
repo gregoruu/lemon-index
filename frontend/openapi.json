@@ -100,6 +100,9 @@
           "model" : {
             "type" : "string"
           },
+          "overall" : {
+            "$ref" : "#/components/schemas/OverallComparison"
+          },
           "years" : {
             "type" : "array",
             "items" : {
@@ -109,6 +112,36 @@
           }
         },
         "required" : [ "ageBands", "make", "model", "years" ]
+      },
+      "OverallComparison" : {
+        "type" : "object",
+        "properties" : {
+          "comparison" : {
+            "type" : "string",
+            "enum" : [ "BETTER", "ABOUT_AVERAGE", "WORSE" ]
+          },
+          "expectedFailedVehicles" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "failedVehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lower" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "ratio" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "upper" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "comparison", "expectedFailedVehicles", "failedVehicles", "lower", "ratio", "upper" ]
       }
     }
   }

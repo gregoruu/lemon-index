@@ -106,7 +106,7 @@ class FailureRatesTests {
 
 		List<Integer> years = List.of(lastYear);
 		List<AgeBandFailureRate> noAgeBands = List.of();
-		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "520D", years, noAgeBands);
+		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "520D", years, noAgeBands, null);
 		assertThat(bmw).contains(withoutAgeBands);
 	}
 
@@ -169,6 +169,21 @@ class FailureRatesTests {
 		assertThat(corolla.ageBands())
 			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::comparison)
 			.containsExactly(tuple("8-9", Comparison.BETTER));
+	}
+
+	@Test
+	void comparesTheWholeModelWithTheAverageCarOfTheSameAge() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 5);
+		insert("TOYOTA", "COROLLA", lastYear, 12, 100, 10);
+		insert("VOLVO", "S60", lastYear, 8, 900, 295);
+		insert("VOLVO", "S60", lastYear, 12, 900, 390);
+
+		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+
+		OverallComparison overall = corolla.overall();
+		assertThat(overall.failedVehicles()).isEqualTo(15L);
+		assertThat(overall.expectedFailedVehicles()).isCloseTo(70, within(1e-6));
+		assertThat(overall.comparison()).isEqualTo(Comparison.BETTER);
 	}
 
 	@Test

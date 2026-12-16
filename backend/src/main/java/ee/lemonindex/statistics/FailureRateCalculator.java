@@ -26,6 +26,40 @@ class FailureRateCalculator {
 		return ageBands;
 	}
 
+	static Optional<OverallComparison> overall(List<AgeBandFailureRate> ageBands) {
+		if (ageBands.isEmpty()) {
+			return Optional.empty();
+		}
+		long failedVehicles = failedVehicles(ageBands);
+		double expectedFailedVehicles = expectedFailedVehicles(ageBands);
+		double ratio = failedVehicles / expectedFailedVehicles;
+		ConfidenceInterval interval = ConfidenceInterval.byar(failedVehicles, expectedFailedVehicles);
+		double lower = interval.lower();
+		double upper = interval.upper();
+		double averageCarRatio = 1;
+		Comparison comparison = Comparison.of(interval, averageCarRatio);
+		OverallComparison overall = new OverallComparison(failedVehicles, expectedFailedVehicles, ratio, lower, upper,
+				comparison);
+		return Optional.of(overall);
+	}
+
+	private static long failedVehicles(List<AgeBandFailureRate> ageBands) {
+		long failedVehicles = 0;
+		for (AgeBandFailureRate ageBand : ageBands) {
+			failedVehicles += ageBand.failedVehicles();
+		}
+		return failedVehicles;
+	}
+
+	private static double expectedFailedVehicles(List<AgeBandFailureRate> ageBands) {
+		double expectedFailedVehicles = 0;
+		for (AgeBandFailureRate ageBand : ageBands) {
+			double expectedInBand = ageBand.vehicles() * ageBand.averageFailureRate();
+			expectedFailedVehicles += expectedInBand;
+		}
+		return expectedFailedVehicles;
+	}
+
 	private static SortedMap<AgeBand, BandCount> countsByBand(List<AgeCount> counts) {
 		SortedMap<AgeBand, BandCount> countsByBand = new TreeMap<>();
 		for (AgeCount count : counts) {

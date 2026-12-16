@@ -45,7 +45,22 @@ export interface components {
             ageBands: components["schemas"]["AgeBandFailureRate"][];
             make: string;
             model: string;
+            overall?: components["schemas"]["OverallComparison"];
             years: number[];
+        };
+        OverallComparison: {
+            /** @enum {string} */
+            comparison: "BETTER" | "ABOUT_AVERAGE" | "WORSE";
+            /** Format: double */
+            expectedFailedVehicles: number;
+            /** Format: int64 */
+            failedVehicles: number;
+            /** Format: double */
+            lower: number;
+            /** Format: double */
+            ratio: number;
+            /** Format: double */
+            upper: number;
         };
     };
     responses: never;
