@@ -9,10 +9,10 @@ export function methodNote(
   overall: OverallComparison,
 ): string {
   const texts = strings.methodNote;
-  const carTotal = carCount(ageBands);
-  const cars = formatCount(carTotal);
+  const resultCount = inspectionResultCount(ageBands);
+  const results = formatCount(resultCount);
   const yearsText = yearRange(years);
-  const basedOn = texts.basedOn(cars, yearsText);
+  const basedOn = texts.basedOn(results, yearsText);
   const difference = overallDifference(overall);
   const interval = overallInterval(overall);
   const overallResult = texts.overall(difference, interval);
@@ -20,12 +20,12 @@ export function methodNote(
   return sentences.join(" ");
 }
 
-function carCount(ageBands: AgeBandFailureRate[]): number {
-  let cars = 0;
+function inspectionResultCount(ageBands: AgeBandFailureRate[]): number {
+  let results = 0;
   for (const ageBand of ageBands) {
-    cars += ageBand.vehicles;
+    results += ageBand.vehicles;
   }
-  return cars;
+  return results;
 }
 
 function yearRange(years: number[]): string {

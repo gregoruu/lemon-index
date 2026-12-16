@@ -45,7 +45,7 @@ test("shows every value of an age band when the chart is used with the keyboard"
   await expect(tooltip).toContainText("21.2% TOYOTA COROLLA VERSO");
   await expect(tooltip).toContainText("95% confidence interval: 19.9%–22.5%");
   await expect(tooltip).toContainText("25.4% Average car");
-  await expect(tooltip).toContainText("3,539 cars inspected");
+  await expect(tooltip).toContainText("3,539 inspection results");
   await expect(tooltip).toContainText("Better than average");
 });
 
@@ -57,7 +57,7 @@ test("shows a message instead of the results when no age band has enough cars", 
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("SAAB 9-3 CABRIO");
   const noAgeBands = page.getByText(
-    "No age group has at least 100 inspected cars yet, so there are no results to show.",
+    "No age group has at least 100 inspection results yet, so there are no results to show.",
   );
   await expect(noAgeBands).toBeVisible();
   const table = page.getByRole("table");

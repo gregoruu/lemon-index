@@ -44,7 +44,7 @@ function tooltipTexts(ageBand: AgeBandFailureRate): TooltipTexts {
   const confidenceInterval = texts.confidenceIntervalRange(lower, upper);
   const averageFailureRate = formatPercent(ageBand.averageFailureRate);
   const vehicleCount = formatCount(ageBand.vehicles);
-  const vehicles = texts.carsInspected(vehicleCount);
+  const vehicles = texts.inspectionResults(vehicleCount);
   const comparison = strings.comparison[ageBand.comparison];
   return { age, failureRate, confidenceInterval, averageFailureRate, vehicles, comparison };
 }

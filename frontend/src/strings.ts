@@ -8,7 +8,7 @@ export const strings = {
     failureRate: "Failed",
     confidenceInterval: "95% confidence interval",
     averageFailureRate: "Average car",
-    vehicles: "Cars",
+    vehicles: "Inspection results",
     comparison: "Compared with average",
   },
   comparison: {
@@ -27,7 +27,7 @@ export const strings = {
     ageBand: (ageBand: string) => `${ageBand} years old`,
     confidenceIntervalRange: (lower: string, upper: string) =>
       `95% confidence interval: ${lower}–${upper}`,
-    carsInspected: (vehicles: string) => `${vehicles} cars inspected`,
+    inspectionResults: (vehicles: string) => `${vehicles} inspection results`,
   },
   verdict: {
     sentenceStart: (name: string) => `The ${name} fails its periodic inspection`,
@@ -45,12 +45,12 @@ export const strings = {
     lessThanOnePercent: "less than 1%",
   },
   methodNote: {
-    basedOn: (cars: string, years: string) =>
-      `Based on ${cars} cars at their periodic inspection in ${years}.`,
+    basedOn: (results: string, years: string) =>
+      `Based on ${results} inspection results (each car counts once per year) in ${years}.`,
     failed:
       "A car counts as failed when a periodic inspection that year did not pass (re-inspections are not counted).",
     comparedWith:
-      "Each age group is compared with every passenger car of the same age; only groups with at least 100 cars are shown.",
+      "Each age group is compared with every passenger car of the same age; only groups with at least 100 inspection results are shown.",
     band: "The shaded band is the 95% confidence interval: the true rate is almost certainly inside it.",
     overall: (difference: string, interval: string) =>
       `Overall: ${difference} (95% confidence interval: ${interval}).`,
@@ -59,7 +59,7 @@ export const strings = {
     reliability: "reliability",
     allNumbers: "All numbers",
     noAgeBands:
-      "No age group has at least 100 inspected cars yet, so there are no results to show.",
+      "No age group has at least 100 inspection results yet, so there are no results to show.",
   },
   modelNotFound: {
     heading: "Model not found",

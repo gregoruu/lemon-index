@@ -17,7 +17,7 @@ const fourToFive: ChartPoint = {
     failureRate: "0.9%",
     confidenceInterval: "95% confidence interval: 0.6%–1.4%",
     averageFailureRate: "3.0%",
-    vehicles: "2,330 cars inspected",
+    vehicles: "2,330 inspection results",
     comparison: "Better than average",
   },
 };
@@ -36,7 +36,7 @@ test("shows every value of the age band", () => {
     "0.9% TOYOTA RAV4",
     "95% confidence interval: 0.6%–1.4%",
     "3.0% Average car",
-    "2,330 cars inspected Better than average",
+    "2,330 inspection results Better than average",
   ]);
 });
 

@@ -53,7 +53,7 @@ test("writes the tooltip texts of a point", () => {
     failureRate: "0.9%",
     confidenceInterval: "95% confidence interval: 0.6%–1.4%",
     averageFailureRate: "3.0%",
-    vehicles: "2,330 cars inspected",
+    vehicles: "2,330 inspection results",
     comparison: "Better than average",
   });
 });

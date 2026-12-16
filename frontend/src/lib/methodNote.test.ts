@@ -40,11 +40,11 @@ test("describes the data, the method and the overall result", () => {
   const note = methodNote(ageBands, years, rav4);
 
   expect(note).toBe(
-    "Based on 10,868 cars at their periodic inspection in 2024–2025. " +
+    "Based on 10,868 inspection results (each car counts once per year) in 2024–2025. " +
       "A car counts as failed when a periodic inspection that year did not pass " +
       "(re-inspections are not counted). " +
       "Each age group is compared with every passenger car of the same age; " +
-      "only groups with at least 100 cars are shown. " +
+      "only groups with at least 100 inspection results are shown. " +
       "The shaded band is the 95% confidence interval: the true rate is almost certainly inside it. " +
       "Overall: 22% less often (95% confidence interval: 17% to 27% less).",
   );
@@ -56,5 +56,5 @@ test("names a single inspection year on its own", () => {
 
   const note = methodNote(ageBands, years, rav4);
 
-  expect(note).toMatch(/^Based on 2,379 cars at their periodic inspection in 2025\. /);
+  expect(note).toMatch(/^Based on 2,379 inspection results \(each car counts once per year\) in 2025\. /);
 });

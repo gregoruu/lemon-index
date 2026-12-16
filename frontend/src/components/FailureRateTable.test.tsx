@@ -17,7 +17,7 @@ test("shows the column headers", () => {
     "Failed",
     "95% confidence interval",
     "Average car",
-    "Cars",
+    "Inspection results",
     "Compared with average",
   ]);
 });
