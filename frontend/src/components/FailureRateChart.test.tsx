@@ -108,3 +108,20 @@ test("leaves out the end labels when the model name is too long for them", () =>
   const endLabels = container.querySelector(".end-labels");
   expect(endLabels).toBeNull();
 });
+
+test("draws the interval of a single age band as a vertical marker", () => {
+  const oneAgeBand = [sixteenPlus];
+
+  const { container } = render(<FailureRateChart ageBands={oneAgeBand} name="TOYOTA RAV4" />);
+
+  const marker = container.querySelector(".confidence-marker");
+  const markerHeight = Number(marker?.getAttribute("height"));
+  expect(markerHeight).toBeGreaterThan(0);
+});
+
+test("draws no interval marker when the band can be drawn", () => {
+  const { container } = render(<FailureRateChart ageBands={ageBands} name="TOYOTA RAV4" />);
+
+  const marker = container.querySelector(".confidence-marker");
+  expect(marker).toBeNull();
+});

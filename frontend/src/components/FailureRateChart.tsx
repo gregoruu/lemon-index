@@ -37,6 +37,7 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
   const ticks = percentTicks(ageBands);
   const highestTick = ticks[ticks.length - 1];
   const label = texts.label(name);
+  const singleAgeBand = points.length === 1;
   return (
     <div className="h-[clamp(440px,100svh_-_190px,820px)] w-full text-sm">
       <ComposedChart
@@ -124,6 +125,7 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
           activeDot={{ r: 7, fill: "var(--color-chart-model)", stroke: "white", strokeWidth: 2 }}
           isAnimationActive={false}
         />
+        {singleAgeBand && <SingleAgeBandInterval point={points[0]} />}
         <EndLabels points={points} name={name} />
       </ComposedChart>
     </div>
@@ -165,5 +167,30 @@ function EndLabels({ points, name }: { points: ChartPoint[]; name: string }) {
         {strings.failureRateChart.averageCarShort}
       </text>
     </g>
+  );
+}
+
+function SingleAgeBandInterval({ point }: { point: ChartPoint }) {
+  const xScale = useXAxisScale();
+  const yScale = useYAxisScale();
+  const [lower, upper] = point.confidenceInterval;
+  const x = xScale?.(point.ageBand, { position: "middle" });
+  const top = yScale?.(upper);
+  const bottom = yScale?.(lower);
+  if (x === undefined || top === undefined || bottom === undefined) {
+    return null;
+  }
+  const markerWidth = 16;
+  const left = x - markerWidth / 2;
+  const height = bottom - top;
+  return (
+    <rect
+      className="confidence-marker"
+      x={left}
+      y={top}
+      width={markerWidth}
+      height={height}
+      fill="var(--color-chart-band)"
+    />
   );
 }
