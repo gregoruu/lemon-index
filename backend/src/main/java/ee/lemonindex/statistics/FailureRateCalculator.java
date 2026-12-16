@@ -27,11 +27,11 @@ class FailureRateCalculator {
 	}
 
 	static Optional<OverallComparison> overall(List<AgeBandFailureRate> ageBands) {
-		if (ageBands.isEmpty()) {
+		double expectedFailedVehicles = expectedFailedVehicles(ageBands);
+		if (expectedFailedVehicles == 0) {
 			return Optional.empty();
 		}
 		long failedVehicles = failedVehicles(ageBands);
-		double expectedFailedVehicles = expectedFailedVehicles(ageBands);
 		double ratio = failedVehicles / expectedFailedVehicles;
 		ConfidenceInterval interval = ConfidenceInterval.byar(failedVehicles, expectedFailedVehicles);
 		double lower = interval.lower();

@@ -184,4 +184,15 @@ class FailureRateCalculatorTests {
 		assertThat(overall).isEmpty();
 	}
 
+	@Test
+	void hasNoOverallComparisonWhenNoFailureIsExpected() {
+		List<AgeCount> counts = List.of(new AgeCount(8, 100, 0));
+		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
+
+		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
+
+		assertThat(ageBands).hasSize(1);
+		assertThat(overall).isEmpty();
+	}
+
 }
