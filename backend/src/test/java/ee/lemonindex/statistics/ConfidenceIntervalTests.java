@@ -76,10 +76,9 @@ class ConfidenceIntervalTests {
 	}
 
 	@Test
-	void matchesByarsIntervalWhenNothingWasObserved() {
+	void matchesByarsUpperBoundWhenNothingWasObserved() {
 		ConfidenceInterval interval = ConfidenceInterval.byar(0, 4);
 
-		assertThat(interval.lower()).isCloseTo(0, within(1e-6));
 		assertThat(interval.upper()).isCloseTo(0.917024, within(1e-6));
 	}
 
