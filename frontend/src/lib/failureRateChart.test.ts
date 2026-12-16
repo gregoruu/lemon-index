@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { AgeBandFailureRate } from "@/lib/api/models";
-import { chartPoints, endLabelsFit, percentTicks } from "./failureRateChart";
+import { chartPoints, endLabelsFit, nameFitsEndLabel, percentTicks } from "./failureRateChart";
 
 const fourToFive: AgeBandFailureRate = {
   ageBand: "4-5",
@@ -102,4 +102,16 @@ test("hides the end labels when the lines end closer than 16 pixels", () => {
   const fit = endLabelsFit(116, 101);
 
   expect(fit).toBe(false);
+});
+
+test("fits a short model name into the end label space", () => {
+  const fits = nameFitsEndLabel("TOYOTA RAV4");
+
+  expect(fits).toBe(true);
+});
+
+test("does not fit a long model name into the end label space", () => {
+  const fits = nameFitsEndLabel("MERCEDES-BENZ E 220 CDI");
+
+  expect(fits).toBe(false);
 });

@@ -77,3 +77,10 @@ export function endLabelsFit(modelY: number, averageY: number): boolean {
   const distance = Math.abs(modelY - averageY);
   return distance >= 16;
 }
+
+export function nameFitsEndLabel(name: string): boolean {
+  const labelSpace = 108;
+  const characterWidth = 7;
+  const nameWidth = name.length * characterWidth;
+  return nameWidth <= labelSpace;
+}

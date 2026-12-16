@@ -92,3 +92,19 @@ test("names the chart for screen readers", () => {
     "Failure rate of the TOYOTA RAV4 by car age, compared with the average car of the same age",
   );
 });
+
+test("labels the line ends with the model and the average car", () => {
+  const { container } = render(<FailureRateChart ageBands={ageBands} name="TOYOTA RAV4" />);
+
+  const endLabels = container.querySelector(".end-labels");
+  expect(endLabels?.textContent).toBe("TOYOTA RAV4Average car");
+});
+
+test("leaves out the end labels when the model name is too long for them", () => {
+  const { container } = render(
+    <FailureRateChart ageBands={ageBands} name="MERCEDES-BENZ E 220 CDI" />,
+  );
+
+  const endLabels = container.querySelector(".end-labels");
+  expect(endLabels).toBeNull();
+});

@@ -15,7 +15,13 @@ import {
   type LegendPayload,
 } from "recharts";
 import type { AgeBandFailureRate } from "@/lib/api/models";
-import { chartPoints, endLabelsFit, percentTicks, type ChartPoint } from "@/lib/failureRateChart";
+import {
+  chartPoints,
+  endLabelsFit,
+  nameFitsEndLabel,
+  percentTicks,
+  type ChartPoint,
+} from "@/lib/failureRateChart";
 import { formatWholePercent } from "@/lib/format";
 import { strings } from "@/strings";
 import { FailureRateTooltip } from "./FailureRateTooltip";
@@ -144,12 +150,14 @@ function EndLabels({ points, name }: { points: ChartPoint[]; name: string }) {
   if (x === undefined || modelY === undefined || averageY === undefined) {
     return null;
   }
-  if (!endLabelsFit(modelY, averageY)) {
+  const linesApart = endLabelsFit(modelY, averageY);
+  const nameFits = nameFitsEndLabel(name);
+  if (!linesApart || !nameFits) {
     return null;
   }
   const labelX = x + 12;
   return (
-    <g className="text-xs">
+    <g className="end-labels text-xs">
       <text x={labelX} y={modelY} dy="0.32em" className="fill-ink font-semibold">
         {name}
       </text>
