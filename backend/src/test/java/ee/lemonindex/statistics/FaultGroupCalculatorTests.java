@@ -35,6 +35,24 @@ class FaultGroupCalculatorTests {
 	}
 
 	@Test
+	void givesTheVehiclesOfTheShownBands() {
+		List<AgeCount> modelCounts = List.of(new AgeCount(4, 99, 9), new AgeCount(8, 200, 10),
+				new AgeCount(12, 100, 20));
+		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 100),
+				new AgeCount(12, 1000, 300));
+		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
+		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount("1", 8, 5), new CodeAgeCount("1.4", 8, 5));
+
+		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, faultCounts,
+				faultCounts);
+
+		FaultGroup brakes = group(faultGroups, "1");
+		FaultSubgroup parkingBrake = brakes.subgroups().getFirst();
+		assertThat(brakes.vehicles()).isEqualTo(300L);
+		assertThat(parkingBrake.vehicles()).isEqualTo(300L);
+	}
+
+	@Test
 	void averageShareIsThatOfTheAverageCarOfTheSameAge() {
 		List<AgeCount> modelCounts = List.of(new AgeCount(4, 200, 10), new AgeCount(8, 100, 20));
 		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 300));

@@ -12,6 +12,7 @@ function faultGroup(code: string, share: number, averageShare: number): FaultGro
   return {
     code,
     vehiclesWithFault: 10,
+    vehicles: 7248,
     share,
     averageShare,
     lower: share / 2,
@@ -75,6 +76,7 @@ test("gives the 95% confidence interval as the title", () => {
   const brakes: FaultGroup = {
     code: "1",
     vehiclesWithFault: 427,
+    vehicles: 7248,
     share: 0.059,
     averageShare: 0.039,
     lower: 0.0534,

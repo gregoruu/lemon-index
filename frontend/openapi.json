@@ -113,12 +113,16 @@
             "type" : "number",
             "format" : "double"
           },
+          "vehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "vehiclesWithFault" : {
             "type" : "integer",
             "format" : "int64"
           }
         },
-        "required" : [ "averageShare", "code", "lower", "share", "subgroups", "upper", "vehiclesWithFault" ]
+        "required" : [ "averageShare", "code", "lower", "share", "subgroups", "upper", "vehicles", "vehiclesWithFault" ]
       },
       "FaultSubgroup" : {
         "type" : "object",
@@ -142,12 +146,16 @@
             "type" : "number",
             "format" : "double"
           },
+          "vehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "vehiclesWithFault" : {
             "type" : "integer",
             "format" : "int64"
           }
         },
-        "required" : [ "averageShare", "code", "lower", "share", "upper", "vehiclesWithFault" ]
+        "required" : [ "averageShare", "code", "lower", "share", "upper", "vehicles", "vehiclesWithFault" ]
       },
       "ModelFailureRates" : {
         "type" : "object",

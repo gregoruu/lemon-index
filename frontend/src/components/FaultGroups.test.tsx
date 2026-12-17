@@ -10,6 +10,7 @@ afterEach(() => {
 const parkingBrake: FaultSubgroup = {
   code: "1.4",
   vehiclesWithFault: 340,
+  vehicles: 7248,
   share: 0.0469,
   averageShare: 0.0251,
   lower: 0.0421,
@@ -19,6 +20,7 @@ const parkingBrake: FaultSubgroup = {
 const brakePartsWithoutName: FaultSubgroup = {
   code: "1.99",
   vehiclesWithFault: 3,
+  vehicles: 7248,
   share: 0.0004,
   averageShare: 0.0002,
   lower: 0.0001,
@@ -28,6 +30,7 @@ const brakePartsWithoutName: FaultSubgroup = {
 const brakes: FaultGroup = {
   code: "1",
   vehiclesWithFault: 427,
+  vehicles: 7248,
   share: 0.0589,
   averageShare: 0.0393,
   lower: 0.0534,
@@ -38,6 +41,7 @@ const brakes: FaultGroup = {
 const steering: FaultGroup = {
   code: "2",
   vehiclesWithFault: 340,
+  vehicles: 7248,
   share: 0.0469,
   averageShare: 0.0104,
   lower: 0.0421,
@@ -46,6 +50,7 @@ const steering: FaultGroup = {
     {
       code: "2.1",
       vehiclesWithFault: 340,
+      vehicles: 7248,
       share: 0.0469,
       averageShare: 0.0101,
       lower: 0.0421,
@@ -57,6 +62,7 @@ const steering: FaultGroup = {
 const identification: FaultGroup = {
   code: "0",
   vehiclesWithFault: 0,
+  vehicles: 7248,
   share: 0,
   averageShare: 0.004,
   lower: 0,

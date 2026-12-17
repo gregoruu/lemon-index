@@ -37,9 +37,9 @@ class ModelControllerTests {
 		List<AgeBandFailureRate> ageBands = List.of(eightToNine);
 		List<Integer> years = List.of(2024, 2025);
 		OverallComparison overall = new OverallComparison(96, 108.8, 0.88, 0.71, 1.08, Comparison.ABOUT_AVERAGE);
-		FaultSubgroup parkingBrake = new FaultSubgroup("1.4", 30, 0.047, 0.037, 0.031, 0.067);
+		FaultSubgroup parkingBrake = new FaultSubgroup("1.4", 30, 640, 0.047, 0.037, 0.031, 0.067);
 		List<FaultSubgroup> brakeSubgroups = List.of(parkingBrake);
-		FaultGroup brakes = new FaultGroup("1", 45, 0.07, 0.058, 0.051, 0.094, brakeSubgroups);
+		FaultGroup brakes = new FaultGroup("1", 45, 640, 0.07, 0.058, 0.051, 0.094, brakeSubgroups);
 		List<FaultGroup> faultGroups = List.of(brakes);
 		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", years, ageBands, overall,
 				faultGroups);
@@ -78,6 +78,7 @@ class ModelControllerTests {
 				    {
 				      "code": "1",
 				      "vehiclesWithFault": 45,
+				      "vehicles": 640,
 				      "share": 0.07,
 				      "averageShare": 0.058,
 				      "lower": 0.051,
@@ -86,6 +87,7 @@ class ModelControllerTests {
 				        {
 				          "code": "1.4",
 				          "vehiclesWithFault": 30,
+				          "vehicles": 640,
 				          "share": 0.047,
 				          "averageShare": 0.037,
 				          "lower": 0.031,

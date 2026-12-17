@@ -39,6 +39,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "4",
       vehiclesWithFault: 373,
+      vehicles: 3708,
       share: 0.100593,
       averageShare: 0.105111,
       lower: 0.090642,
@@ -47,6 +48,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "4.1",
           vehiclesWithFault: 100,
+          vehicles: 3708,
           share: 0.026969,
           averageShare: 0.037446,
           lower: 0.021942,
@@ -55,6 +57,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "4.5",
           vehiclesWithFault: 99,
+          vehicles: 3708,
           share: 0.026699,
           averageShare: 0.028119,
           lower: 0.021699,
@@ -63,6 +66,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "4.3",
           vehiclesWithFault: 86,
+          vehicles: 3708,
           share: 0.023193,
           averageShare: 0.021606,
           lower: 0.018551,
@@ -71,6 +75,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "4.7",
           vehiclesWithFault: 85,
+          vehicles: 3708,
           share: 0.022923,
           averageShare: 0.011017,
           lower: 0.01831,
@@ -79,6 +84,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "4.2",
           vehiclesWithFault: 57,
+          vehicles: 3708,
           share: 0.015372,
           averageShare: 0.011689,
           lower: 0.011642,
@@ -89,6 +95,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "1",
       vehiclesWithFault: 291,
+      vehicles: 3708,
       share: 0.078479,
       averageShare: 0.090605,
       lower: 0.06972,
@@ -97,6 +104,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "1.4",
           vehiclesWithFault: 206,
+          vehicles: 3708,
           share: 0.055556,
           averageShare: 0.056741,
           lower: 0.048227,
@@ -105,6 +113,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "1.1",
           vehiclesWithFault: 68,
+          vehicles: 3708,
           share: 0.018339,
           averageShare: 0.022302,
           lower: 0.01424,
@@ -113,6 +122,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "1.2",
           vehiclesWithFault: 47,
+          vehicles: 3708,
           share: 0.012675,
           averageShare: 0.019999,
           lower: 0.009312,
@@ -121,6 +131,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "1.6",
           vehiclesWithFault: 8,
+          vehicles: 3708,
           share: 0.002157,
           averageShare: 0.005801,
           lower: 0.000929,
@@ -129,6 +140,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "1.7",
           vehiclesWithFault: 1,
+          vehicles: 3708,
           share: 0.00027,
           averageShare: 0.000224,
           lower: 4e-06,
@@ -139,6 +151,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "8",
       vehiclesWithFault: 202,
+      vehicles: 3708,
       share: 0.054477,
       averageShare: 0.062059,
       lower: 0.047222,
@@ -147,6 +160,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "8.2",
           vehiclesWithFault: 156,
+          vehicles: 3708,
           share: 0.042071,
           averageShare: 0.04287,
           lower: 0.035728,
@@ -155,6 +169,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "8.4",
           vehiclesWithFault: 54,
+          vehicles: 3708,
           share: 0.014563,
           averageShare: 0.022553,
           lower: 0.010939,
@@ -165,6 +180,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "6",
       vehiclesWithFault: 146,
+      vehicles: 3708,
       share: 0.039374,
       averageShare: 0.058126,
       lower: 0.033246,
@@ -173,6 +189,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "6.1",
           vehiclesWithFault: 134,
+          vehicles: 3708,
           share: 0.036138,
           averageShare: 0.047921,
           lower: 0.030278,
@@ -181,6 +198,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "6.2",
           vehiclesWithFault: 16,
+          vehicles: 3708,
           share: 0.004315,
           averageShare: 0.014146,
           lower: 0.002465,
@@ -191,6 +209,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "5",
       vehiclesWithFault: 82,
+      vehicles: 3708,
       share: 0.022114,
       averageShare: 0.065312,
       lower: 0.017588,
@@ -199,6 +218,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "5.2",
           vehiclesWithFault: 39,
+          vehicles: 3708,
           share: 0.010518,
           averageShare: 0.01446,
           lower: 0.007478,
@@ -207,6 +227,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "5.3",
           vehiclesWithFault: 27,
+          vehicles: 3708,
           share: 0.007282,
           averageShare: 0.039816,
           lower: 0.004797,
@@ -215,6 +236,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "5.1",
           vehiclesWithFault: 20,
+          vehicles: 3708,
           share: 0.005394,
           averageShare: 0.016583,
           lower: 0.003293,
@@ -225,6 +247,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "7",
       vehiclesWithFault: 37,
+      vehicles: 3708,
       share: 0.009978,
       averageShare: 0.014505,
       lower: 0.007025,
@@ -233,6 +256,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "7.1",
           vehiclesWithFault: 26,
+          vehicles: 3708,
           share: 0.007012,
           averageShare: 0.011401,
           lower: 0.004579,
@@ -241,6 +265,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "7.7",
           vehiclesWithFault: 9,
+          vehicles: 3708,
           share: 0.002427,
           averageShare: 0.002766,
           lower: 0.001108,
@@ -249,6 +274,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "7.12",
           vehiclesWithFault: 4,
+          vehicles: 3708,
           share: 0.001079,
           averageShare: 0.00071,
           lower: 0.00029,
@@ -259,6 +285,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "3",
       vehiclesWithFault: 23,
+      vehicles: 3708,
       share: 0.006203,
       averageShare: 0.01207,
       lower: 0.003931,
@@ -267,6 +294,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "3.7",
           vehiclesWithFault: 7,
+          vehicles: 3708,
           share: 0.001888,
           averageShare: 0.003311,
           lower: 0.000756,
@@ -275,6 +303,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "3.5",
           vehiclesWithFault: 6,
+          vehicles: 3708,
           share: 0.001618,
           averageShare: 0.00202,
           lower: 0.000591,
@@ -283,6 +312,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "3.2",
           vehiclesWithFault: 5,
+          vehicles: 3708,
           share: 0.001348,
           averageShare: 0.00458,
           lower: 0.000435,
@@ -291,6 +321,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "3.3",
           vehiclesWithFault: 3,
+          vehicles: 3708,
           share: 0.000809,
           averageShare: 0.000699,
           lower: 0.000163,
@@ -299,6 +330,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "3.4",
           vehiclesWithFault: 3,
+          vehicles: 3708,
           share: 0.000809,
           averageShare: 0.001385,
           lower: 0.000163,
@@ -309,6 +341,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "2",
       vehiclesWithFault: 17,
+      vehicles: 3708,
       share: 0.004585,
       averageShare: 0.021598,
       lower: 0.002669,
@@ -317,6 +350,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "2.1",
           vehiclesWithFault: 17,
+          vehicles: 3708,
           share: 0.004585,
           averageShare: 0.021277,
           lower: 0.002669,
@@ -327,6 +361,7 @@ const corollaVerso: ModelFailureRates = {
     {
       code: "0",
       vehiclesWithFault: 5,
+      vehicles: 3708,
       share: 0.001348,
       averageShare: 0.004946,
       lower: 0.000435,
@@ -335,6 +370,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "0.1",
           vehiclesWithFault: 3,
+          vehicles: 3708,
           share: 0.000809,
           averageShare: 0.000769,
           lower: 0.000163,
@@ -343,6 +379,7 @@ const corollaVerso: ModelFailureRates = {
         {
           code: "0.3",
           vehiclesWithFault: 2,
+          vehicles: 3708,
           share: 0.000539,
           averageShare: 0.001724,
           lower: 6.1e-05,
@@ -380,6 +417,7 @@ const ladaNiva: ModelFailureRates = {
     {
       code: "1",
       vehiclesWithFault: 0,
+      vehicles: 120,
       share: 0,
       averageShare: 0,
       lower: 0,

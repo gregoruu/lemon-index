@@ -49,13 +49,13 @@ class FaultGroupCalculator {
 	private FaultGroup group(String code) {
 		CodeShare groupShare = shareOf(code);
 		List<FaultSubgroup> subgroups = topSubgroups(code);
-		return new FaultGroup(code, groupShare.vehiclesWithFault(), groupShare.share(), groupShare.averageShare(),
-				groupShare.lower(), groupShare.upper(), subgroups);
+		return new FaultGroup(code, groupShare.vehiclesWithFault(), vehicles, groupShare.share(),
+				groupShare.averageShare(), groupShare.lower(), groupShare.upper(), subgroups);
 	}
 
 	private FaultSubgroup subgroup(String code) {
 		CodeShare subgroupShare = shareOf(code);
-		return new FaultSubgroup(code, subgroupShare.vehiclesWithFault(), subgroupShare.share(),
+		return new FaultSubgroup(code, subgroupShare.vehiclesWithFault(), vehicles, subgroupShare.share(),
 				subgroupShare.averageShare(), subgroupShare.lower(), subgroupShare.upper());
 	}
 

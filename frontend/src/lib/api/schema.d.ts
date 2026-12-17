@@ -53,6 +53,8 @@ export interface components {
             /** Format: double */
             upper: number;
             /** Format: int64 */
+            vehicles: number;
+            /** Format: int64 */
             vehiclesWithFault: number;
         };
         FaultSubgroup: {
@@ -65,6 +67,8 @@ export interface components {
             share: number;
             /** Format: double */
             upper: number;
+            /** Format: int64 */
+            vehicles: number;
             /** Format: int64 */
             vehiclesWithFault: number;
         };
