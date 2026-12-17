@@ -107,6 +107,27 @@ test("shows a message instead of the results when no age band has enough cars", 
   await expect(whyCarsFail).toHaveCount(0);
 });
 
+test("shows the results without a verdict when the model has bands but no overall comparison", async ({
+  page,
+}) => {
+  const response = await page.goto("/models/lada/niva");
+
+  const status = response?.status();
+  expect(status).toBe(200);
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("LADA NIVA");
+  const verdict = page.getByText("fails its periodic inspection");
+  await expect(verdict).toHaveCount(0);
+  const noAgeBands = page.getByText("No age group has at least 100 inspection results yet");
+  await expect(noAgeBands).toHaveCount(0);
+  const chart = page.getByRole("application");
+  await expect(chart).toBeVisible();
+  const whyCarsFail = page.getByRole("heading", { name: "Why cars fail" });
+  await expect(whyCarsFail).toBeVisible();
+  const sixteenPlus = page.getByRole("row").filter({ hasText: "16+" });
+  await expect(sixteenPlus).toContainText("120");
+});
+
 test("answers 404 for an unknown model", async ({ page }) => {
   const response = await page.goto("/models/toyota/tundmatu");
 

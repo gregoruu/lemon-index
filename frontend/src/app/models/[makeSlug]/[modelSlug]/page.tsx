@@ -44,14 +44,14 @@ export default async function ModelPage({ params }: ModelPageProps) {
   const failureRates = await findModel(makeSlug, modelSlug);
   const name = modelName(failureRates);
   const { ageBands, overall, faultGroups } = failureRates;
-  if (!overall) {
+  if (ageBands.length === 0) {
     return <NoResults name={name} />;
   }
   return (
     <main className="space-y-6">
       <header className="space-y-2">
         <ModelHeading name={name} />
-        <VerdictSentence name={name} overall={overall} />
+        {overall && <VerdictSentence name={name} overall={overall} />}
       </header>
       <FailureRateChart ageBands={ageBands} name={name} />
       {faultGroups && <FaultGroups faultGroups={faultGroups} />}

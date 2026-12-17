@@ -360,7 +360,37 @@ const saabNineThreeCabrio: ModelFailureRates = {
   ageBands: [],
 };
 
+const ladaNiva: ModelFailureRates = {
+  make: "LADA",
+  model: "NIVA",
+  years: [2024, 2025],
+  ageBands: [
+    {
+      ageBand: "16+",
+      vehicles: 120,
+      failedVehicles: 0,
+      failureRate: 0,
+      lower: 0,
+      upper: 0.031,
+      averageFailureRate: 0,
+      comparison: "ABOUT_AVERAGE",
+    },
+  ],
+  faultGroups: [
+    {
+      code: "1",
+      vehiclesWithFault: 0,
+      share: 0,
+      averageShare: 0,
+      lower: 0,
+      upper: 0.031,
+      subgroups: [],
+    },
+  ],
+};
+
 const modelsByPath = new Map<string, ModelFailureRates>([
+  ["/api/models/lada/niva", ladaNiva],
   ["/api/models/toyota/corolla-verso", corollaVerso],
   ["/api/models/saab/9-3-cabrio", saabNineThreeCabrio],
 ]);
