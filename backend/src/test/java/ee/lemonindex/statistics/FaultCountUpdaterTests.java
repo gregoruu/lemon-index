@@ -127,12 +127,17 @@ class FaultCountUpdaterTests {
 	void anUnknownFaultIdRollsBackTheImport() throws IOException {
 		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"));
 		importer.importFile(firstFile);
-		Path secondFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:999", "1", "2015", "VOLVO", "S60"));
+		Path secondFile = file(
+				row("2025-03", "KORRALINE", "KORRAS", "", "1", "2015", "VOLVO", "S60"),
+				row("2025-05", "KORRALINE", "KORDUVALE", "OV:100103882", "2", "2010", "TOYOTA", "AVENSIS"),
+				row("2025-08", "KORRALINE", "KORDUVALE", "OV:999", "3", "2012", "BMW", "320D"));
 
 		assertThatThrownBy(() -> importer.importFile(secondFile)).hasMessageContaining("Fault id 999");
 		assertThat(allCounts()).containsExactlyInAnyOrder(
 				new FaultCountRow("VOLVO", "S60", 2025, 10, "4", 1),
 				new FaultCountRow("VOLVO", "S60", 2025, 10, "4.5", 1));
+		assertThat(allFailureCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 1, 1));
+		assertThat(allInspections()).containsExactly(new InspectionRow(1, "VOLVO", "S60", "KORDUVALE"));
 	}
 
 	String row(String month, String type, String decision, String faults, String vehicleId, String firstRegYear,
@@ -156,6 +161,18 @@ class FaultCountUpdaterTests {
 				""").query(FaultCountRow.class).list();
 	}
 
+	List<FailureCountRow> allFailureCounts() {
+		return jdbcClient.sql("select make, model, vehicles, failed_vehicles from failure_count")
+			.query(FailureCountRow.class)
+			.list();
+	}
+
+	List<InspectionRow> allInspections() {
+		return jdbcClient.sql("select vehicle_id, make, model, decision from inspection")
+			.query(InspectionRow.class)
+			.list();
+	}
+
 	List<SlugRow> allSlugs() {
 		return jdbcClient.sql("select make, model, make_slug, model_slug from fault_count")
 			.query(SlugRow.class)
@@ -164,6 +181,12 @@ class FaultCountUpdaterTests {
 
 	record FaultCountRow(String make, String model, int inspectionYear, int vehicleAge, String code,
 			int vehiclesWithFault) {
+	}
+
+	record FailureCountRow(String make, String model, int vehicles, int failedVehicles) {
+	}
+
+	record InspectionRow(int vehicleId, String make, String model, String decision) {
 	}
 
 	record SlugRow(String make, String model, String makeSlug, String modelSlug) {
