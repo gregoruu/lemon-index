@@ -11,5 +11,6 @@ public record AgeBandFailureRate(
 		@Schema(requiredMode = REQUIRED) double failureRate,
 		@Schema(requiredMode = REQUIRED) double lower,
 		@Schema(requiredMode = REQUIRED) double upper,
-		@Schema(requiredMode = REQUIRED) double averageFailureRate) {
+		@Schema(requiredMode = REQUIRED) double averageFailureRate,
+		@Schema(requiredMode = REQUIRED) Comparison comparison) {
 }

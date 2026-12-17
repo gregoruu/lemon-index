@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { FailureRateChart } from "@/components/FailureRateChart";
 import { FailureRateTable } from "@/components/FailureRateTable";
-import {
-  getModelFailureRates,
-  type AgeBandFailureRate,
-  type ModelFailureRates,
-} from "@/lib/api/models";
+import { VerdictSentence } from "@/components/VerdictSentence";
+import { getModelFailureRates, type ModelFailureRates } from "@/lib/api/models";
 import { isSlug } from "@/lib/slug";
 import { strings } from "@/strings";
 
-type ModelPageProps = PageProps<"/mudel/[makeSlug]/[modelSlug]">;
+type ModelPageProps = PageProps<"/models/[makeSlug]/[modelSlug]">;
 
 const readModelFailureRates = cache(getModelFailureRates);
 
@@ -44,30 +42,34 @@ export default async function ModelPage({ params }: ModelPageProps) {
   const { makeSlug, modelSlug } = await params;
   const failureRates = await findModel(makeSlug, modelSlug);
   const name = modelName(failureRates);
-  const yearsLabel = inspectionYearsLabel(failureRates.years);
-  const years = failureRates.years.join(", ");
-  const inspectionYears = `${yearsLabel}: ${years}`;
+  const { ageBands, overall } = failureRates;
+  if (!overall) {
+    return <NoResults name={name} />;
+  }
   return (
-    <main className="space-y-4">
-      <h1>{name}</h1>
-      <p>{strings.modelPage.intro}</p>
-      <p>{inspectionYears}</p>
-      <AgeBands ageBands={failureRates.ageBands} />
-      <p className="text-sm">{strings.modelPage.minimumVehicles}</p>
+    <main className="space-y-6">
+      <header className="space-y-2">
+        <ModelHeading name={name} />
+        <VerdictSentence name={name} overall={overall} />
+      </header>
+      <FailureRateChart ageBands={ageBands} name={name} />
+      <section className="space-y-4 pt-4">
+        <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
+        <FailureRateTable ageBands={ageBands} />
+      </section>
     </main>
   );
 }
 
-function inspectionYearsLabel(years: number[]) {
-  if (years.length === 1) {
-    return strings.modelPage.inspectionYear;
-  }
-  return strings.modelPage.inspectionYears;
+function ModelHeading({ name }: { name: string }) {
+  return <h1 className="text-4xl font-semibold">{name}</h1>;
 }
 
-function AgeBands({ ageBands }: { ageBands: AgeBandFailureRate[] }) {
-  if (ageBands.length === 0) {
-    return <p>{strings.modelPage.noAgeBands}</p>;
-  }
-  return <FailureRateTable ageBands={ageBands} />;
+function NoResults({ name }: { name: string }) {
+  return (
+    <main className="space-y-4">
+      <ModelHeading name={name} />
+      <p>{strings.modelPage.noAgeBands}</p>
+    </main>
+  );
 }

@@ -33,10 +33,12 @@ public class FailureRates {
 		List<AgeCount> modelCounts = countsByAge(makeSlug, modelSlug, years);
 		List<AgeCount> allCounts = allModelCountsByAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
+		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
 		Spelling spelling = mostCommonSpelling.get();
 		String make = spelling.make();
 		String model = spelling.model();
-		ModelFailureRates failureRates = new ModelFailureRates(make, model, years, ageBands);
+		OverallComparison overallOrNull = overall.orElse(null);
+		ModelFailureRates failureRates = new ModelFailureRates(make, model, years, ageBands, overallOrNull);
 		return Optional.of(failureRates);
 	}
 

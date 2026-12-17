@@ -59,4 +59,34 @@ class ConfidenceIntervalTests {
 		assertThat(interval.upper()).isEqualTo(1.0);
 	}
 
+	@Test
+	void matchesByarsIntervalFor10ObservedAnd5Expected() {
+		ConfidenceInterval interval = ConfidenceInterval.byar(10, 5);
+
+		assertThat(interval.lower()).isCloseTo(0.957476, within(1e-6));
+		assertThat(interval.upper()).isCloseTo(3.678325, within(1e-6));
+	}
+
+	@Test
+	void matchesByarsIntervalFor200ObservedAnd250Expected() {
+		ConfidenceInterval interval = ConfidenceInterval.byar(200, 250);
+
+		assertThat(interval.lower()).isCloseTo(0.692957, within(1e-6));
+		assertThat(interval.upper()).isCloseTo(0.918894, within(1e-6));
+	}
+
+	@Test
+	void matchesByarsUpperBoundWhenNothingWasObserved() {
+		ConfidenceInterval interval = ConfidenceInterval.byar(0, 4);
+
+		assertThat(interval.upper()).isCloseTo(0.917024, within(1e-6));
+	}
+
+	@Test
+	void startsByarsIntervalAtExactlyZeroWhenNothingWasObserved() {
+		ConfidenceInterval interval = ConfidenceInterval.byar(0, 4);
+
+		assertThat(interval.lower()).isEqualTo(0.0);
+	}
+
 }

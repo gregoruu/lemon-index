@@ -1,28 +1,60 @@
 export const strings = {
   title: "Lemon Index",
   description:
-    "Autode töökindlus Transpordiameti tehnoülevaatuste andmete põhjal.",
-  source: "Allikas: Transpordiamet",
+    "Car reliability based on the periodic inspection data of the Estonian Transport Administration.",
+  source: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
   failureRateTable: {
-    ageBand: "Vanus (aastat)",
-    failureRate: "Läbi kukkunud",
-    confidenceInterval: "95% usaldusvahemik",
-    averageFailureRate: "Sama vanusega autode keskmine",
-    vehicles: "Autosid",
+    ageBand: "Age (years)",
+    failureRate: "Failed",
+    confidenceInterval: "95% confidence interval",
+    averageFailureRate: "Average car",
+    vehicles: "Inspection results",
+    comparison: "Compared with average",
+  },
+  comparison: {
+    BETTER: "Better than average",
+    ABOUT_AVERAGE: "About average",
+    WORSE: "Worse than average",
+  },
+  failureRateChart: {
+    label: (name: string) =>
+      `Failure rate of the ${name} by car age, compared with the average car of the same age`,
+    confidenceInterval: "95% confidence interval",
+    averageCar: "Average car of the same age",
+    averageCarShort: "Average car",
+    yAxis: "Failed the inspection",
+    xAxis: "Car age (years)",
+    ageBand: (ageBand: string) => `${ageBand} years old`,
+    confidenceIntervalRange: (lower: string, upper: string) =>
+      `95% confidence interval: ${lower}–${upper}`,
+    inspectionResults: (vehicles: string) => `${vehicles} inspection results`,
+    announcement: (
+      age: string,
+      failureRate: string,
+      confidenceInterval: string,
+      averageFailureRate: string,
+      vehicles: string,
+      comparison: string,
+    ) =>
+      `${age}: ${failureRate} failed, ${confidenceInterval}. Average car: ${averageFailureRate}. ${vehicles}. ${comparison}.`,
+  },
+  verdict: {
+    sentenceStart: (name: string) => `The ${name} fails its periodic inspection`,
+    lessOften: (difference: string) => `${difference} less often`,
+    moreOften: (difference: string) => `${difference} more often`,
+    aboutAsOften: "about as often",
+    thanTheAverageCar: "than the average car of the same age.",
+    asTheAverageCar: "as the average car of the same age.",
+    lessThanOnePercent: "less than 1%",
   },
   modelPage: {
-    reliability: "töökindlus",
-    intro:
-      "Kui suur osa autodest kukkus esimesel korralisel ülevaatusel läbi, vanusevahemiku kaupa, võrreldes kõigi sama vanusega sõiduautodega.",
-    inspectionYear: "Ülevaatuse aasta",
-    inspectionYears: "Ülevaatuste aastad",
-    minimumVehicles:
-      "Näidatakse ainult vanusevahemikke, kus on vähemalt 100 autot.",
+    reliability: "reliability",
+    allNumbers: "All numbers",
     noAgeBands:
-      "Ühegi vanusevahemiku kohta pole vähemalt 100 autot, seega tulemusi ei näidata.",
+      "No age group has at least 100 inspection results yet, so there are no results to show.",
   },
   modelNotFound: {
-    heading: "Mudelit ei leitud",
-    homeLink: "Avalehele",
+    heading: "Model not found",
+    homeLink: "Back to the home page",
   },
 };
