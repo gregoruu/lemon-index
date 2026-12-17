@@ -41,7 +41,8 @@ class FaultGroupCalculator {
 			groups.add(group);
 		}
 		Comparator<FaultGroup> byShareHighestFirst = Comparator.comparingDouble(FaultGroup::share).reversed();
-		groups.sort(byShareHighestFirst.thenComparing(FaultGroup::code));
+		Comparator<FaultGroup> byShareThenCode = byShareHighestFirst.thenComparing(FaultGroup::code);
+		groups.sort(byShareThenCode);
 		return groups;
 	}
 
@@ -71,7 +72,8 @@ class FaultGroupCalculator {
 			}
 		}
 		Comparator<FaultSubgroup> byShareHighestFirst = Comparator.comparingDouble(FaultSubgroup::share).reversed();
-		subgroups.sort(byShareHighestFirst.thenComparing(FaultSubgroup::code));
+		Comparator<FaultSubgroup> byShareThenCode = byShareHighestFirst.thenComparing(FaultSubgroup::code);
+		subgroups.sort(byShareThenCode);
 		int shownSubgroups = Math.min(maximumSubgroups, subgroups.size());
 		return subgroups.subList(0, shownSubgroups);
 	}
@@ -90,7 +92,9 @@ class FaultGroupCalculator {
 	private static Map<String, Long> modelVehiclesByBand(List<AgeBandFailureRate> ageBands) {
 		Map<String, Long> vehiclesByBand = new HashMap<>();
 		for (AgeBandFailureRate ageBand : ageBands) {
-			vehiclesByBand.put(ageBand.ageBand(), ageBand.vehicles());
+			String band = ageBand.ageBand();
+			long vehicles = ageBand.vehicles();
+			vehiclesByBand.put(band, vehicles);
 		}
 		return vehiclesByBand;
 	}
@@ -98,9 +102,12 @@ class FaultGroupCalculator {
 	private static Map<String, Long> allVehiclesByBand(List<AgeCount> allCounts) {
 		Map<String, Long> vehiclesByBand = new HashMap<>();
 		for (AgeCount count : allCounts) {
-			Optional<String> band = bandOf(count.vehicleAge());
+			int vehicleAge = count.vehicleAge();
+			Optional<String> band = bandOf(vehicleAge);
 			if (band.isPresent()) {
-				vehiclesByBand.merge(band.get(), count.vehicles(), Long::sum);
+				String label = band.get();
+				long vehicles = count.vehicles();
+				vehiclesByBand.merge(label, vehicles, Long::sum);
 			}
 		}
 		return vehiclesByBand;
@@ -110,9 +117,12 @@ class FaultGroupCalculator {
 			Map<String, Long> modelVehiclesByBand) {
 		Map<String, Long> observedByCode = new HashMap<>();
 		for (CodeAgeCount count : modelFaultCounts) {
-			Optional<String> band = bandOf(count.vehicleAge());
-			if (band.isPresent() && modelVehiclesByBand.containsKey(band.get())) {
-				observedByCode.merge(count.code(), count.vehiclesWithFault(), Long::sum);
+			int vehicleAge = count.vehicleAge();
+			Optional<String> shownBand = bandOf(vehicleAge).filter(modelVehiclesByBand::containsKey);
+			if (shownBand.isPresent()) {
+				String code = count.code();
+				long vehiclesWithFault = count.vehiclesWithFault();
+				observedByCode.merge(code, vehiclesWithFault, Long::sum);
 			}
 		}
 		return observedByCode;
@@ -122,13 +132,16 @@ class FaultGroupCalculator {
 			Map<String, Long> modelVehiclesByBand, Map<String, Long> allVehiclesByBand) {
 		Map<String, Double> expectedByCode = new HashMap<>();
 		for (CodeAgeCount count : allFaultCounts) {
-			Optional<String> band = bandOf(count.vehicleAge());
-			if (band.isPresent() && modelVehiclesByBand.containsKey(band.get())) {
-				long modelVehicles = modelVehiclesByBand.get(band.get());
-				long allVehicles = allVehiclesByBand.get(band.get());
+			int vehicleAge = count.vehicleAge();
+			Optional<String> shownBand = bandOf(vehicleAge).filter(modelVehiclesByBand::containsKey);
+			if (shownBand.isPresent()) {
+				String band = shownBand.get();
+				long modelVehicles = modelVehiclesByBand.get(band);
+				long allVehicles = allVehiclesByBand.get(band);
 				double averageShareOfAge = (double) count.vehiclesWithFault() / allVehicles;
 				double expected = modelVehicles * averageShareOfAge;
-				expectedByCode.merge(count.code(), expected, Double::sum);
+				String code = count.code();
+				expectedByCode.merge(code, expected, Double::sum);
 			}
 		}
 		return expectedByCode;
