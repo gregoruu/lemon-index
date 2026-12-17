@@ -1,6 +1,9 @@
 package ee.lemonindex.inspection;
 
-public record PeriodicInspection(int vehicleId, String make, String model, int firstRegYear, String decision) {
+import java.util.List;
+
+public record PeriodicInspection(int vehicleId, String make, String model, int firstRegYear, String decision,
+		List<FaultCode> majorFaults) {
 
 	public boolean failed() {
 		return "KORDUVALE".equals(decision) || "SOITMISEKS_KOLBMATU".equals(decision)
