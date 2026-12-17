@@ -1,112 +1,124 @@
 import type { ReactNode } from "react";
+import { type ExpandableItem, ExpandableCardList } from "@/components/ui/ExpandableCardList";
+import { TooltipCard } from "@/components/ui/TooltipCard";
 import type { FaultGroup, FaultSubgroup } from "@/lib/api/models";
 import {
   barPosition,
   barScaleMaximum,
-  confidenceIntervalTitle,
+  confidenceIntervalText,
   faultGroupName,
   faultSubgroupName,
 } from "@/lib/faultGroups";
-import { formatPercent } from "@/lib/format";
+import { formatCount, formatPercent } from "@/lib/format";
 import { strings } from "@/strings";
 
 export function FaultGroups({ faultGroups }: { faultGroups: FaultGroup[] }) {
   const maximum = barScaleMaximum(faultGroups);
+  const items = faultGroups.map((faultGroup) => expandableItem(faultGroup, maximum));
   return (
     <section className="space-y-4 pt-6">
       <h2 className="text-2xl font-semibold">{strings.faultGroups.heading}</h2>
       <BarLegend />
-      <div className="divide-y divide-black/5">
-        {faultGroups.map((faultGroup) => (
-          <FaultGroupItem key={faultGroup.code} faultGroup={faultGroup} maximum={maximum} />
-        ))}
-      </div>
+      <ExpandableCardList
+        items={items}
+        closeLabel={strings.faultGroups.close}
+        className="-mx-3 divide-y divide-black/5"
+      />
     </section>
   );
 }
 
-function FaultGroupItem({ faultGroup, maximum }: { faultGroup: FaultGroup; maximum: number }) {
+function expandableItem(faultGroup: FaultGroup, maximum: number): ExpandableItem {
   const name = faultGroupName(faultGroup.code);
-  if (faultGroup.subgroups.length === 0) {
-    return <GroupRow entry={faultGroup} name={name} maximum={maximum} />;
-  }
+  const tooltip = <FaultGroupTooltip faultGroup={faultGroup} />;
+  const summary = (
+    <TooltipCard content={tooltip}>
+      <GroupRow faultGroup={faultGroup} name={name} maximum={maximum} />
+    </TooltipCard>
+  );
+  const detail = <FaultGroupDetail faultGroup={faultGroup} maximum={maximum} />;
+  return { id: faultGroup.code, title: name, summary, detail };
+}
+
+export function FaultGroupTooltip({ faultGroup }: { faultGroup: FaultGroup }) {
+  const texts = strings.faultGroups;
+  const name = faultGroupName(faultGroup.code);
+  const share = formatPercent(faultGroup.share);
+  const averageShare = formatPercent(faultGroup.averageShare);
+  const confidenceInterval = confidenceIntervalText(faultGroup);
+  const vehiclesWithFault = formatCount(faultGroup.vehiclesWithFault);
+  const vehicles = formatCount(faultGroup.vehicles);
   return (
-    <details className="group">
-      <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-        <GroupRow entry={faultGroup} name={name} maximum={maximum} opens />
-      </summary>
-      <div className="pb-3">
-        {faultGroup.subgroups.map((subgroup) => (
-          <SubgroupRow key={subgroup.code} entry={subgroup} maximum={maximum} />
-        ))}
+    <div className="w-72 space-y-1">
+      <div className="font-semibold text-ink">{name}</div>
+      <div>
+        <span className="font-semibold text-ink">{share}</span> {texts.ofTheseCars(averageShare)}
       </div>
-    </details>
+      <div>{confidenceInterval}</div>
+      <div>{texts.inspectionResults(vehiclesWithFault, vehicles)}</div>
+    </div>
   );
 }
 
-type GroupRowProps = {
-  entry: FaultGroup;
-  name: string;
-  maximum: number;
-  opens?: boolean;
-};
-
-function GroupRow({ entry, name, maximum, opens = false }: GroupRowProps) {
+export function FaultGroupDetail({ faultGroup, maximum }: { faultGroup: FaultGroup; maximum: number }) {
   return (
-    <ShareRow entry={entry} maximum={maximum} className="fault-group-row py-2">
-      <div className="font-medium">
-        <span className="fault-group-name">{name}</span>
-        {opens && <Arrow />}
+    <div className="space-y-4">
+      <ShareNumbers entry={faultGroup} className="fault-group-share text-3xl" />
+      <BarLegend />
+      <ShareBar entry={faultGroup} maximum={maximum} />
+      {faultGroup.subgroups.length > 0 && (
+        <div className="divide-y divide-black/5 border-t border-black/10">
+          {faultGroup.subgroups.map((subgroup) => (
+            <SubgroupRow key={subgroup.code} subgroup={subgroup} maximum={maximum} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GroupRow({ faultGroup, name, maximum }: { faultGroup: FaultGroup; name: string; maximum: number }) {
+  return (
+    <div className="fault-group-row grid grid-cols-[minmax(10rem,16rem)_1fr_8rem] items-center gap-4 py-2">
+      <div className="fault-group-name font-medium">{name}</div>
+      <ShareBar entry={faultGroup} maximum={maximum} />
+      <ShareNumbers entry={faultGroup} className="text-sm" />
+    </div>
+  );
+}
+
+function SubgroupRow({ subgroup, maximum }: { subgroup: FaultSubgroup; maximum: number }) {
+  const name = faultSubgroupName(subgroup.code);
+  return (
+    <div className="fault-subgroup-row pt-3 pb-1">
+      <div className="flex items-baseline justify-between gap-4 text-sm">
+        <span>{name}</span>
+        <ShareNumbers entry={subgroup} className="whitespace-nowrap" />
       </div>
-    </ShareRow>
+      <ShareBar entry={subgroup} maximum={maximum} />
+    </div>
   );
 }
 
-function SubgroupRow({ entry, maximum }: { entry: FaultSubgroup; maximum: number }) {
-  const name = faultSubgroupName(entry.code);
-  return (
-    <ShareRow entry={entry} maximum={maximum} className="fault-subgroup-row py-1 text-sm">
-      <div className="pl-4">{name}</div>
-    </ShareRow>
-  );
-}
-
-function Arrow() {
-  return (
-    <span
-      aria-hidden="true"
-      className="fault-group-arrow ml-1.5 inline-block text-xs transition-transform group-open:rotate-90"
-    >
-      ▸
-    </span>
-  );
-}
-
-type ShareRowProps = {
+type ShareNumbersProps = {
   entry: FaultGroup | FaultSubgroup;
-  maximum: number;
   className: string;
-  children: ReactNode;
 };
 
-function ShareRow({ entry, maximum, className, children }: ShareRowProps) {
-  const title = confidenceIntervalTitle(entry);
+function ShareNumbers({ entry, className }: ShareNumbersProps) {
   const share = formatPercent(entry.share);
   const averageShare = formatPercent(entry.averageShare);
   const versusAverage = strings.faultGroups.versus(averageShare);
   return (
-    <div
-      title={title}
-      className={`grid grid-cols-[minmax(10rem,16rem)_1fr_8rem] items-center gap-4 ${className}`}
-    >
-      {children}
-      <ShareBar entry={entry} maximum={maximum} />
-      <div className="text-sm tabular-nums">
-        <span className="font-semibold">{share}</span>{" "}
-        <span className="text-ink-secondary">{versusAverage}</span>
-      </div>
+    <div className={`tabular-nums ${className}`}>
+      <span className="font-semibold">{share}</span>{" "}
+      <AverageText>{versusAverage}</AverageText>
     </div>
   );
+}
+
+function AverageText({ children }: { children: ReactNode }) {
+  return <span className="text-sm font-normal text-ink-secondary">{children}</span>;
 }
 
 function ShareBar({ entry, maximum }: { entry: FaultGroup | FaultSubgroup; maximum: number }) {

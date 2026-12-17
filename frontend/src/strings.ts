@@ -54,6 +54,11 @@ export const strings = {
     versus: (averageShare: string) => `vs ${averageShare}`,
     confidenceInterval: (lower: string, upper: string) =>
       `95% confidence interval: ${lower}–${upper}`,
+    ofTheseCars: (averageShare: string) =>
+      `of these cars vs ${averageShare} of the average car of the same age`,
+    inspectionResults: (vehiclesWithFault: string, vehicles: string) =>
+      `${vehiclesWithFault} of ${vehicles} inspection results`,
+    close: "Close",
     groupNames: {
       "0": "Identification",
       "1": "Brakes",

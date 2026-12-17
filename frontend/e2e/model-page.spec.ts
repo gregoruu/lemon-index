@@ -51,7 +51,7 @@ test("shows every value of an age band when the chart is used with the keyboard"
   );
 });
 
-test("shows why cars fail and opens a group to show its subgroups", async ({ page }) => {
+test("shows why cars fail with one row per group", async ({ page }) => {
   await page.goto("/models/toyota/corolla-verso");
 
   const section = page.locator("section").filter({
@@ -72,20 +72,88 @@ test("shows why cars fail and opens a group to show its subgroups", async ({ pag
   ]);
   const brakes = section.locator(".fault-group-row").filter({ hasText: "Brakes" });
   await expect(brakes).toContainText("7.8% vs 9.1%");
-  await expect(brakes).toHaveAttribute("title", "95% confidence interval: 7.0%–8.8%");
-  const parkingBrake = section.getByText("Parking brake performance");
-  await expect(parkingBrake).toBeHidden();
+});
 
-  await brakes.click();
+test("describes a group in a tooltip on hover", async ({ page }) => {
+  await page.goto("/models/toyota/corolla-verso");
 
-  await expect(parkingBrake).toBeVisible();
-  const brakesSummary = page.locator("summary").filter({ hasText: "Brakes" });
-  const brakesGroup = section.locator("details").filter({ has: brakesSummary });
-  const subgroupRows = brakesGroup.locator(".fault-subgroup-row");
+  const brakes = page.locator(".fault-group-row").filter({ hasText: "Brakes" });
+  await brakes.hover();
+
+  const tooltip = page.locator(".tooltip-card");
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toContainText("7.8% of these cars vs 9.1% of the average car of the same age");
+  await expect(tooltip).toContainText("95% confidence interval: 7.0%–8.8%");
+  await expect(tooltip).toContainText("291 of 3,708 inspection results");
+});
+
+test("keeps the tooltip inside the screen near the bottom edge", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 730 });
+  await page.goto("/models/toyota/corolla-verso");
+
+  const identification = page.locator(".fault-group-row").filter({ hasText: "Identification" });
+  await identification.evaluate((row) => row.scrollIntoView({ block: "end" }));
+  await identification.hover();
+
+  const tooltip = page.locator(".tooltip-card");
+  await expect(tooltip).toHaveCSS("opacity", "1");
+  const tooltipBox = await tooltip.boundingBox();
+  const tooltipTop = tooltipBox?.y ?? -1;
+  const tooltipBottom = tooltipTop + (tooltipBox?.height ?? 0);
+  const tooltipRight = (tooltipBox?.x ?? 0) + (tooltipBox?.width ?? 0);
+  expect(tooltipTop).toBeGreaterThanOrEqual(0);
+  expect(tooltipBottom).toBeLessThanOrEqual(730);
+  expect(tooltipRight).toBeLessThanOrEqual(1536);
+});
+
+test("opens a group in a card on click and closes it with Escape", async ({ page }) => {
+  await page.goto("/models/toyota/corolla-verso");
+
+  const steering = page.getByRole("button").filter({ hasText: "Steering" });
+  await steering.click();
+
+  const card = page.getByRole("dialog", { name: "Steering" });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("0.5% vs 2.2%");
+  await expect(card).toContainText("Steering: mechanical condition");
+
+  await page.keyboard.press("Escape");
+
+  await expect(card).toHaveCount(0);
+});
+
+test("opens a group in a card with the keyboard and closes it with the close button", async ({
+  page,
+}) => {
+  await page.goto("/models/toyota/corolla-verso");
+
+  const brakes = page.getByRole("button").filter({ hasText: "Brakes" });
+  await brakes.focus();
+  await page.keyboard.press("Enter");
+
+  const card = page.getByRole("dialog", { name: "Brakes" });
+  await expect(card).toBeVisible();
+  const subgroupRows = card.locator(".fault-subgroup-row");
   await expect(subgroupRows).toHaveCount(5);
-  await expect(subgroupRows.first()).toContainText("5.6% vs 5.7%");
-  const arrow = brakesGroup.locator(".fault-group-arrow");
-  await expect(arrow).toHaveCSS("rotate", "90deg");
+  await expect(subgroupRows.first()).toContainText("Parking brake performance");
+
+  await card.getByRole("button", { name: "Close" }).click();
+
+  await expect(card).toHaveCount(0);
+  await expect(brakes).toBeFocused();
+});
+
+test("closes the card on a click outside it", async ({ page }) => {
+  await page.goto("/models/toyota/corolla-verso");
+
+  const emissions = page.getByRole("button").filter({ hasText: "Emissions" });
+  await emissions.click();
+  const card = page.getByRole("dialog", { name: "Emissions" });
+  await expect(card).toBeVisible();
+
+  await page.mouse.click(5, 5);
+
+  await expect(card).toHaveCount(0);
 });
 
 test("shows a message instead of the results when no age band has enough cars", async ({ page }) => {

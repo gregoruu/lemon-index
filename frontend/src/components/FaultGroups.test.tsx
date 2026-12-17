@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import type { FaultGroup, FaultSubgroup } from "@/lib/api/models";
-import { FaultGroups } from "./FaultGroups";
+import { FaultGroupDetail, FaultGroups, FaultGroupTooltip } from "./FaultGroups";
 
 afterEach(() => {
   cleanup();
@@ -94,33 +94,51 @@ test("shows the share of the model against the average car", () => {
 
   const row = document.querySelector(".fault-group-row");
   const rowText = row?.textContent;
-  expect(rowText).toBe("Brakes▸5.9% vs 3.9%");
+  expect(rowText).toBe("Brakes5.9% vs 3.9%");
 });
 
-test("puts the 95% confidence interval in the row's title", () => {
-  render(<FaultGroups faultGroups={[brakes]} />);
+test("shows every group as a row that opens a card", () => {
+  render(<FaultGroups faultGroups={[brakes, identification]} />);
 
-  const row = document.querySelector(".fault-group-row");
-  const title = row?.getAttribute("title");
-  expect(title).toBe("95% confidence interval: 5.3%–6.5%");
+  const rows = screen.getAllByRole("button");
+  const rowNames = rows.map((row) => row.querySelector(".fault-group-name")?.textContent);
+  expect(rowNames).toEqual(["Brakes", "Identification"]);
+  expect(rows[0].getAttribute("aria-haspopup")).toBe("dialog");
+  expect(rows[0].getAttribute("title")).toBeNull();
 });
 
-test("lists the subgroups inside their group", () => {
-  render(<FaultGroups faultGroups={[brakes, steering]} />);
+test("describes a group in the tooltip", () => {
+  const { container } = render(<FaultGroupTooltip faultGroup={brakes} />);
 
-  const brakesGroup = screen.getByText("Brakes").closest("details");
-  const subgroupRows = brakesGroup?.querySelectorAll(".fault-subgroup-row") ?? [];
+  const lines = Array.from(container.firstElementChild?.children ?? []);
+  const lineTexts = lines.map((line) => line.textContent);
+  expect(lineTexts).toEqual([
+    "Brakes",
+    "5.9% of these cars vs 3.9% of the average car of the same age",
+    "95% confidence interval: 5.3%–6.5%",
+    "427 of 7,248 inspection results",
+  ]);
+});
+
+test("shows the group and its subgroups in the card", () => {
+  const maximum = 0.07;
+
+  render(<FaultGroupDetail faultGroup={brakes} maximum={maximum} />);
+
+  const subgroupRows = document.querySelectorAll(".fault-subgroup-row");
   const subgroupTexts = Array.from(subgroupRows).map((row) => row.textContent);
+  const groupShare = document.querySelector(".fault-group-share")?.textContent;
+  expect(groupShare).toBe("5.9% vs 3.9%");
   expect(subgroupTexts).toEqual(["Parking brake performance4.7% vs 2.5%", "1.990.0% vs 0.0%"]);
 });
 
-test("shows a group without subgroups as a row that does not open", () => {
-  render(<FaultGroups faultGroups={[identification]} />);
+test("shows only the group in the card when it has no subgroups", () => {
+  const maximum = 0.07;
 
-  const details = document.querySelector("details");
-  const arrow = document.querySelector(".fault-group-arrow");
-  const rowText = document.querySelector(".fault-group-row")?.textContent;
-  expect(details).toBeNull();
-  expect(arrow).toBeNull();
-  expect(rowText).toBe("Identification0.0% vs 0.4%");
+  render(<FaultGroupDetail faultGroup={identification} maximum={maximum} />);
+
+  const subgroupRows = document.querySelectorAll(".fault-subgroup-row");
+  const groupShare = document.querySelector(".fault-group-share")?.textContent;
+  expect(groupShare).toBe("0.0% vs 0.4%");
+  expect(subgroupRows).toHaveLength(0);
 });

@@ -3,7 +3,7 @@ import type { FaultGroup } from "@/lib/api/models";
 import {
   barPosition,
   barScaleMaximum,
-  confidenceIntervalTitle,
+  confidenceIntervalText,
   faultGroupName,
   faultSubgroupName,
 } from "./faultGroups";
@@ -72,7 +72,7 @@ test("shows the code of a group without a name", () => {
   expect(name).toBe("9");
 });
 
-test("gives the 95% confidence interval as the title", () => {
+test("gives the 95% confidence interval as text", () => {
   const brakes: FaultGroup = {
     code: "1",
     vehiclesWithFault: 427,
@@ -84,7 +84,7 @@ test("gives the 95% confidence interval as the title", () => {
     subgroups: [],
   };
 
-  const title = confidenceIntervalTitle(brakes);
+  const title = confidenceIntervalText(brakes);
 
   expect(title).toBe("95% confidence interval: 5.3%–6.5%");
 });

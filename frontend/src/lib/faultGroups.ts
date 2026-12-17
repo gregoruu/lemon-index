@@ -27,7 +27,7 @@ export function faultSubgroupName(code: string): string {
   return nameOrCode(strings.faultGroups.subgroupNames, code);
 }
 
-export function confidenceIntervalTitle(entry: FaultGroup | FaultSubgroup): string {
+export function confidenceIntervalText(entry: FaultGroup | FaultSubgroup): string {
   const lower = formatPercent(entry.lower);
   const upper = formatPercent(entry.upper);
   return strings.faultGroups.confidenceInterval(lower, upper);
