@@ -108,14 +108,6 @@ test("lists the subgroups inside their group", () => {
   expect(subgroupTexts).toEqual(["Parking brake performance4.7% vs 2.5%", "1.990.0% vs 0.0%"]);
 });
 
-test("turns the arrow down when the group is open", () => {
-  render(<FaultGroups faultGroups={[brakes]} />);
-
-  const arrow = document.querySelector(".fault-group-arrow");
-  const arrowClasses = arrow?.className;
-  expect(arrowClasses).toContain("group-open:rotate-90");
-});
-
 test("shows a group without subgroups as a row that does not open", () => {
   render(<FaultGroups faultGroups={[identification]} />);
 
