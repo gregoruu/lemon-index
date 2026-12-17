@@ -16,21 +16,47 @@ class ImportCommand implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(ImportCommand.class);
 
-	private final InspectionImporter importer;
+	private final InspectionImporter inspectionImporter;
 
-	private final Path file;
+	private final FaultImporter faultImporter;
 
-	ImportCommand(InspectionImporter importer, @Value("${import.file}") String file) {
-		this.importer = importer;
-		this.file = Path.of(file);
+	private final String file;
+
+	private final String faultFile;
+
+	ImportCommand(InspectionImporter inspectionImporter, FaultImporter faultImporter,
+			@Value("${import.file:}") String file, @Value("${import.fault-file:}") String faultFile) {
+		this.inspectionImporter = inspectionImporter;
+		this.faultImporter = faultImporter;
+		this.file = file;
+		this.faultFile = faultFile;
 	}
 
 	@Override
 	public void run(ApplicationArguments args) {
+		if (file.isEmpty() && faultFile.isEmpty()) {
+			throw new IllegalArgumentException("Give --import.file, --import.fault-file or both");
+		}
+		if (!faultFile.isEmpty()) {
+			importFaults(Path.of(faultFile));
+		}
+		if (!file.isEmpty()) {
+			importInspections(Path.of(file));
+		}
+	}
+
+	private void importFaults(Path faultPath) {
 		long start = System.nanoTime();
-		ImportResult result = importer.importFile(file);
+		long rows = faultImporter.importFile(faultPath);
 		long millis = (System.nanoTime() - start) / 1_000_000;
-		log.info("Imported {} (year {}): {} rows in file, {} saved, took {} ms", file, result.year(),
+		log.info("Imported {}: {} faults, took {} ms", faultPath, rows, millis);
+	}
+
+	private void importInspections(Path path) {
+		long start = System.nanoTime();
+		ImportResult result = inspectionImporter.importFile(path);
+		long millis = (System.nanoTime() - start) / 1_000_000;
+		log.info("Imported {} (year {}): {} rows in file, {} saved, took {} ms", path, result.year(),
 				result.rowsInFile(), result.rowsImported(), millis);
 	}
 
