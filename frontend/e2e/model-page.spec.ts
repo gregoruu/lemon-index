@@ -51,6 +51,43 @@ test("shows every value of an age band when the chart is used with the keyboard"
   );
 });
 
+test("shows why cars fail and opens a group to show its subgroups", async ({ page }) => {
+  await page.goto("/models/toyota/corolla-verso");
+
+  const section = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Why cars fail" }),
+  });
+  await expect(section).toBeVisible();
+  const groupNames = section.locator(".fault-group-name");
+  await expect(groupNames).toHaveText([
+    "Lights and electrics",
+    "Brakes",
+    "Emissions",
+    "Chassis and body",
+    "Axles, wheels, tyres and suspension",
+    "Other equipment",
+    "Visibility",
+    "Steering",
+    "Identification",
+  ]);
+  const brakes = section.locator(".fault-group-row").filter({ hasText: "Brakes" });
+  await expect(brakes).toContainText("7.8% vs 9.1%");
+  await expect(brakes).toHaveAttribute("title", "95% confidence interval: 7.0%–8.8%");
+  const parkingBrake = section.getByText("Parking brake performance");
+  await expect(parkingBrake).toBeHidden();
+
+  await brakes.click();
+
+  await expect(parkingBrake).toBeVisible();
+  const brakesSummary = page.locator("summary").filter({ hasText: "Brakes" });
+  const brakesGroup = section.locator("details").filter({ has: brakesSummary });
+  const subgroupRows = brakesGroup.locator(".fault-subgroup-row");
+  await expect(subgroupRows).toHaveCount(5);
+  await expect(subgroupRows.first()).toContainText("5.6% vs 5.7%");
+  const arrow = brakesGroup.locator(".fault-group-arrow");
+  await expect(arrow).toHaveCSS("rotate", "90deg");
+});
+
 test("shows a message instead of the results when no age band has enough cars", async ({ page }) => {
   const response = await page.goto("/models/saab/9-3-cabrio");
 
@@ -66,6 +103,8 @@ test("shows a message instead of the results when no age band has enough cars", 
   await expect(table).toHaveCount(0);
   const chart = page.getByRole("application");
   await expect(chart).toHaveCount(0);
+  const whyCarsFail = page.getByRole("heading", { name: "Why cars fail" });
+  await expect(whyCarsFail).toHaveCount(0);
 });
 
 test("answers 404 for an unknown model", async ({ page }) => {

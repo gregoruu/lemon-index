@@ -4,6 +4,8 @@ import type { components } from "./schema";
 export type ModelFailureRates = components["schemas"]["ModelFailureRates"];
 export type AgeBandFailureRate = components["schemas"]["AgeBandFailureRate"];
 export type OverallComparison = components["schemas"]["OverallComparison"];
+export type FaultGroup = components["schemas"]["FaultGroup"];
+export type FaultSubgroup = components["schemas"]["FaultSubgroup"];
 
 export async function getModelFailureRates(
   makeSlug: string,
