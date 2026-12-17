@@ -20,10 +20,6 @@ test("leads with the verdict and the chart, with all numbers below", async ({ pa
   const sixteenPlus = page.getByRole("row").filter({ hasText: "16+" });
   await expect(sixteenPlus).toContainText("21.2%");
   await expect(sixteenPlus).toContainText("Better than average");
-  const overall = page.getByText(
-    "Overall: 17% less often (95% confidence interval: 10% to 22% less).",
-  );
-  await expect(overall).toBeVisible();
   const source = page.getByRole("link", {
     name: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
   });

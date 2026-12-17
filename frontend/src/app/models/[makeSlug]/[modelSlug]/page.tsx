@@ -5,7 +5,6 @@ import { FailureRateChart } from "@/components/FailureRateChart";
 import { FailureRateTable } from "@/components/FailureRateTable";
 import { VerdictSentence } from "@/components/VerdictSentence";
 import { getModelFailureRates, type ModelFailureRates } from "@/lib/api/models";
-import { methodNote } from "@/lib/methodNote";
 import { isSlug } from "@/lib/slug";
 import { strings } from "@/strings";
 
@@ -43,11 +42,10 @@ export default async function ModelPage({ params }: ModelPageProps) {
   const { makeSlug, modelSlug } = await params;
   const failureRates = await findModel(makeSlug, modelSlug);
   const name = modelName(failureRates);
-  const { ageBands, years, overall } = failureRates;
+  const { ageBands, overall } = failureRates;
   if (!overall) {
     return <NoResults name={name} />;
   }
-  const note = methodNote(ageBands, years, overall);
   return (
     <main className="space-y-6">
       <header className="space-y-2">
@@ -58,7 +56,6 @@ export default async function ModelPage({ params }: ModelPageProps) {
       <section className="space-y-4 pt-4">
         <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
         <FailureRateTable ageBands={ageBands} />
-        <p className="text-sm text-ink-secondary">{note}</p>
       </section>
     </main>
   );

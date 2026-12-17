@@ -45,24 +45,7 @@ export const strings = {
     aboutAsOften: "about as often",
     thanTheAverageCar: "than the average car of the same age.",
     asTheAverageCar: "as the average car of the same age.",
-    intervalLess: (smaller: string, larger: string) => `${smaller} to ${larger} less`,
-    intervalMore: (smaller: string, larger: string) => `${smaller} to ${larger} more`,
-    intervalAroundAverage: (lower: string, upper: string) => `${lower} to ${upper}`,
-    less: (difference: string) => `${difference} less`,
-    more: (difference: string) => `${difference} more`,
-    sameRate: "the same rate",
     lessThanOnePercent: "less than 1%",
-  },
-  methodNote: {
-    basedOn: (results: string, years: string) =>
-      `Based on ${results} inspection results (each car counts once per year) in ${years}.`,
-    failed:
-      "A car counts as failed when a periodic inspection that year did not pass (re-inspections are not counted).",
-    comparedWith:
-      "Each age group is compared with every passenger car of the same age; only groups with at least 100 inspection results are shown.",
-    band: "The shaded band is the 95% confidence interval: the true rate is almost certainly inside it.",
-    overall: (difference: string, interval: string) =>
-      `Overall: ${difference} (95% confidence interval: ${interval}).`,
   },
   modelPage: {
     reliability: "reliability",
