@@ -34,12 +34,27 @@ public class FailureRates {
 		List<AgeCount> allCounts = allModelCountsByAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
+		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, modelSlug, years, ageBands, allCounts);
 		Spelling spelling = mostCommonSpelling.get();
 		String make = spelling.make();
 		String model = spelling.model();
 		OverallComparison overallOrNull = overall.orElse(null);
-		ModelFailureRates failureRates = new ModelFailureRates(make, model, years, ageBands, overallOrNull);
+		List<FaultGroup> faultGroupsOrNull = faultGroups.orElse(null);
+		ModelFailureRates failureRates = new ModelFailureRates(make, model, years, ageBands, overallOrNull,
+				faultGroupsOrNull);
 		return Optional.of(failureRates);
+	}
+
+	private Optional<List<FaultGroup>> faultGroups(String makeSlug, String modelSlug, List<Integer> years,
+			List<AgeBandFailureRate> ageBands, List<AgeCount> allCounts) {
+		if (ageBands.isEmpty()) {
+			return Optional.empty();
+		}
+		List<CodeAgeCount> modelFaultCounts = faultCountsByCodeAndAge(makeSlug, modelSlug, years);
+		List<CodeAgeCount> allFaultCounts = allModelFaultCountsByCodeAndAge(years);
+		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, modelFaultCounts,
+				allFaultCounts);
+		return Optional.of(faultGroups);
 	}
 
 	private List<Integer> lastTwoFullYears() {
@@ -101,6 +116,32 @@ public class FailureRates {
 				""")
 			.param("years", years)
 			.query(AgeCount.class)
+			.list();
+	}
+
+	private List<CodeAgeCount> faultCountsByCodeAndAge(String makeSlug, String modelSlug, List<Integer> years) {
+		return jdbcClient.sql("""
+				select code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
+				from fault_count
+				where make_slug = :makeSlug and model_slug = :modelSlug and inspection_year in (:years)
+				group by code, vehicle_age
+				""")
+			.param("makeSlug", makeSlug)
+			.param("modelSlug", modelSlug)
+			.param("years", years)
+			.query(CodeAgeCount.class)
+			.list();
+	}
+
+	private List<CodeAgeCount> allModelFaultCountsByCodeAndAge(List<Integer> years) {
+		return jdbcClient.sql("""
+				select code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
+				from fault_count
+				where inspection_year in (:years)
+				group by code, vehicle_age
+				""")
+			.param("years", years)
+			.query(CodeAgeCount.class)
 			.list();
 	}
 

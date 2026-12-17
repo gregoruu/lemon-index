@@ -35,8 +35,8 @@ class FailureRatesTests {
 	int threeYearsAgo = currentYear - 3;
 
 	@BeforeEach
-	void emptyTable() {
-		jdbcClient.sql("truncate failure_count").update();
+	void emptyTables() {
+		jdbcClient.sql("truncate failure_count, fault_count").update();
 	}
 
 	@Test
@@ -106,7 +106,7 @@ class FailureRatesTests {
 
 		List<Integer> years = List.of(lastYear);
 		List<AgeBandFailureRate> noAgeBands = List.of();
-		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "520D", years, noAgeBands, null);
+		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "520D", years, noAgeBands, null, null);
 		assertThat(bmw).contains(withoutAgeBands);
 	}
 
@@ -198,6 +198,95 @@ class FailureRatesTests {
 		assertThat(corolla.ageBands()).hasSize(1);
 		AgeBandFailureRate eightToNine = corolla.ageBands().getFirst();
 		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.2, within(1e-6));
+	}
+
+	@Test
+	void comparesEachFaultGroupWithTheAverageCarOfTheSameAge() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+		insert("VOLVO", "S60", lastYear, 8, 900, 90);
+		insertFault("TOYOTA", "COROLLA", lastYear, 8, "2", 10);
+		insertFault("TOYOTA", "COROLLA", lastYear, 8, "2.1", 10);
+		insertFault("VOLVO", "S60", lastYear, 8, "2", 10);
+		insertFault("VOLVO", "S60", lastYear, 8, "2.1", 10);
+
+		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+
+		FaultGroup steering = corolla.faultGroups().getFirst();
+		assertThat(steering.code()).isEqualTo("2");
+		assertThat(steering.vehiclesWithFault()).isEqualTo(10L);
+		assertThat(steering.share()).isCloseTo(0.1, within(1e-9));
+		assertThat(steering.averageShare()).isCloseTo(0.02, within(1e-9));
+		assertThat(steering.subgroups()).extracting(FaultSubgroup::code).containsExactly("2.1");
+	}
+
+	@Test
+	void givesEveryFaultGroupEvenWithoutFaults() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+
+		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+
+		assertThat(corolla.faultGroups()).extracting(FaultGroup::code)
+			.containsExactly("0", "1", "2", "3", "4", "5", "6", "7", "8");
+	}
+
+	@Test
+	void countsFaultsOnlyInThePooledYears() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+		insertFault("TOYOTA", "COROLLA", lastYear, 8, "4", 5);
+		insertFault("TOYOTA", "COROLLA", threeYearsAgo, 8, "4", 50);
+		insertFault("TOYOTA", "COROLLA", currentYear, 8, "4", 50);
+
+		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+
+		FaultGroup lights = corolla.faultGroups().getFirst();
+		assertThat(lights.code()).isEqualTo("4");
+		assertThat(lights.vehiclesWithFault()).isEqualTo(5L);
+		assertThat(lights.averageShare()).isCloseTo(0.05, within(1e-9));
+	}
+
+	@Test
+	void countsTheFaultsOfAllSpellingsOfTheModel() {
+		insert("AUDI", "A5 COUPE", lastYear, 8, 90, 9);
+		insert("AUDI", "A5 COUPÉ", lastYear, 8, 10, 1);
+		insertFault("AUDI", "A5 COUPE", lastYear, 8, "6", 4);
+		insertFault("AUDI", "A5 COUPÉ", lastYear, 8, "6", 1);
+
+		ModelFailureRates a5Coupe = failureRates.forModel("audi", "a5-coupe").orElseThrow();
+
+		FaultGroup body = a5Coupe.faultGroups().getFirst();
+		assertThat(body.code()).isEqualTo("6");
+		assertThat(body.vehiclesWithFault()).isEqualTo(5L);
+	}
+
+	@Test
+	void leavesOutTheFaultGroupsWhenNoBandIsShown() {
+		insert("BMW", "520D", lastYear, 10, 99, 9);
+		insertFault("BMW", "520D", lastYear, 10, "1", 3);
+
+		ModelFailureRates bmw = failureRates.forModel("bmw", "520d").orElseThrow();
+
+		assertThat(bmw.faultGroups()).isNull();
+	}
+
+	void insertFault(String make, String model, int inspectionYear, int vehicleAge, String code,
+			int vehiclesWithFault) {
+		String makeSlug = Slug.of(make);
+		String modelSlug = Slug.of(model);
+		jdbcClient.sql("""
+				insert into fault_count (make, model, make_slug, model_slug, inspection_year, vehicle_age, code,
+					vehicles_with_fault)
+				values (:make, :model, :makeSlug, :modelSlug, :inspectionYear, :vehicleAge, :code,
+					:vehiclesWithFault)
+				""")
+			.param("make", make)
+			.param("model", model)
+			.param("makeSlug", makeSlug)
+			.param("modelSlug", modelSlug)
+			.param("inspectionYear", inspectionYear)
+			.param("vehicleAge", vehicleAge)
+			.param("code", code)
+			.param("vehiclesWithFault", vehiclesWithFault)
+			.update();
 	}
 
 	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {

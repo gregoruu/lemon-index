@@ -9,6 +9,8 @@ import java.util.Optional;
 import ee.lemonindex.statistics.AgeBandFailureRate;
 import ee.lemonindex.statistics.Comparison;
 import ee.lemonindex.statistics.FailureRates;
+import ee.lemonindex.statistics.FaultGroup;
+import ee.lemonindex.statistics.FaultSubgroup;
 import ee.lemonindex.statistics.ModelFailureRates;
 import ee.lemonindex.statistics.OverallComparison;
 import org.junit.jupiter.api.Test;
@@ -35,7 +37,12 @@ class ModelControllerTests {
 		List<AgeBandFailureRate> ageBands = List.of(eightToNine);
 		List<Integer> years = List.of(2024, 2025);
 		OverallComparison overall = new OverallComparison(96, 108.8, 0.88, 0.71, 1.08, Comparison.ABOUT_AVERAGE);
-		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", years, ageBands, overall);
+		FaultSubgroup parkingBrake = new FaultSubgroup("1.4", 30, 0.047, 0.037, 0.031, 0.067);
+		List<FaultSubgroup> brakeSubgroups = List.of(parkingBrake);
+		FaultGroup brakes = new FaultGroup("1", 45, 0.07, 0.058, 0.051, 0.094, brakeSubgroups);
+		List<FaultGroup> faultGroups = List.of(brakes);
+		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", years, ageBands, overall,
+				faultGroups);
 		Optional<ModelFailureRates> found = Optional.of(corolla);
 		given(failureRates.forModel("toyota", "corolla")).willReturn(found);
 
@@ -66,16 +73,36 @@ class ModelControllerTests {
 				    "lower": 0.71,
 				    "upper": 1.08,
 				    "comparison": "ABOUT_AVERAGE"
-				  }
+				  },
+				  "faultGroups": [
+				    {
+				      "code": "1",
+				      "vehiclesWithFault": 45,
+				      "share": 0.07,
+				      "averageShare": 0.058,
+				      "lower": 0.051,
+				      "upper": 0.094,
+				      "subgroups": [
+				        {
+				          "code": "1.4",
+				          "vehiclesWithFault": 30,
+				          "share": 0.047,
+				          "averageShare": 0.037,
+				          "lower": 0.031,
+				          "upper": 0.067
+				        }
+				      ]
+				    }
+				  ]
 				}
 				""");
 	}
 
 	@Test
-	void leavesOutTheOverallComparisonWhenNoAgeBandIsShown() {
+	void leavesOutTheOverallComparisonAndFaultGroupsWhenNoAgeBandIsShown() {
 		List<AgeBandFailureRate> noAgeBands = List.of();
 		List<Integer> years = List.of(2025);
-		ModelFailureRates saab = new ModelFailureRates("SAAB", "9-5", years, noAgeBands, null);
+		ModelFailureRates saab = new ModelFailureRates("SAAB", "9-5", years, noAgeBands, null, null);
 		Optional<ModelFailureRates> found = Optional.of(saab);
 		given(failureRates.forModel("saab", "9-5")).willReturn(found);
 

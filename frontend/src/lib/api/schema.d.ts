@@ -41,8 +41,36 @@ export interface components {
             /** Format: int64 */
             vehicles: number;
         };
+        FaultGroup: {
+            /** Format: double */
+            averageShare: number;
+            code: string;
+            /** Format: double */
+            lower: number;
+            /** Format: double */
+            share: number;
+            subgroups: components["schemas"]["FaultSubgroup"][];
+            /** Format: double */
+            upper: number;
+            /** Format: int64 */
+            vehiclesWithFault: number;
+        };
+        FaultSubgroup: {
+            /** Format: double */
+            averageShare: number;
+            code: string;
+            /** Format: double */
+            lower: number;
+            /** Format: double */
+            share: number;
+            /** Format: double */
+            upper: number;
+            /** Format: int64 */
+            vehiclesWithFault: number;
+        };
         ModelFailureRates: {
             ageBands: components["schemas"]["AgeBandFailureRate"][];
+            faultGroups?: components["schemas"]["FaultGroup"][];
             make: string;
             model: string;
             overall?: components["schemas"]["OverallComparison"];
