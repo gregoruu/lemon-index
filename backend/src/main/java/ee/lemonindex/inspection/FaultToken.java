@@ -2,15 +2,19 @@ package ee.lemonindex.inspection;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 record FaultToken(String level, int faultId) {
+
+	private static final Pattern LEVEL_AND_ID = Pattern.compile("(VO|OV|EOV):([0-9]+)");
 
 	static List<FaultToken> parseAll(String faults) {
 		List<FaultToken> tokens = new ArrayList<>();
 		if (faults == null) {
 			return tokens;
 		}
-		for (String text : faults.split(";")) {
+		for (String text : faults.split(";", -1)) {
 			FaultToken token = parse(text);
 			tokens.add(token);
 		}
@@ -18,12 +22,12 @@ record FaultToken(String level, int faultId) {
 	}
 
 	private static FaultToken parse(String text) {
-		String[] levelAndId = text.split(":");
-		if (levelAndId.length != 2) {
+		Matcher levelAndId = LEVEL_AND_ID.matcher(text);
+		if (!levelAndId.matches()) {
 			throw notAToken(text);
 		}
-		String level = levelAndId[0];
-		String id = levelAndId[1];
+		String level = levelAndId.group(1);
+		String id = levelAndId.group(2);
 		try {
 			int faultId = Integer.parseInt(id);
 			return new FaultToken(level, faultId);

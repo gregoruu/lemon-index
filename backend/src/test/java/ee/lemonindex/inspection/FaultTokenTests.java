@@ -44,6 +44,42 @@ class FaultTokenTests {
 	}
 
 	@Test
+	void rejectsATokenWithATrailingColon() {
+		assertThatThrownBy(() -> FaultToken.parseAll("OV:100104012:"))
+			.hasMessage("Fault \"OV:100104012:\" is not in the form LEVEL:ID");
+	}
+
+	@Test
+	void rejectsAnUnknownLevel() {
+		assertThatThrownBy(() -> FaultToken.parseAll("OX:100104012"))
+			.hasMessage("Fault \"OX:100104012\" is not in the form LEVEL:ID");
+	}
+
+	@Test
+	void rejectsATokenWithoutId() {
+		assertThatThrownBy(() -> FaultToken.parseAll("OV:"))
+			.hasMessage("Fault \"OV:\" is not in the form LEVEL:ID");
+	}
+
+	@Test
+	void rejectsAnEmptyToken() {
+		assertThatThrownBy(() -> FaultToken.parseAll("OV:100104012;;VO:100103788"))
+			.hasMessage("Fault \"\" is not in the form LEVEL:ID");
+	}
+
+	@Test
+	void rejectsALowercaseLevel() {
+		assertThatThrownBy(() -> FaultToken.parseAll("ov:100104012"))
+			.hasMessage("Fault \"ov:100104012\" is not in the form LEVEL:ID");
+	}
+
+	@Test
+	void rejectsSpacesAroundTheId() {
+		assertThatThrownBy(() -> FaultToken.parseAll("OV: 100104012"))
+			.hasMessage("Fault \"OV: 100104012\" is not in the form LEVEL:ID");
+	}
+
+	@Test
 	void countsAMajorFault() {
 		FaultToken token = new FaultToken("OV", 100103882);
 
