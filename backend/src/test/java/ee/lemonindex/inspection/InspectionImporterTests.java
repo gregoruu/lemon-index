@@ -44,6 +44,9 @@ class InspectionImporterTests {
 	InspectionImporter importer;
 
 	@Autowired
+	FaultImporter faultImporter;
+
+	@Autowired
 	JdbcClient jdbcClient;
 
 	@Autowired
@@ -56,8 +59,9 @@ class InspectionImporterTests {
 	Path tempDir;
 
 	@BeforeEach
-	void emptyTable() {
+	void emptyTableAndImportFaults() {
 		jdbcClient.sql("truncate inspection").update();
+		faultImporter.importFile(resource("/rike_sample.csv"));
 	}
 
 	@Test
@@ -314,8 +318,12 @@ class InspectionImporterTests {
 	}
 
 	Path sampleFile() {
+		return resource("/yv_2025_sample.csv");
+	}
+
+	Path resource(String name) {
 		try {
-			return Path.of(getClass().getResource("/yv_2025_sample.csv").toURI());
+			return Path.of(getClass().getResource(name).toURI());
 		}
 		catch (URISyntaxException ex) {
 			throw new IllegalStateException(ex);

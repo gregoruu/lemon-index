@@ -1,0 +1,195 @@
+package ee.lemonindex.statistics;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import ee.lemonindex.TestcontainersConfiguration;
+import ee.lemonindex.inspection.FaultImporter;
+import ee.lemonindex.inspection.InspectionImporter;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
+class FaultCountUpdaterTests {
+
+	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
+			+ "YLEVAATUSOTSUS,RIKKED,SOIDUK_ID,ESMANE_REG_AASTA,MARK,MUDEL,KATEGOORIA,KERETYYP";
+
+	@Autowired
+	InspectionImporter importer;
+
+	@Autowired
+	FaultImporter faultImporter;
+
+	@Autowired
+	JdbcClient jdbcClient;
+
+	@TempDir
+	Path tempDir;
+
+	@BeforeEach
+	void emptyTablesAndImportFaults() throws URISyntaxException {
+		jdbcClient.sql("truncate inspection, failure_count, fault_count, fault").update();
+		Path faultFile = Path.of(getClass().getResource("/rike_sample.csv").toURI());
+		faultImporter.importFile(faultFile);
+	}
+
+	@Test
+	void savesTheVehiclesWithFaultsOfAnImportedYear() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORDUVALE", "OV:100103882;OV:100104012", "1", "2015", "VOLVO", "S60"),
+				row("2025-05", "KORRALINE", "KORDUVALE", "EOV:100104012", "2", "2015", "VOLVO", "S60"),
+				row("2025-07", "KORRALINE", "KORRAS", "", "3", "2010", "TOYOTA", "AVENSIS"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactlyInAnyOrder(
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "4", 2),
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "4.5", 2),
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "5", 1),
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "5.3", 1));
+	}
+
+	@Test
+	void leavesOutMinorFaults() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "VO:100103788", "1", "2015", "VOLVO", "S60"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).isEmpty();
+	}
+
+	@Test
+	void ignoresRepeatInspections() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"),
+				row("2025-04", "KORDUV", "KORDUVALE", "OV:100103882", "1", "2015", "VOLVO", "S60"));
+
+		importer.importFile(file);
+
+		assertThat(allCounts()).containsExactlyInAnyOrder(
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "4", 1),
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "4.5", 1));
+	}
+
+	@Test
+	void savesTheSlugsOfMakeAndModel() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2012", "TOYOTA",
+				"COROLLA VERSO"));
+
+		importer.importFile(file);
+
+		List<SlugRow> slugs = allSlugs();
+		SlugRow corollaVerso = new SlugRow("TOYOTA", "COROLLA VERSO", "toyota", "corolla-verso");
+		assertThat(slugs).containsOnly(corollaVerso);
+	}
+
+	@Test
+	void reimportingAYearReplacesItsCounts() throws IOException {
+		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"));
+		importer.importFile(firstFile);
+		Path secondFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100103882", "1", "2015", "VOLVO", "S60"));
+
+		importer.importFile(secondFile);
+
+		assertThat(allCounts()).containsExactlyInAnyOrder(
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "5", 1),
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "5.3", 1));
+	}
+
+	@Test
+	void importingAnotherYearKeepsItsCounts() throws IOException {
+		Path fileFrom2024 = file(row("2024-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO",
+				"S60"));
+		importer.importFile(fileFrom2024);
+		Path fileFrom2025 = file(row("2025-03", "KORRALINE", "KORRAS", "", "1", "2015", "VOLVO", "S60"));
+
+		importer.importFile(fileFrom2025);
+
+		assertThat(allCounts()).containsExactlyInAnyOrder(
+				new FaultCountRow("VOLVO", "S60", 2024, 9, "4", 1),
+				new FaultCountRow("VOLVO", "S60", 2024, 9, "4.5", 1));
+	}
+
+	@Test
+	void anUnknownFaultIdRollsBackTheImport() throws IOException {
+		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"));
+		importer.importFile(firstFile);
+		Path secondFile = file(
+				row("2025-03", "KORRALINE", "KORRAS", "", "1", "2015", "VOLVO", "S60"),
+				row("2025-05", "KORRALINE", "KORDUVALE", "OV:100103882", "2", "2010", "TOYOTA", "AVENSIS"),
+				row("2025-08", "KORRALINE", "KORDUVALE", "OV:999", "3", "2012", "BMW", "320D"));
+
+		assertThatThrownBy(() -> importer.importFile(secondFile)).hasMessageContaining("Fault id 999");
+		assertThat(allCounts()).containsExactlyInAnyOrder(
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "4", 1),
+				new FaultCountRow("VOLVO", "S60", 2025, 10, "4.5", 1));
+		assertThat(allFailureCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 1, 1));
+		assertThat(allInspections()).containsExactly(new InspectionRow(1, "VOLVO", "S60", "KORDUVALE"));
+	}
+
+	String row(String month, String type, String decision, String faults, String vehicleId, String firstRegYear,
+			String make, String model) {
+		return String.join(",", "BSN Auto OÜ", "MM", "0878", month, type, decision, faults, vehicleId, firstRegYear,
+				make, model, "M1", "SEDAAN");
+	}
+
+	Path file(String... rows) throws IOException {
+		StringBuilder content = new StringBuilder(HEADER).append("\n");
+		for (String row : rows) {
+			content.append(row).append("\n");
+		}
+		return Files.writeString(tempDir.resolve("yv.csv"), content);
+	}
+
+	List<FaultCountRow> allCounts() {
+		return jdbcClient.sql("""
+				select make, model, inspection_year, vehicle_age, code, vehicles_with_fault
+				from fault_count
+				""").query(FaultCountRow.class).list();
+	}
+
+	List<FailureCountRow> allFailureCounts() {
+		return jdbcClient.sql("select make, model, vehicles, failed_vehicles from failure_count")
+			.query(FailureCountRow.class)
+			.list();
+	}
+
+	List<InspectionRow> allInspections() {
+		return jdbcClient.sql("select vehicle_id, make, model, decision from inspection")
+			.query(InspectionRow.class)
+			.list();
+	}
+
+	List<SlugRow> allSlugs() {
+		return jdbcClient.sql("select make, model, make_slug, model_slug from fault_count")
+			.query(SlugRow.class)
+			.list();
+	}
+
+	record FaultCountRow(String make, String model, int inspectionYear, int vehicleAge, String code,
+			int vehiclesWithFault) {
+	}
+
+	record FailureCountRow(String make, String model, int vehicles, int failedVehicles) {
+	}
+
+	record InspectionRow(int vehicleId, String make, String model, String decision) {
+	}
+
+	record SlugRow(String make, String model, String makeSlug, String modelSlug) {
+	}
+
+}

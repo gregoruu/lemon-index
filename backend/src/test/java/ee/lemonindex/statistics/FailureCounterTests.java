@@ -2,6 +2,7 @@ package ee.lemonindex.statistics;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.Map;
 
 import ee.lemonindex.inspection.PeriodicInspection;
@@ -13,7 +14,7 @@ class FailureCounterTests {
 
 	@Test
 	void countsAPassedVehicle() {
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS"));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -22,7 +23,7 @@ class FailureCounterTests {
 
 	@Test
 	void countsKorduvaleAsFailed() {
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORDUVALE"));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORDUVALE", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -31,7 +32,7 @@ class FailureCounterTests {
 
 	@Test
 	void countsSoitmiseksKolbmatuAsFailed() {
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "SOITMISEKS_KOLBMATU"));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "SOITMISEKS_KOLBMATU", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -40,7 +41,7 @@ class FailureCounterTests {
 
 	@Test
 	void countsKatkestatudAsFailed() {
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KATKESTATUD"));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KATKESTATUD", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -49,8 +50,8 @@ class FailureCounterTests {
 
 	@Test
 	void countsAVehicleWithTwoPeriodicInspectionsOnce() {
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORDUVALE"));
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS"));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORDUVALE", List.of()));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -59,8 +60,8 @@ class FailureCounterTests {
 
 	@Test
 	void countsAVehicleAsFailedWhenItsLaterInspectionFailed() {
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS"));
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORDUVALE"));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS", List.of()));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORDUVALE", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -69,8 +70,8 @@ class FailureCounterTests {
 
 	@Test
 	void countsDifferentCarsWithTheSameVehicleIdSeparately() {
-		counter.add(new PeriodicInspection(5635, "GAZ", "69A", 1952, "KORRAS"));
-		counter.add(new PeriodicInspection(5635, "BMW", "327", 1937, "KORDUVALE"));
+		counter.add(new PeriodicInspection(5635, "GAZ", "69A", 1952, "KORRAS", List.of()));
+		counter.add(new PeriodicInspection(5635, "BMW", "327", 1937, "KORDUVALE", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -81,7 +82,7 @@ class FailureCounterTests {
 
 	@Test
 	void computesTheAgeAsInspectionYearMinusFirstRegistrationYear() {
-		counter.add(new PeriodicInspection(1, "TOYOTA", "AVENSIS", 2015, "KORRAS"));
+		counter.add(new PeriodicInspection(1, "TOYOTA", "AVENSIS", 2015, "KORRAS", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -90,9 +91,9 @@ class FailureCounterTests {
 
 	@Test
 	void addsUpVehiclesOfTheSameModelAndAge() {
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS"));
-		counter.add(new PeriodicInspection(2, "VOLVO", "S60", 2015, "KORDUVALE"));
-		counter.add(new PeriodicInspection(3, "VOLVO", "S60", 2015, "KORRAS"));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS", List.of()));
+		counter.add(new PeriodicInspection(2, "VOLVO", "S60", 2015, "KORDUVALE", List.of()));
+		counter.add(new PeriodicInspection(3, "VOLVO", "S60", 2015, "KORRAS", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 
@@ -101,8 +102,8 @@ class FailureCounterTests {
 
 	@Test
 	void countsEachAgeOfAModelSeparately() {
-		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS"));
-		counter.add(new PeriodicInspection(2, "VOLVO", "S60", 2010, "KORDUVALE"));
+		counter.add(new PeriodicInspection(1, "VOLVO", "S60", 2015, "KORRAS", List.of()));
+		counter.add(new PeriodicInspection(2, "VOLVO", "S60", 2010, "KORDUVALE", List.of()));
 
 		Map<ModelAge, FailureCount> counts = counter.countsByModelAndAge();
 

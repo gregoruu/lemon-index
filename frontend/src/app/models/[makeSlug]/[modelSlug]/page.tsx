@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { FailureRateChart } from "@/components/FailureRateChart";
 import { FailureRateTable } from "@/components/FailureRateTable";
+import { FaultGroups } from "@/components/FaultGroups";
 import { VerdictSentence } from "@/components/VerdictSentence";
 import { getModelFailureRates, type ModelFailureRates } from "@/lib/api/models";
 import { isSlug } from "@/lib/slug";
@@ -42,17 +43,18 @@ export default async function ModelPage({ params }: ModelPageProps) {
   const { makeSlug, modelSlug } = await params;
   const failureRates = await findModel(makeSlug, modelSlug);
   const name = modelName(failureRates);
-  const { ageBands, overall } = failureRates;
-  if (!overall) {
+  const { ageBands, overall, faultGroups } = failureRates;
+  if (ageBands.length === 0) {
     return <NoResults name={name} />;
   }
   return (
     <main className="space-y-6">
       <header className="space-y-2">
         <ModelHeading name={name} />
-        <VerdictSentence name={name} overall={overall} />
+        {overall && <VerdictSentence name={name} overall={overall} />}
       </header>
       <FailureRateChart ageBands={ageBands} name={name} />
+      {faultGroups && <FaultGroups faultGroups={faultGroups} />}
       <section className="space-y-4 pt-4">
         <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
         <FailureRateTable ageBands={ageBands} />

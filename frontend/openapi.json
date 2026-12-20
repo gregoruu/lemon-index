@@ -85,6 +85,78 @@
         },
         "required" : [ "ageBand", "averageFailureRate", "comparison", "failedVehicles", "failureRate", "lower", "upper", "vehicles" ]
       },
+      "FaultGroup" : {
+        "type" : "object",
+        "properties" : {
+          "averageShare" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "lower" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "share" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "subgroups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaultSubgroup"
+            }
+          },
+          "upper" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "vehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehiclesWithFault" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "averageShare", "code", "lower", "share", "subgroups", "upper", "vehicles", "vehiclesWithFault" ]
+      },
+      "FaultSubgroup" : {
+        "type" : "object",
+        "properties" : {
+          "averageShare" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "lower" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "share" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "upper" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "vehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vehiclesWithFault" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "averageShare", "code", "lower", "share", "upper", "vehicles", "vehiclesWithFault" ]
+      },
       "ModelFailureRates" : {
         "type" : "object",
         "properties" : {
@@ -92,6 +164,12 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AgeBandFailureRate"
+            }
+          },
+          "faultGroups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaultGroup"
             }
           },
           "make" : {
