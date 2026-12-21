@@ -107,3 +107,17 @@ test("answers 404 for an unknown generation", async ({ page }) => {
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("Model not found");
 });
+
+test("keeps the tab row at the same height on a narrow screen when a generation title is longer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const tabs = page.getByRole("navigation", { name: "Generations" });
+
+  await page.goto("/models/mitsubishi/outlander");
+  const modelPageTabs = await tabs.boundingBox();
+  await page.goto("/models/mitsubishi/outlander/4th-gen");
+  const fourthGenerationTabs = await tabs.boundingBox();
+
+  expect(fourthGenerationTabs?.y).toBe(modelPageTabs?.y);
+});

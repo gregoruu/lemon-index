@@ -1,14 +1,20 @@
 import Link from "next/link";
 import { DotBackground } from "@/components/ui/DotBackground";
-import type { ModelFailureRates } from "@/lib/api/models";
+import type { Generation, ModelFailureRates } from "@/lib/api/models";
 import { formatCount } from "@/lib/format";
-import { firstRegistered, inspectionResults, inspectionYears, pageName } from "@/lib/modelPage";
+import {
+  firstRegistered,
+  inspectionResults,
+  inspectionYears,
+  nameOf,
+  otherPageGenerations,
+} from "@/lib/modelPage";
 import { strings } from "@/strings";
 
 export function ModelPageHeader({ failureRates }: { failureRates: ModelFailureRates }) {
   const texts = strings.modelPage;
-  const { make, model, generation } = failureRates;
-  const name = pageName(failureRates);
+  const { make, generation } = failureRates;
+  const otherPages = otherPageGenerations(failureRates);
   const results = inspectionResults(failureRates.ageBands);
   const resultsText = formatCount(results);
   const yearsText = inspectionYears(failureRates.years);
@@ -17,19 +23,35 @@ export function ModelPageHeader({ failureRates }: { failureRates: ModelFailureRa
     <DotBackground className="-mx-4 px-4 pt-4 pb-2">
       <header className="space-y-3">
         <Breadcrumb make={make} />
-        <h1 className="min-h-[5rem] text-4xl font-semibold tracking-tight sm:min-h-0">
-          {make} {model}
-          {generation && (
-            <>
-              {" "}
-              <span className="font-normal text-neutral-500">{generation.code}</span>
-            </>
-          )}
-        </h1>
+        <div className="grid">
+          <h1 className="text-4xl font-semibold tracking-tight [grid-area:1/1]">
+            <Title failureRates={failureRates} generation={generation} />
+          </h1>
+          {otherPages.map((otherGeneration) => (
+            <p
+              key={otherGeneration?.slug ?? "all"}
+              aria-hidden="true"
+              className="invisible text-4xl font-semibold tracking-tight [grid-area:1/1]"
+            >
+              <Title failureRates={failureRates} generation={otherGeneration} />
+            </p>
+          ))}
+        </div>
         <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
-          <p className="min-h-[9rem] max-w-2xl text-lg text-ink-secondary sm:min-h-[3.5rem]">
-            {texts.description(name)}
-          </p>
+          <div className="grid max-w-2xl text-lg text-ink-secondary sm:min-h-[3.5rem]">
+            <p className="[grid-area:1/1]">
+              <Description failureRates={failureRates} generation={generation} />
+            </p>
+            {otherPages.map((otherGeneration) => (
+              <p
+                key={otherGeneration?.slug ?? "all"}
+                aria-hidden="true"
+                className="invisible [grid-area:1/1]"
+              >
+                <Description failureRates={failureRates} generation={otherGeneration} />
+              </p>
+            ))}
+          </div>
           <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm lg:pb-1">
             <Fact label={texts.inspectionResults} value={resultsText} />
             <Fact label={texts.inspectionYears} value={yearsText} />
@@ -39,6 +61,30 @@ export function ModelPageHeader({ failureRates }: { failureRates: ModelFailureRa
       </header>
     </DotBackground>
   );
+}
+
+type PageTextProps = {
+  failureRates: ModelFailureRates;
+  generation: Generation | undefined;
+};
+
+function Title({ failureRates, generation }: PageTextProps) {
+  return (
+    <>
+      {failureRates.make} {failureRates.model}
+      {generation && (
+        <>
+          {" "}
+          <span className="font-normal text-neutral-500">{generation.code}</span>
+        </>
+      )}
+    </>
+  );
+}
+
+function Description({ failureRates, generation }: PageTextProps) {
+  const name = nameOf(failureRates, generation);
+  return <>{strings.modelPage.description(name)}</>;
 }
 
 function Breadcrumb({ make }: { make: string }) {

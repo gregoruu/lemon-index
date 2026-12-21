@@ -2,11 +2,24 @@ import type { AgeBandFailureRate, Generation, ModelFailureRates } from "@/lib/ap
 import { strings } from "@/strings";
 
 export function pageName(failureRates: ModelFailureRates): string {
+  return nameOf(failureRates, failureRates.generation);
+}
+
+export function nameOf(failureRates: ModelFailureRates, generation: Generation | undefined): string {
   const modelName = `${failureRates.make} ${failureRates.model}`;
-  if (!failureRates.generation) {
+  if (!generation) {
     return modelName;
   }
-  return `${modelName} ${failureRates.generation.code}`;
+  return `${modelName} ${generation.code}`;
+}
+
+export function otherPageGenerations(failureRates: ModelFailureRates): (Generation | undefined)[] {
+  const { generations, generation } = failureRates;
+  if (generations.length === 0) {
+    return [];
+  }
+  const pages = [undefined, ...generations];
+  return pages.filter((page) => page?.slug !== generation?.slug);
 }
 
 export function inspectionResults(ageBands: AgeBandFailureRate[]): number {

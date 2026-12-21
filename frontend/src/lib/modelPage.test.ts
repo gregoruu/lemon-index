@@ -7,6 +7,7 @@ import {
   inspectionResults,
   inspectionYears,
   modelPath,
+  otherPageGenerations,
   pageName,
 } from "./modelPage";
 
@@ -127,4 +128,47 @@ test("gives the address of a generation page", () => {
   const path = generationPath("bmw", "3-series", "e90");
 
   expect(path).toBe("/models/bmw/3-series/e90");
+});
+
+test("gives every generation as another page of the model page", () => {
+  const threeSeries: ModelFailureRates = {
+    make: "BMW",
+    model: "3 SERIES",
+    years: [2024, 2025],
+    ageBands: [],
+    generations: [e90, g20],
+  };
+
+  const others = otherPageGenerations(threeSeries);
+
+  expect(others).toEqual([e90, g20]);
+});
+
+test("gives the model page and the other generations as other pages of a generation", () => {
+  const threeSeriesE90: ModelFailureRates = {
+    make: "BMW",
+    model: "3 SERIES",
+    years: [2024, 2025],
+    ageBands: [],
+    generations: [e90, g20],
+    generation: e90,
+  };
+
+  const others = otherPageGenerations(threeSeriesE90);
+
+  expect(others).toEqual([undefined, g20]);
+});
+
+test("gives no other pages for a model without generations", () => {
+  const niva: ModelFailureRates = {
+    make: "LADA",
+    model: "NIVA",
+    years: [2024, 2025],
+    ageBands: [],
+    generations: [],
+  };
+
+  const others = otherPageGenerations(niva);
+
+  expect(others).toEqual([]);
 });

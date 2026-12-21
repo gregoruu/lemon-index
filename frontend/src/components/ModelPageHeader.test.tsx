@@ -118,3 +118,14 @@ test("gives the start year of the newest generation", () => {
   const registered = factValue("First registered");
   expect(registered).toBe("from 2019");
 });
+
+test("reserves the space of the longest title among the other pages of the model", () => {
+  const { container } = render(<ModelPageHeader failureRates={threeSeries} />);
+
+  const reserved = container.querySelectorAll('[aria-hidden="true"].invisible');
+  const reservedTexts = Array.from(reserved, (element) => element.textContent);
+  expect(reservedTexts).toContain("BMW 3 SERIES G20");
+  expect(reservedTexts).toContain(
+    "How often the BMW 3 SERIES G20 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
+  );
+});

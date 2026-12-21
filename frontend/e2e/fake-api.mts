@@ -467,7 +467,36 @@ const threeSeriesG20: ModelFailureRates = {
   generation: g20,
 };
 
+const outlanderThirdGeneration: Generation = {
+  code: "3rd gen",
+  slug: "3rd-gen",
+  fromYear: 2012,
+  toYear: 2021,
+  source: "https://en.wikipedia.org/wiki/Mitsubishi_Outlander",
+};
+
+const outlanderFourthGeneration: Generation = {
+  code: "4th gen",
+  slug: "4th-gen",
+  fromYear: 2022,
+  source: "https://en.wikipedia.org/wiki/Mitsubishi_Outlander",
+};
+
+const outlander: ModelFailureRates = {
+  ...corollaVerso,
+  make: "Mitsubishi",
+  model: "Outlander",
+  generations: [outlanderThirdGeneration, outlanderFourthGeneration],
+};
+
+const outlanderFourthGenerationRates: ModelFailureRates = {
+  ...outlander,
+  generation: outlanderFourthGeneration,
+};
+
 const modelsByPath = new Map<string, ModelFailureRates>([
+  ["/api/models/mitsubishi/outlander", outlander],
+  ["/api/models/mitsubishi/outlander/4th-gen", outlanderFourthGenerationRates],
   ["/api/models/bmw/3-series", threeSeries],
   ["/api/models/bmw/3-series/e90", threeSeriesE90],
   ["/api/models/bmw/3-series/g20", threeSeriesG20],
