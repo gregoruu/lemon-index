@@ -72,8 +72,17 @@ function GenerationTab({ tab }: { tab: Tab }) {
       )}
       <span className="relative block text-black">
         <span className="font-medium">{tab.title}</span>
-        {tab.years && <span className="ml-2 text-xs text-ink-secondary">{tab.years}</span>}
+        {tab.years && <TabYears years={tab.years} />}
       </span>
     </Link>
+  );
+}
+
+function TabYears({ years }: { years: string }) {
+  return (
+    <>
+      {" "}
+      <span className="ml-1 text-xs text-ink-secondary">{years}</span>
+    </>
   );
 }

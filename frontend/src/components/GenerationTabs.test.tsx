@@ -29,7 +29,7 @@ test("offers all years and each generation with its years", () => {
 
   const tabs = screen.getAllByRole("link");
   const tabTexts = tabs.map((tab) => tab.textContent);
-  expect(tabTexts).toEqual(["All years", "E902005–2011", "G202019–"]);
+  expect(tabTexts).toEqual(["All years", "E90 2005–2011", "G20 2019–"]);
 });
 
 test("links all years to the model page", () => {
@@ -64,5 +64,5 @@ test("marks the generation as the current tab on its page", () => {
   );
 
   const current = screen.getByRole("link", { current: "page" });
-  expect(current.textContent).toBe("G202019–");
+  expect(current.textContent).toBe("G20 2019–");
 });

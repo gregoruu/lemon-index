@@ -5,7 +5,7 @@ test("offers all years and every generation below the chart of the model page", 
 
   const tabs = page.getByRole("navigation", { name: "Generations" });
   const links = tabs.getByRole("link");
-  await expect(links).toHaveText(["All years", "E902005–2011", "G202019–"]);
+  await expect(links).toHaveText(["All years", "E90 2005–2011", "G20 2019–"]);
   const current = tabs.locator('[aria-current="page"]');
   await expect(current).toHaveText("All years");
   const registered = page.locator("dt", { hasText: "First registered" }).locator("+ dd");
@@ -32,7 +32,7 @@ test("shows the numbers of one generation on its own page", async ({ page }) => 
   const years = page.locator("dt", { hasText: "Inspection years" }).locator("+ dd");
   await expect(years).toHaveText("2019–2025");
   const current = page.locator('nav[aria-label="Generations"] [aria-current="page"]');
-  await expect(current).toHaveText("E902005–2011");
+  await expect(current).toHaveText("E90 2005–2011");
   const chart = page.getByRole("application");
   await expect(chart).toBeVisible();
   const source = page.getByRole("link", { name: "Generation years from Wikipedia" });
