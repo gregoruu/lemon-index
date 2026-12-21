@@ -1,18 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-test("leads with the verdict and the chart, with all numbers below", async ({ page }) => {
+test("leads with the description and the chart, with all numbers below", async ({ page }) => {
   const response = await page.goto("/models/toyota/corolla-verso");
 
   const status = response?.status();
   expect(status).toBe(200);
-  await expect(page).toHaveTitle("TOYOTA COROLLA VERSO reliability | Lemon Index");
+  await expect(page).toHaveTitle("Toyota Corolla Verso reliability | Lemon Index");
   const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toHaveText("TOYOTA COROLLA VERSO");
-  const verdict = page.getByText(
-    "The TOYOTA COROLLA VERSO fails its periodic inspection 17% less often than the average car of the same age.",
+  await expect(heading).toHaveText("Toyota Corolla Verso");
+  const description = page.getByText(
+    "How often the Toyota Corolla Verso fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
     { exact: true },
   );
-  await expect(verdict).toBeVisible();
+  await expect(description).toBeVisible();
+  const verdict = page.getByText("less often than the average car");
+  await expect(verdict).toHaveCount(0);
   const chart = page.getByRole("application");
   await expect(chart).toBeVisible();
   const modelPoints = page.locator(".model-point");
@@ -32,7 +34,7 @@ test("shows every value of an age band when the chart is used with the keyboard"
   await page.goto("/models/toyota/corolla-verso");
 
   const chart = page.getByRole("application", {
-    name: "Failure rate of the TOYOTA COROLLA VERSO by car age, compared with the average car of the same age",
+    name: "Failure rate of the Toyota Corolla Verso by car age, compared with the average car of the same age",
   });
   await expect(chart).toBeVisible();
   await chart.focus();
@@ -40,7 +42,7 @@ test("shows every value of an age band when the chart is used with the keyboard"
   const tooltip = page.locator(".failure-rate-tooltip");
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("16+ years old");
-  await expect(tooltip).toContainText("21.2% TOYOTA COROLLA VERSO");
+  await expect(tooltip).toContainText("21.2% Toyota Corolla Verso");
   await expect(tooltip).toContainText("95% confidence interval: 19.9%–22.5%");
   await expect(tooltip).toContainText("25.4% Average car");
   await expect(tooltip).toContainText("3,539 inspection results");
@@ -157,12 +159,12 @@ test("closes the card on a click outside it", async ({ page }) => {
 });
 
 test("shows a message instead of the results when no age band has enough cars", async ({ page }) => {
-  const response = await page.goto("/models/saab/9-3-cabrio");
+  const response = await page.goto("/models/saab/9-3");
 
   const status = response?.status();
   expect(status).toBe(200);
   const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toHaveText("SAAB 9-3 CABRIO");
+  await expect(heading).toHaveText("Saab 9-3");
   const noAgeBands = page.getByText(
     "No age group has at least 100 inspection results yet, so there are no results to show.",
   );
@@ -175,7 +177,7 @@ test("shows a message instead of the results when no age band has enough cars", 
   await expect(whyCarsFail).toHaveCount(0);
 });
 
-test("shows the results without a verdict when the model has bands but no overall comparison", async ({
+test("shows the results when the model has bands but no overall comparison", async ({
   page,
 }) => {
   const response = await page.goto("/models/lada/niva");
@@ -183,9 +185,7 @@ test("shows the results without a verdict when the model has bands but no overal
   const status = response?.status();
   expect(status).toBe(200);
   const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toHaveText("LADA NIVA");
-  const verdict = page.getByText("fails its periodic inspection");
-  await expect(verdict).toHaveCount(0);
+  await expect(heading).toHaveText("Lada Niva");
   const noAgeBands = page.getByText("No age group has at least 100 inspection results yet");
   await expect(noAgeBands).toHaveCount(0);
   const chart = page.getByRole("application");
@@ -217,7 +217,7 @@ test("keeps the tooltip inside the chart on a narrow screen", async ({ page }) =
   await page.goto("/models/toyota/corolla-verso");
 
   const chart = page.getByRole("application", {
-    name: "Failure rate of the TOYOTA COROLLA VERSO by car age, compared with the average car of the same age",
+    name: "Failure rate of the Toyota Corolla Verso by car age, compared with the average car of the same age",
   });
   await expect(chart).toBeVisible();
   await chart.focus();

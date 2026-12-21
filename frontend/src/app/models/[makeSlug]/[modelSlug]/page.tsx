@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { FailureRateChart } from "@/components/FailureRateChart";
-import { FailureRateTable } from "@/components/FailureRateTable";
-import { FaultGroups } from "@/components/FaultGroups";
-import { VerdictSentence } from "@/components/VerdictSentence";
-import { getModelFailureRates, type ModelFailureRates } from "@/lib/api/models";
+import { ModelPage } from "@/components/ModelPage";
+import { getModelFailureRates } from "@/lib/api/models";
+import { pageName } from "@/lib/modelPage";
 import { isSlug } from "@/lib/slug";
 import { strings } from "@/strings";
 
@@ -25,53 +23,18 @@ async function findModel(makeSlug: string, modelSlug: string) {
   return failureRates;
 }
 
-function modelName(failureRates: ModelFailureRates) {
-  return `${failureRates.make} ${failureRates.model}`;
-}
-
 export async function generateMetadata({
   params,
 }: ModelPageProps): Promise<Metadata> {
   const { makeSlug, modelSlug } = await params;
   const failureRates = await findModel(makeSlug, modelSlug);
-  const name = modelName(failureRates);
+  const name = pageName(failureRates);
   const title = `${name} ${strings.modelPage.reliability}`;
   return { title };
 }
 
-export default async function ModelPage({ params }: ModelPageProps) {
+export default async function ModelRoute({ params }: ModelPageProps) {
   const { makeSlug, modelSlug } = await params;
   const failureRates = await findModel(makeSlug, modelSlug);
-  const name = modelName(failureRates);
-  const { ageBands, overall, faultGroups } = failureRates;
-  if (ageBands.length === 0) {
-    return <NoResults name={name} />;
-  }
-  return (
-    <main className="space-y-6">
-      <header className="space-y-2">
-        <ModelHeading name={name} />
-        {overall && <VerdictSentence name={name} overall={overall} />}
-      </header>
-      <FailureRateChart ageBands={ageBands} name={name} />
-      {faultGroups && <FaultGroups faultGroups={faultGroups} />}
-      <section className="space-y-4 pt-4">
-        <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
-        <FailureRateTable ageBands={ageBands} />
-      </section>
-    </main>
-  );
-}
-
-function ModelHeading({ name }: { name: string }) {
-  return <h1 className="text-4xl font-semibold">{name}</h1>;
-}
-
-function NoResults({ name }: { name: string }) {
-  return (
-    <main className="space-y-4">
-      <ModelHeading name={name} />
-      <p>{strings.modelPage.noAgeBands}</p>
-    </main>
-  );
+  return <ModelPage failureRates={failureRates} makeSlug={makeSlug} modelSlug={modelSlug} />;
 }

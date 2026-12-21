@@ -32,4 +32,17 @@ class ModelController {
 		return modelFailureRates.get();
 	}
 
+	@GetMapping("/api/models/{makeSlug}/{modelSlug}/{generationSlug}")
+	@ApiResponse(responseCode = "200", description = "Failure rates per age band of one generation")
+	@ApiResponse(responseCode = "404", description = "No inspections of this model or no such generation", content = @Content)
+	ModelFailureRates generation(@PathVariable String makeSlug, @PathVariable String modelSlug,
+			@PathVariable String generationSlug) {
+		Optional<ModelFailureRates> generationFailureRates = failureRates.forGeneration(makeSlug, modelSlug,
+				generationSlug);
+		if (generationFailureRates.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+		return generationFailureRates.get();
+	}
+
 }

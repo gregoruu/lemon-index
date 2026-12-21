@@ -6,6 +6,7 @@ export type AgeBandFailureRate = components["schemas"]["AgeBandFailureRate"];
 export type OverallComparison = components["schemas"]["OverallComparison"];
 export type FaultGroup = components["schemas"]["FaultGroup"];
 export type FaultSubgroup = components["schemas"]["FaultSubgroup"];
+export type Generation = components["schemas"]["Generation"];
 
 export async function getModelFailureRates(
   makeSlug: string,
@@ -15,6 +16,28 @@ export async function getModelFailureRates(
   const { data, response } = await client.GET("/api/models/{makeSlug}/{modelSlug}", {
     params: { path: { makeSlug, modelSlug } },
   });
+  return foundOrNull(data, response);
+}
+
+export async function getGenerationFailureRates(
+  makeSlug: string,
+  modelSlug: string,
+  generationSlug: string,
+): Promise<ModelFailureRates | null> {
+  const client = createApiClient();
+  const { data, response } = await client.GET(
+    "/api/models/{makeSlug}/{modelSlug}/{generationSlug}",
+    {
+      params: { path: { makeSlug, modelSlug, generationSlug } },
+    },
+  );
+  return foundOrNull(data, response);
+}
+
+function foundOrNull(
+  data: ModelFailureRates | undefined,
+  response: Response,
+): ModelFailureRates | null {
   if (response.status === 404) {
     return null;
   }

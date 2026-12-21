@@ -44,7 +44,7 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
   const [activeAgeBand, setActiveAgeBand] = useState<string>();
   const announcement = announcementFor(points, activeAgeBand);
   return (
-    <div className="h-[clamp(440px,100svh_-_190px,820px)] w-full text-sm">
+    <div className="h-[clamp(360px,100svh_-_380px,620px)] w-full text-sm">
       <ComposedChart
         responsive
         aria-label={label}
@@ -93,6 +93,7 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
         <AgeBandTooltip name={name} />
         <Area
           className="confidence-band"
+          type="monotone"
           dataKey="confidenceInterval"
           name={texts.confidenceInterval}
           legendType="square"
@@ -104,6 +105,7 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
         />
         <Line
           dataKey="averageFailureRate"
+          type="monotone"
           name={texts.averageCar}
           stroke="var(--color-chart-average)"
           strokeWidth={2}
@@ -113,6 +115,7 @@ export function FailureRateChart({ ageBands, name }: FailureRateChartProps) {
         />
         <Line
           dataKey="failureRate"
+          type="monotone"
           name={name}
           stroke="var(--color-chart-model)"
           strokeWidth={2}

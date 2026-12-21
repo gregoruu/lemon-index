@@ -1,0 +1,471 @@
+make,family,code,start_year,source
+VOLKSWAGEN,PASSAT,B4,1994,https://en.wikipedia.org/wiki/Volkswagen_Passat_(B4)
+VOLKSWAGEN,PASSAT,B5,1997,https://en.wikipedia.org/wiki/Volkswagen_Passat_(B5)
+VOLKSWAGEN,PASSAT,B6,2005,https://en.wikipedia.org/wiki/Volkswagen_Passat_(B6)
+VOLKSWAGEN,PASSAT,B7,2011,https://en.wikipedia.org/wiki/Volkswagen_Passat_(B7)
+VOLKSWAGEN,PASSAT,B8,2015,https://en.wikipedia.org/wiki/Volkswagen_Passat_(B8)
+VOLKSWAGEN,GOLF,Mk3,1992,https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk3
+VOLKSWAGEN,GOLF,Mk4,1998,https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk4
+VOLKSWAGEN,GOLF,Mk5,2004,https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk5
+VOLKSWAGEN,GOLF,Mk6,2009,https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk6
+VOLKSWAGEN,GOLF,Mk7,2013,https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk7
+VOLKSWAGEN,GOLF,Mk8,2020,https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk8
+BMW,3 SERIES,E36,1991,https://en.wikipedia.org/wiki/BMW_3_Series_(E36)
+BMW,3 SERIES,E46,1998,https://en.wikipedia.org/wiki/BMW_3_Series_(E46)
+BMW,3 SERIES,E90,2005,https://en.wikipedia.org/wiki/BMW_3_Series_(E90)
+BMW,3 SERIES,F30,2012,https://en.wikipedia.org/wiki/BMW_3_Series_(F30)
+BMW,3 SERIES,G20,2019,https://en.wikipedia.org/wiki/BMW_3_Series_(G20)
+BMW,5 SERIES,E34,1988,https://en.wikipedia.org/wiki/BMW_5_Series_(E34)
+BMW,5 SERIES,E39,1996,https://en.wikipedia.org/wiki/BMW_5_Series_(E39)
+BMW,5 SERIES,E60,2004,https://en.wikipedia.org/wiki/BMW_5_Series_(E60)
+BMW,5 SERIES,F10,2010,https://en.wikipedia.org/wiki/BMW_5_Series_(F10)
+BMW,5 SERIES,G30,2017,https://en.wikipedia.org/wiki/BMW_5_Series_(G30)
+BMW,5 SERIES,G60,2024,https://en.wikipedia.org/wiki/BMW_5_Series_(G60)
+AUDI,A6,C4,1994,https://en.wikipedia.org/wiki/Audi_A6
+AUDI,A6,C5,1997,https://en.wikipedia.org/wiki/Audi_A6
+AUDI,A6,C6,2004,https://en.wikipedia.org/wiki/Audi_A6
+AUDI,A6,C7,2011,https://en.wikipedia.org/wiki/Audi_A6
+AUDI,A6,C8,2018,https://en.wikipedia.org/wiki/Audi_A6
+AUDI,A4,B5,1995,https://en.wikipedia.org/wiki/Audi_A4
+AUDI,A4,B6,2001,https://en.wikipedia.org/wiki/Audi_A4
+AUDI,A4,B7,2005,https://en.wikipedia.org/wiki/Audi_A4
+AUDI,A4,B8,2008,https://en.wikipedia.org/wiki/Audi_A4
+AUDI,A4,B9,2016,https://en.wikipedia.org/wiki/Audi_A4
+SKODA,OCTAVIA,1U,1996,https://en.wikipedia.org/wiki/%C5%A0koda_Octavia
+SKODA,OCTAVIA,1Z,2004,https://en.wikipedia.org/wiki/%C5%A0koda_Octavia
+SKODA,OCTAVIA,5E,2013,https://en.wikipedia.org/wiki/%C5%A0koda_Octavia
+SKODA,OCTAVIA,NX,2020,https://en.wikipedia.org/wiki/%C5%A0koda_Octavia
+TOYOTA,AVENSIS,T220,1998,https://en.wikipedia.org/wiki/Toyota_Avensis
+TOYOTA,AVENSIS,T250,2003,https://en.wikipedia.org/wiki/Toyota_Avensis
+TOYOTA,AVENSIS,T270,2009,https://en.wikipedia.org/wiki/Toyota_Avensis
+VOLVO,V70,P80,1997,https://en.wikipedia.org/wiki/Volvo_V70
+VOLVO,V70,P2,2000,https://en.wikipedia.org/wiki/Volvo_V70
+VOLVO,V70,P3,2007,https://en.wikipedia.org/wiki/Volvo_V70
+FORD,FOCUS,Mk1,1999,https://en.wikipedia.org/wiki/Ford_Focus_(first_generation)
+FORD,FOCUS,Mk2,2005,"https://en.wikipedia.org/wiki/Ford_Focus_(second_generation,_Europe)"
+FORD,FOCUS,Mk3,2011,https://en.wikipedia.org/wiki/Ford_Focus_(third_generation)
+FORD,FOCUS,Mk4,2018,https://en.wikipedia.org/wiki/Ford_Focus_(fourth_generation)
+NISSAN,QASHQAI,J10,2007,https://en.wikipedia.org/wiki/Nissan_Qashqai
+NISSAN,QASHQAI,J11,2014,https://en.wikipedia.org/wiki/Nissan_Qashqai
+NISSAN,QASHQAI,J12,2021,https://en.wikipedia.org/wiki/Nissan_Qashqai
+TOYOTA,RAV4,XA10,1994,https://en.wikipedia.org/wiki/Toyota_RAV4
+TOYOTA,RAV4,XA20,2000,https://en.wikipedia.org/wiki/Toyota_RAV4
+TOYOTA,RAV4,XA30,2006,https://en.wikipedia.org/wiki/Toyota_RAV4
+TOYOTA,RAV4,XA40,2013,https://en.wikipedia.org/wiki/Toyota_RAV4
+TOYOTA,RAV4,XA50,2019,https://en.wikipedia.org/wiki/Toyota_RAV4
+TOYOTA,COROLLA,E110,1997,https://en.wikipedia.org/wiki/Toyota_Corolla_(E110)
+TOYOTA,COROLLA,E120,2002,https://en.wikipedia.org/wiki/Toyota_Corolla_(E120)
+TOYOTA,COROLLA,E150,2007,https://en.wikipedia.org/wiki/Toyota_Corolla_(E140)
+TOYOTA,COROLLA,E170,2013,https://en.wikipedia.org/wiki/Toyota_Corolla_(E170)
+TOYOTA,COROLLA,E210,2019,https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)
+MERCEDES-BENZ,E-CLASS,W210,1995,https://en.wikipedia.org/wiki/Mercedes-Benz_E-Class_(W210)
+MERCEDES-BENZ,E-CLASS,W211,2002,https://en.wikipedia.org/wiki/Mercedes-Benz_E-Class_(W211)
+MERCEDES-BENZ,E-CLASS,W212,2009,https://en.wikipedia.org/wiki/Mercedes-Benz_E-Class_(W212)
+MERCEDES-BENZ,E-CLASS,W213,2016,https://en.wikipedia.org/wiki/Mercedes-Benz_E-Class_(W213)
+HONDA,CR-V,RD1,1995,https://en.wikipedia.org/wiki/Honda_CR-V
+HONDA,CR-V,RD4,2002,https://en.wikipedia.org/wiki/Honda_CR-V
+HONDA,CR-V,RE,2007,https://en.wikipedia.org/wiki/Honda_CR-V_(third_generation)
+HONDA,CR-V,RM,2012,https://en.wikipedia.org/wiki/Honda_CR-V_(fourth_generation)
+HONDA,CR-V,RW,2018,https://en.wikipedia.org/wiki/Honda_CR-V_(fifth_generation)
+FORD,MONDEO,Mk1,1993,https://en.wikipedia.org/wiki/Ford_Mondeo_(first_generation)
+FORD,MONDEO,Mk3,2001,https://en.wikipedia.org/wiki/Ford_Mondeo_(second_generation)
+FORD,MONDEO,Mk4,2007,https://en.wikipedia.org/wiki/Ford_Mondeo_(third_generation)
+FORD,MONDEO,Mk5,2015,https://en.wikipedia.org/wiki/Ford_Mondeo_(fourth_generation)
+BMW,X5,E53,2000,https://en.wikipedia.org/wiki/BMW_X5_(E53)
+BMW,X5,E70,2007,https://en.wikipedia.org/wiki/BMW_X5_(E70)
+BMW,X5,F15,2013,https://en.wikipedia.org/wiki/BMW_X5_(F15)
+BMW,X5,G05,2019,https://en.wikipedia.org/wiki/BMW_X5_(G05)
+HONDA,CIVIC,6th gen,1996,https://en.wikipedia.org/wiki/Honda_Civic_(sixth_generation)
+HONDA,CIVIC,7th gen,2001,https://en.wikipedia.org/wiki/Honda_Civic_(seventh_generation)
+HONDA,CIVIC,8th gen,2006,https://en.wikipedia.org/wiki/Honda_Civic_(eighth_generation)
+HONDA,CIVIC,9th gen,2012,https://en.wikipedia.org/wiki/Honda_Civic_(ninth_generation)
+HONDA,CIVIC,10th gen,2017,https://en.wikipedia.org/wiki/Honda_Civic_(tenth_generation)
+HONDA,CIVIC,11th gen,2022,https://en.wikipedia.org/wiki/Honda_Civic_(eleventh_generation)
+SKODA,SUPERB,3U,2002,https://en.wikipedia.org/wiki/%C5%A0koda_Superb
+SKODA,SUPERB,3T,2008,https://en.wikipedia.org/wiki/%C5%A0koda_Superb
+SKODA,SUPERB,3V,2015,https://en.wikipedia.org/wiki/%C5%A0koda_Superb
+VOLVO,XC90,1st gen,2003,https://en.wikipedia.org/wiki/Volvo_XC90
+VOLVO,XC90,2nd gen,2015,https://en.wikipedia.org/wiki/Volvo_XC90
+VOLVO,XC60,1st gen,2009,https://en.wikipedia.org/wiki/Volvo_XC60
+VOLVO,XC60,2nd gen,2017,https://en.wikipedia.org/wiki/Volvo_XC60
+MERCEDES-BENZ,C-CLASS,W202,1993,https://en.wikipedia.org/wiki/Mercedes-Benz_C-Class_(W202)
+MERCEDES-BENZ,C-CLASS,W203,2000,https://en.wikipedia.org/wiki/Mercedes-Benz_C-Class_(W203)
+MERCEDES-BENZ,C-CLASS,W204,2007,https://en.wikipedia.org/wiki/Mercedes-Benz_C-Class_(W204)
+MERCEDES-BENZ,C-CLASS,W205,2014,https://en.wikipedia.org/wiki/Mercedes-Benz_C-Class_(W205)
+MERCEDES-BENZ,C-CLASS,W206,2021,https://en.wikipedia.org/wiki/Mercedes-Benz_C-Class_(W206)
+TOYOTA,AURIS,E150,2007,https://en.wikipedia.org/wiki/Toyota_Auris
+TOYOTA,AURIS,E180,2013,https://en.wikipedia.org/wiki/Toyota_Auris
+OPEL,ASTRA,F,1991,https://en.wikipedia.org/wiki/Opel_Astra
+OPEL,ASTRA,G,1998,https://en.wikipedia.org/wiki/Opel_Astra
+OPEL,ASTRA,H,2004,https://en.wikipedia.org/wiki/Opel_Astra
+OPEL,ASTRA,J,2010,https://en.wikipedia.org/wiki/Opel_Astra
+OPEL,ASTRA,K,2016,https://en.wikipedia.org/wiki/Opel_Astra
+OPEL,ASTRA,L,2022,https://en.wikipedia.org/wiki/Opel_Astra
+SKODA,FABIA,6Y,2000,https://en.wikipedia.org/wiki/%C5%A0koda_Fabia
+SKODA,FABIA,5J,2007,https://en.wikipedia.org/wiki/%C5%A0koda_Fabia
+SKODA,FABIA,NJ,2015,https://en.wikipedia.org/wiki/%C5%A0koda_Fabia
+SKODA,FABIA,PJ,2022,https://en.wikipedia.org/wiki/%C5%A0koda_Fabia
+KIA,CEED,ED,2007,https://en.wikipedia.org/wiki/Kia_Ceed
+KIA,CEED,JD,2012,https://en.wikipedia.org/wiki/Kia_Ceed
+KIA,CEED,CD,2018,https://en.wikipedia.org/wiki/Kia_Ceed
+MAZDA,6,GG,2002,https://en.wikipedia.org/wiki/Mazda6
+MAZDA,6,GH,2008,https://en.wikipedia.org/wiki/Mazda6
+MAZDA,6,GJ,2013,https://en.wikipedia.org/wiki/Mazda6_(third_generation)
+KIA,SPORTAGE,NB,1993,https://en.wikipedia.org/wiki/Kia_Sportage
+KIA,SPORTAGE,JE,2005,https://en.wikipedia.org/wiki/Kia_Sportage
+KIA,SPORTAGE,SL,2010,https://en.wikipedia.org/wiki/Kia_Sportage
+KIA,SPORTAGE,QL,2016,https://en.wikipedia.org/wiki/Kia_Sportage
+KIA,SPORTAGE,NQ5,2022,https://en.wikipedia.org/wiki/Kia_Sportage
+CITROEN,BERLINGO,M49,1996,https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+CITROEN,BERLINGO,B9,2008,https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+CITROEN,BERLINGO,K9,2018,https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+VOLVO,S60,1st gen,2001,https://en.wikipedia.org/wiki/Volvo_S60
+VOLVO,S60,2nd gen,2010,https://en.wikipedia.org/wiki/Volvo_S60
+VOLVO,S60,3rd gen,2019,https://en.wikipedia.org/wiki/Volvo_S60
+VOLKSWAGEN,TOURAN,1T,2003,https://en.wikipedia.org/wiki/Volkswagen_Touran
+VOLKSWAGEN,TOURAN,5T,2016,https://en.wikipedia.org/wiki/Volkswagen_Touran
+JEEP,GRAND CHEROKEE,ZJ,1992,https://en.wikipedia.org/wiki/Jeep_Grand_Cherokee_(ZJ)
+JEEP,GRAND CHEROKEE,WJ,1999,https://en.wikipedia.org/wiki/Jeep_Grand_Cherokee_(WJ)
+JEEP,GRAND CHEROKEE,WK,2005,https://en.wikipedia.org/wiki/Jeep_Grand_Cherokee_(WK)
+JEEP,GRAND CHEROKEE,WK2,2010,https://en.wikipedia.org/wiki/Jeep_Grand_Cherokee_(WK2)
+JEEP,GRAND CHEROKEE,WL,2022,https://en.wikipedia.org/wiki/Jeep_Grand_Cherokee
+SUBARU,LEGACY,BD,1994,https://en.wikipedia.org/wiki/Subaru_Legacy_(second_generation)
+SUBARU,LEGACY,BE,1998,https://en.wikipedia.org/wiki/Subaru_Legacy_(third_generation)
+SUBARU,LEGACY,BL,2003,https://en.wikipedia.org/wiki/Subaru_Legacy_(fourth_generation)
+SUBARU,LEGACY,BM,2009,https://en.wikipedia.org/wiki/Subaru_Legacy_(fifth_generation)
+SUBARU,LEGACY,BN,2015,https://en.wikipedia.org/wiki/Subaru_Legacy_(sixth_generation)
+VOLVO,S80,1st gen,1999,https://en.wikipedia.org/wiki/Volvo_S80
+VOLVO,S80,2nd gen,2006,https://en.wikipedia.org/wiki/Volvo_S80
+VOLVO,XC70,P2,2000,https://en.wikipedia.org/wiki/Volvo_V70
+VOLVO,XC70,P3,2007,https://en.wikipedia.org/wiki/Volvo_V70
+FORD,GALAXY,Mk1,1995,https://en.wikipedia.org/wiki/Ford_Galaxy
+FORD,GALAXY,Mk2,2006,https://en.wikipedia.org/wiki/Ford_Galaxy
+FORD,GALAXY,Mk3,2015,https://en.wikipedia.org/wiki/Ford_Galaxy
+VOLKSWAGEN,TIGUAN,5N,2008,https://en.wikipedia.org/wiki/Volkswagen_Tiguan
+VOLKSWAGEN,TIGUAN,AD1,2016,https://en.wikipedia.org/wiki/Volkswagen_Tiguan
+VOLVO,V50,1st gen,2004,https://en.wikipedia.org/wiki/Volvo_V50
+TOYOTA,YARIS,XP10,1999,https://en.wikipedia.org/wiki/Toyota_Yaris_(XP10)
+TOYOTA,YARIS,XP90,2006,https://en.wikipedia.org/wiki/Toyota_Yaris_(XP90)
+TOYOTA,YARIS,XP130,2011,https://en.wikipedia.org/wiki/Toyota_Yaris_(XP130)
+TOYOTA,YARIS,XP210,2020,https://en.wikipedia.org/wiki/Toyota_Yaris_(XP210)
+HONDA,ACCORD,6th gen,1998,https://en.wikipedia.org/wiki/Honda_Accord_(sixth_generation)
+HONDA,ACCORD,7th gen,2003,https://en.wikipedia.org/wiki/Honda_Accord_(Japan_and_Europe_seventh_generation)
+HONDA,ACCORD,8th gen,2008,https://en.wikipedia.org/wiki/Honda_Accord_(Japan_and_Europe_eighth_generation)
+TOYOTA,LAND CRUISER PRADO,J90,1996,https://en.wikipedia.org/wiki/Toyota_Land_Cruiser_Prado
+TOYOTA,LAND CRUISER PRADO,J120,2003,https://en.wikipedia.org/wiki/Toyota_Land_Cruiser_Prado
+TOYOTA,LAND CRUISER PRADO,J150,2010,https://en.wikipedia.org/wiki/Toyota_Land_Cruiser_Prado
+VOLKSWAGEN,SHARAN,7M,1995,https://en.wikipedia.org/wiki/Volkswagen_Sharan
+VOLKSWAGEN,SHARAN,7N,2011,https://en.wikipedia.org/wiki/Volkswagen_Sharan
+SUBARU,FORESTER,SF,1997,https://en.wikipedia.org/wiki/Subaru_Forester
+SUBARU,FORESTER,SG,2003,https://en.wikipedia.org/wiki/Subaru_Forester
+SUBARU,FORESTER,SH,2008,https://en.wikipedia.org/wiki/Subaru_Forester
+SUBARU,FORESTER,SJ,2013,https://en.wikipedia.org/wiki/Subaru_Forester
+SUBARU,FORESTER,SK,2019,https://en.wikipedia.org/wiki/Subaru_Forester
+AUDI,Q7,4L,2006,https://en.wikipedia.org/wiki/Audi_Q7
+AUDI,Q7,4M,2015,https://en.wikipedia.org/wiki/Audi_Q7
+MERCEDES-BENZ,ML-CLASS,W163,1997,https://en.wikipedia.org/wiki/Mercedes-Benz_GLE
+MERCEDES-BENZ,ML-CLASS,W164,2005,https://en.wikipedia.org/wiki/Mercedes-Benz_GLE
+MERCEDES-BENZ,ML-CLASS,W166,2012,https://en.wikipedia.org/wiki/Mercedes-Benz_GLE
+VOLKSWAGEN,POLO,Mk3,1995,https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk3
+VOLKSWAGEN,POLO,Mk4,2002,https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk4
+VOLKSWAGEN,POLO,Mk5,2009,https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk5
+VOLKSWAGEN,POLO,Mk6,2018,https://en.wikipedia.org/wiki/Volkswagen_Polo_Mk6
+KIA,SORENTO,BL,2003,https://en.wikipedia.org/wiki/Kia_Sorento
+KIA,SORENTO,XM,2010,https://en.wikipedia.org/wiki/Kia_Sorento
+KIA,SORENTO,UM,2015,https://en.wikipedia.org/wiki/Kia_Sorento
+KIA,SORENTO,MQ4,2021,https://en.wikipedia.org/wiki/Kia_Sorento
+VOLKSWAGEN,TOUAREG,7L,2003,https://en.wikipedia.org/wiki/Volkswagen_Touareg
+VOLKSWAGEN,TOUAREG,7P,2010,https://en.wikipedia.org/wiki/Volkswagen_Touareg
+VOLKSWAGEN,TOUAREG,CR,2018,https://en.wikipedia.org/wiki/Volkswagen_Touareg
+NISSAN,X-TRAIL,T30,2001,https://en.wikipedia.org/wiki/Nissan_X-Trail
+NISSAN,X-TRAIL,T31,2007,https://en.wikipedia.org/wiki/Nissan_X-Trail
+NISSAN,X-TRAIL,T32,2014,https://en.wikipedia.org/wiki/Nissan_X-Trail
+NISSAN,X-TRAIL,T33,2022,https://en.wikipedia.org/wiki/Nissan_X-Trail
+OPEL,INSIGNIA,A,2009,https://en.wikipedia.org/wiki/Opel_Insignia
+OPEL,INSIGNIA,B,2017,https://en.wikipedia.org/wiki/Opel_Insignia
+BMW,7 SERIES,E38,1994,https://en.wikipedia.org/wiki/BMW_7_Series_(E38)
+BMW,7 SERIES,E65,2002,https://en.wikipedia.org/wiki/BMW_7_Series_(E65)
+BMW,7 SERIES,F01,2009,https://en.wikipedia.org/wiki/BMW_7_Series_(F01)
+BMW,7 SERIES,G11,2016,https://en.wikipedia.org/wiki/BMW_7_Series_(G11)
+TOYOTA,COROLLA VERSO,AR10,2002,https://en.wikipedia.org/wiki/Toyota_Corolla_Verso
+TOYOTA,COROLLA VERSO,AR20,2004,https://en.wikipedia.org/wiki/Toyota_Corolla_Verso
+HYUNDAI,I30,FD,2007,https://en.wikipedia.org/wiki/Hyundai_i30
+HYUNDAI,I30,GD,2012,https://en.wikipedia.org/wiki/Hyundai_i30
+HYUNDAI,I30,PD,2017,https://en.wikipedia.org/wiki/Hyundai_i30
+CHRYSLER,GRAND VOYAGER,GS,1996,https://en.wikipedia.org/wiki/Chrysler_Voyager
+CHRYSLER,GRAND VOYAGER,RS,2001,https://en.wikipedia.org/wiki/Chrysler_Voyager
+CHRYSLER,GRAND VOYAGER,RT,2008,https://en.wikipedia.org/wiki/Chrysler_Voyager
+AUDI,80,B3,1987,https://en.wikipedia.org/wiki/Audi_80
+AUDI,80,B4,1992,https://en.wikipedia.org/wiki/Audi_80
+FORD,S-MAX,CD340,2006,https://en.wikipedia.org/wiki/Ford_S-Max
+FORD,S-MAX,CD539,2015,https://en.wikipedia.org/wiki/Ford_S-Max
+VOLKSWAGEN,TRANSPORTER,T4,1991,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T4)
+VOLKSWAGEN,TRANSPORTER,T5,2003,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T5)
+VOLKSWAGEN,TRANSPORTER,T6,2015,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T6)
+VOLKSWAGEN,MULTIVAN,T4,1991,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T4)
+VOLKSWAGEN,MULTIVAN,T5,2003,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T5)
+VOLKSWAGEN,MULTIVAN,T6,2015,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T6)
+VOLKSWAGEN,MULTIVAN,T7,2022,https://en.wikipedia.org/wiki/Volkswagen_Multivan_(T7)
+VOLKSWAGEN,CARAVELLE,T4,1991,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T4)
+VOLKSWAGEN,CARAVELLE,T5,2003,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T5)
+VOLKSWAGEN,CARAVELLE,T6,2015,https://en.wikipedia.org/wiki/Volkswagen_Transporter_(T6)
+VOLVO,V60,1st gen,2011,https://en.wikipedia.org/wiki/Volvo_V60
+VOLVO,V60,2nd gen,2018,https://en.wikipedia.org/wiki/Volvo_V60
+RENAULT,MEGANE,I,1996,https://en.wikipedia.org/wiki/Renault_M%C3%A9gane
+RENAULT,MEGANE,II,2003,https://en.wikipedia.org/wiki/Renault_M%C3%A9gane
+RENAULT,MEGANE,III,2009,https://en.wikipedia.org/wiki/Renault_M%C3%A9gane
+RENAULT,MEGANE,IV,2016,https://en.wikipedia.org/wiki/Renault_M%C3%A9gane
+MITSUBISHI,OUTLANDER,1st gen,2003,https://en.wikipedia.org/wiki/Mitsubishi_Outlander
+MITSUBISHI,OUTLANDER,2nd gen,2007,https://en.wikipedia.org/wiki/Mitsubishi_Outlander
+MITSUBISHI,OUTLANDER,3rd gen,2012,https://en.wikipedia.org/wiki/Mitsubishi_Outlander
+MITSUBISHI,OUTLANDER,4th gen,2022,https://en.wikipedia.org/wiki/Mitsubishi_Outlander
+SKODA,KODIAQ,1st gen,2017,https://en.wikipedia.org/wiki/%C5%A0koda_Kodiaq
+BMW,X3,E83,2004,https://en.wikipedia.org/wiki/BMW_X3
+BMW,X3,F25,2011,https://en.wikipedia.org/wiki/BMW_X3
+BMW,X3,G01,2018,https://en.wikipedia.org/wiki/BMW_X3
+AUDI,A3,8L,1997,https://en.wikipedia.org/wiki/Audi_A3
+AUDI,A3,8P,2003,https://en.wikipedia.org/wiki/Audi_A3
+AUDI,A3,8V,2012,https://en.wikipedia.org/wiki/Audi_A3
+AUDI,A3,8Y,2020,https://en.wikipedia.org/wiki/Audi_A3
+CITROEN,C4,1st gen,2005,https://en.wikipedia.org/wiki/Citro%C3%ABn_C4
+CITROEN,C4,2nd gen,2011,https://en.wikipedia.org/wiki/Citro%C3%ABn_C4
+CITROEN,C4,3rd gen,2021,https://en.wikipedia.org/wiki/Citro%C3%ABn_C4
+MAZDA,3,BK,2004,https://en.wikipedia.org/wiki/Mazda3
+MAZDA,3,BL,2009,https://en.wikipedia.org/wiki/Mazda3
+MAZDA,3,BM,2013,https://en.wikipedia.org/wiki/Mazda3
+MAZDA,3,BP,2019,https://en.wikipedia.org/wiki/Mazda3
+OPEL,ZAFIRA,A,1999,https://en.wikipedia.org/wiki/Opel_Zafira
+OPEL,ZAFIRA,B,2005,https://en.wikipedia.org/wiki/Opel_Zafira
+OPEL,ZAFIRA,C,2012,https://en.wikipedia.org/wiki/Opel_Zafira
+VOLKSWAGEN,JETTA,A5,2006,https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A5)
+VOLKSWAGEN,JETTA,A6,2011,https://en.wikipedia.org/wiki/Volkswagen_Jetta_(A6)
+MERCEDES-BENZ,S-CLASS,W140,1991,https://en.wikipedia.org/wiki/Mercedes-Benz_S-Class
+MERCEDES-BENZ,S-CLASS,W220,1999,https://en.wikipedia.org/wiki/Mercedes-Benz_S-Class_(W220)
+MERCEDES-BENZ,S-CLASS,W221,2006,https://en.wikipedia.org/wiki/Mercedes-Benz_S-Class_(W221)
+MERCEDES-BENZ,S-CLASS,W222,2013,https://en.wikipedia.org/wiki/Mercedes-Benz_S-Class_(W222)
+MERCEDES-BENZ,S-CLASS,W223,2021,https://en.wikipedia.org/wiki/Mercedes-Benz_S-Class
+FORD,FIESTA,Mk4,1996,https://en.wikipedia.org/wiki/Ford_Fiesta_(fourth_generation)
+FORD,FIESTA,Mk5,2002,https://en.wikipedia.org/wiki/Ford_Fiesta_(fifth_generation)
+FORD,FIESTA,Mk6,2009,https://en.wikipedia.org/wiki/Ford_Fiesta_(sixth_generation)
+FORD,FIESTA,Mk7,2017,https://en.wikipedia.org/wiki/Ford_Fiesta_(seventh_generation)
+SEAT,LEON,1M,2000,https://en.wikipedia.org/wiki/SEAT_Le%C3%B3n
+SEAT,LEON,1P,2006,https://en.wikipedia.org/wiki/SEAT_Le%C3%B3n
+SEAT,LEON,5F,2013,https://en.wikipedia.org/wiki/SEAT_Le%C3%B3n
+SEAT,LEON,KL,2020,https://en.wikipedia.org/wiki/SEAT_Le%C3%B3n
+DACIA,DUSTER,HS,2010,https://en.wikipedia.org/wiki/Dacia_Duster
+DACIA,DUSTER,HM,2018,https://en.wikipedia.org/wiki/Dacia_Duster
+HONDA,JAZZ,GD,2002,https://en.wikipedia.org/wiki/Honda_Fit_(first_generation)
+HONDA,JAZZ,GE,2009,https://en.wikipedia.org/wiki/Honda_Fit_(second_generation)
+HONDA,JAZZ,GK,2016,https://en.wikipedia.org/wiki/Honda_Fit_(third_generation)
+HONDA,JAZZ,GR,2020,https://en.wikipedia.org/wiki/Honda_Fit_(fourth_generation)
+HYUNDAI,SANTA FE,SM,2001,https://en.wikipedia.org/wiki/Hyundai_Santa_Fe
+HYUNDAI,SANTA FE,CM,2006,https://en.wikipedia.org/wiki/Hyundai_Santa_Fe
+HYUNDAI,SANTA FE,DM,2012,https://en.wikipedia.org/wiki/Hyundai_Santa_Fe
+HYUNDAI,SANTA FE,TM,2018,https://en.wikipedia.org/wiki/Hyundai_Santa_Fe
+VOLKSWAGEN,CADDY,9K,1996,https://en.wikipedia.org/wiki/Volkswagen_Caddy
+VOLKSWAGEN,CADDY,2K,2004,https://en.wikipedia.org/wiki/Volkswagen_Caddy
+VOLKSWAGEN,CADDY,SB,2021,https://en.wikipedia.org/wiki/Volkswagen_Caddy
+PEUGEOT,PARTNER,1st gen,1996,https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+PEUGEOT,PARTNER,2nd gen,2008,https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+PEUGEOT,PARTNER,3rd gen,2018,https://en.wikipedia.org/wiki/Citro%C3%ABn_Berlingo
+PEUGEOT,308,T7,2008,https://en.wikipedia.org/wiki/Peugeot_308
+PEUGEOT,308,T9,2013,https://en.wikipedia.org/wiki/Peugeot_308
+PEUGEOT,308,P5,2022,https://en.wikipedia.org/wiki/Peugeot_308
+BMW,1 SERIES,E87,2005,https://en.wikipedia.org/wiki/BMW_1_Series_(E87)
+BMW,1 SERIES,F20,2012,https://en.wikipedia.org/wiki/BMW_1_Series_(F20)
+BMW,1 SERIES,F40,2020,https://en.wikipedia.org/wiki/BMW_1_Series_(F40)
+PEUGEOT,508,W23,2011,https://en.wikipedia.org/wiki/Peugeot_508
+PEUGEOT,508,R83,2019,https://en.wikipedia.org/wiki/Peugeot_508
+SAAB,9-3,1st gen,1998,https://en.wikipedia.org/wiki/Saab_9-3
+SAAB,9-3,2nd gen,2002,https://en.wikipedia.org/wiki/Saab_9-3
+AUDI,Q5,8R,2009,https://en.wikipedia.org/wiki/Audi_Q5
+AUDI,Q5,FY,2017,https://en.wikipedia.org/wiki/Audi_Q5
+MERCEDES-BENZ,A-CLASS,W168,1998,https://en.wikipedia.org/wiki/Mercedes-Benz_A-Class
+MERCEDES-BENZ,A-CLASS,W169,2004,https://en.wikipedia.org/wiki/Mercedes-Benz_A-Class
+MERCEDES-BENZ,A-CLASS,W176,2013,https://en.wikipedia.org/wiki/Mercedes-Benz_A-Class_(W176)
+MERCEDES-BENZ,A-CLASS,W177,2018,https://en.wikipedia.org/wiki/Mercedes-Benz_A-Class_(W177)
+PEUGEOT,307,1st gen,2001,https://en.wikipedia.org/wiki/Peugeot_307
+RENAULT,TRAFIC,X83,2001,https://en.wikipedia.org/wiki/Renault_Trafic
+RENAULT,TRAFIC,X82,2014,https://en.wikipedia.org/wiki/Renault_Trafic
+HYUNDAI,GETZ,TB,2002,https://en.wikipedia.org/wiki/Hyundai_Getz
+AUDI,A5,8T,2008,https://en.wikipedia.org/wiki/Audi_A5
+AUDI,A5,F5,2016,https://en.wikipedia.org/wiki/Audi_A5
+RENAULT,CLIO,II,1998,https://en.wikipedia.org/wiki/Renault_Clio
+RENAULT,CLIO,III,2006,https://en.wikipedia.org/wiki/Renault_Clio
+RENAULT,CLIO,IV,2013,https://en.wikipedia.org/wiki/Renault_Clio
+RENAULT,CLIO,V,2019,https://en.wikipedia.org/wiki/Renault_Clio
+HYUNDAI,TUCSON,JM,2004,https://en.wikipedia.org/wiki/Hyundai_Tucson
+HYUNDAI,TUCSON,TL,2015,https://en.wikipedia.org/wiki/Hyundai_Tucson
+HYUNDAI,TUCSON,NX4,2021,https://en.wikipedia.org/wiki/Hyundai_Tucson
+HYUNDAI,IX35,LM,2010,https://en.wikipedia.org/wiki/Hyundai_Tucson
+AUDI,A6 ALLROAD,C5,2000,https://en.wikipedia.org/wiki/Audi_allroad_quattro
+AUDI,A6 ALLROAD,C6,2006,https://en.wikipedia.org/wiki/Audi_A6
+AUDI,A6 ALLROAD,C7,2012,https://en.wikipedia.org/wiki/Audi_A6
+AUDI,A6 ALLROAD,C8,2019,https://en.wikipedia.org/wiki/Audi_A6
+BMW,X6,E71,2008,https://en.wikipedia.org/wiki/BMW_X6
+BMW,X6,F16,2015,https://en.wikipedia.org/wiki/BMW_X6
+BMW,X6,G06,2020,https://en.wikipedia.org/wiki/BMW_X6
+NISSAN,NOTE,E11,2006,https://en.wikipedia.org/wiki/Nissan_Note
+NISSAN,NOTE,E12,2013,https://en.wikipedia.org/wiki/Nissan_Note
+OPEL,VECTRA,A,1989,https://en.wikipedia.org/wiki/Opel_Vectra
+OPEL,VECTRA,B,1996,https://en.wikipedia.org/wiki/Opel_Vectra
+OPEL,VECTRA,C,2002,https://en.wikipedia.org/wiki/Opel_Vectra
+AUDI,A8,D2,1994,https://en.wikipedia.org/wiki/Audi_A8
+AUDI,A8,D3,2003,https://en.wikipedia.org/wiki/Audi_A8
+AUDI,A8,D4,2010,https://en.wikipedia.org/wiki/Audi_A8
+AUDI,A8,D5,2018,https://en.wikipedia.org/wiki/Audi_A8
+LEXUS,IS,XE10,1999,https://en.wikipedia.org/wiki/Lexus_IS
+LEXUS,IS,XE20,2006,https://en.wikipedia.org/wiki/Lexus_IS_(XE20)
+LEXUS,IS,XE30,2013,https://en.wikipedia.org/wiki/Lexus_IS
+VOLKSWAGEN,GOLF PLUS,1st gen,2005,https://en.wikipedia.org/wiki/Volkswagen_Golf_Plus
+LEXUS,RX,XU10,1998,https://en.wikipedia.org/wiki/Lexus_RX
+LEXUS,RX,XU30,2003,https://en.wikipedia.org/wiki/Lexus_RX
+LEXUS,RX,AL10,2009,https://en.wikipedia.org/wiki/Lexus_RX
+LEXUS,RX,AL20,2016,https://en.wikipedia.org/wiki/Lexus_RX
+TOYOTA,C-HR,AX10,2017,https://en.wikipedia.org/wiki/Toyota_C-HR
+SKODA,RAPID,NH,2013,https://en.wikipedia.org/wiki/%C5%A0koda_Rapid_(2012)
+SKODA,YETI,5L,2009,https://en.wikipedia.org/wiki/%C5%A0koda_Yeti
+CITROEN,C3,1st gen,2002,https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
+CITROEN,C3,2nd gen,2010,https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
+CITROEN,C3,3rd gen,2017,https://en.wikipedia.org/wiki/Citro%C3%ABn_C3
+DACIA,LOGAN,1st gen,2005,https://en.wikipedia.org/wiki/Dacia_Logan
+DACIA,LOGAN,2nd gen,2013,https://en.wikipedia.org/wiki/Dacia_Logan
+DACIA,LOGAN,3rd gen,2021,https://en.wikipedia.org/wiki/Dacia_Logan
+VOLVO,V40,1st gen,1996,https://en.wikipedia.org/wiki/Volvo_S40
+VOLVO,V40,2nd gen,2012,https://en.wikipedia.org/wiki/Volvo_V40_(2012%E2%80%932019)
+HYUNDAI,I20,PB,2009,https://en.wikipedia.org/wiki/Hyundai_i20
+HYUNDAI,I20,GB,2015,https://en.wikipedia.org/wiki/Hyundai_i20
+HYUNDAI,I20,BC3,2021,https://en.wikipedia.org/wiki/Hyundai_i20
+SUZUKI,SX4,1st gen,2006,https://en.wikipedia.org/wiki/Suzuki_SX4
+SUZUKI,SX4,S-Cross,2014,https://en.wikipedia.org/wiki/Suzuki_SX4
+VOLKSWAGEN,BORA,1J,1999,https://en.wikipedia.org/wiki/Volkswagen_Bora
+PEUGEOT,5008,T87,2010,https://en.wikipedia.org/wiki/Peugeot_5008
+PEUGEOT,5008,P87,2017,https://en.wikipedia.org/wiki/Peugeot_5008
+SUBARU,OUTBACK,BH,2000,https://en.wikipedia.org/wiki/Subaru_Outback
+SUBARU,OUTBACK,BP,2004,https://en.wikipedia.org/wiki/Subaru_Outback
+SUBARU,OUTBACK,BR,2010,https://en.wikipedia.org/wiki/Subaru_Outback
+SUBARU,OUTBACK,BS,2015,https://en.wikipedia.org/wiki/Subaru_Outback
+SUBARU,OUTBACK,BT,2021,https://en.wikipedia.org/wiki/Subaru_Outback
+MERCEDES-BENZ,B-CLASS,W245,2005,https://en.wikipedia.org/wiki/Mercedes-Benz_B-Class
+MERCEDES-BENZ,B-CLASS,W246,2012,https://en.wikipedia.org/wiki/Mercedes-Benz_B-Class_(W246)
+MERCEDES-BENZ,B-CLASS,W247,2019,https://en.wikipedia.org/wiki/Mercedes-Benz_B-Class
+MITSUBISHI,PAJERO,V20,1991,https://en.wikipedia.org/wiki/Mitsubishi_Pajero
+MITSUBISHI,PAJERO,V60,2000,https://en.wikipedia.org/wiki/Mitsubishi_Pajero
+MITSUBISHI,PAJERO,V80,2007,https://en.wikipedia.org/wiki/Mitsubishi_Pajero
+KIA,RIO,DC,2000,https://en.wikipedia.org/wiki/Kia_Rio
+KIA,RIO,JB,2005,https://en.wikipedia.org/wiki/Kia_Rio
+KIA,RIO,UB,2012,https://en.wikipedia.org/wiki/Kia_Rio
+KIA,RIO,YB,2017,https://en.wikipedia.org/wiki/Kia_Rio
+PEUGEOT,206,1st gen,1998,https://en.wikipedia.org/wiki/Peugeot_206
+VOLVO,S40,1st gen,1996,https://en.wikipedia.org/wiki/Volvo_S40
+VOLVO,S40,2nd gen,2004,https://en.wikipedia.org/wiki/Volvo_S40
+OPEL,MERIVA,A,2003,https://en.wikipedia.org/wiki/Opel_Meriva
+OPEL,MERIVA,B,2010,https://en.wikipedia.org/wiki/Opel_Meriva
+SKODA,KAROQ,NU7,2017,https://en.wikipedia.org/wiki/%C5%A0koda_Karoq
+SAAB,9-5,1st gen,1998,https://en.wikipedia.org/wiki/Saab_9-5
+SAAB,9-5,2nd gen,2010,https://en.wikipedia.org/wiki/Saab_9-5
+HONDA,HR-V,1st gen,1999,https://en.wikipedia.org/wiki/Honda_HR-V
+HONDA,HR-V,2nd gen,2015,https://en.wikipedia.org/wiki/Honda_HR-V
+HONDA,HR-V,3rd gen,2021,https://en.wikipedia.org/wiki/Honda_HR-V_(third_generation)
+OPEL,CORSA,B,1993,https://en.wikipedia.org/wiki/Opel_Corsa
+OPEL,CORSA,C,2001,https://en.wikipedia.org/wiki/Opel_Corsa
+OPEL,CORSA,D,2007,https://en.wikipedia.org/wiki/Opel_Corsa
+OPEL,CORSA,E,2015,https://en.wikipedia.org/wiki/Opel_Corsa
+OPEL,CORSA,F,2020,https://en.wikipedia.org/wiki/Opel_Corsa
+CHRYSLER,VOYAGER,GS,1996,https://en.wikipedia.org/wiki/Chrysler_Voyager
+CHRYSLER,VOYAGER,RS,2001,https://en.wikipedia.org/wiki/Chrysler_Voyager
+CHRYSLER,VOYAGER,RT,2008,https://en.wikipedia.org/wiki/Chrysler_Voyager
+LANCIA,VOYAGER,RT,2011,https://en.wikipedia.org/wiki/Chrysler_Voyager
+PEUGEOT,3008,T84,2009,https://en.wikipedia.org/wiki/Peugeot_3008
+PEUGEOT,3008,P84,2017,https://en.wikipedia.org/wiki/Peugeot_3008
+NISSAN,JUKE,F15,2010,https://en.wikipedia.org/wiki/Nissan_Juke
+NISSAN,JUKE,F16,2020,https://en.wikipedia.org/wiki/Nissan_Juke
+BMW,X1,E84,2010,https://en.wikipedia.org/wiki/BMW_X1_(E84)
+BMW,X1,F48,2015,https://en.wikipedia.org/wiki/BMW_X1_(F48)
+SUBARU,XV,GP,2012,https://en.wikipedia.org/wiki/Subaru_Crosstrek
+SUBARU,XV,GT,2018,https://en.wikipedia.org/wiki/Subaru_Crosstrek
+TOYOTA,VERSO,AR20,2009,https://en.wikipedia.org/wiki/Toyota_Verso
+FORD,C-MAX,1st gen,2004,https://en.wikipedia.org/wiki/Ford_C-Max
+FORD,C-MAX,2nd gen,2011,https://en.wikipedia.org/wiki/Ford_C-Max
+MERCEDES-BENZ,V-CLASS,W638,1996,https://en.wikipedia.org/wiki/Mercedes-Benz_V-Class
+MERCEDES-BENZ,V-CLASS,W639,2004,https://en.wikipedia.org/wiki/Mercedes-Benz_V-Class
+MERCEDES-BENZ,V-CLASS,W447,2014,https://en.wikipedia.org/wiki/Mercedes-Benz_V-Class
+PEUGEOT,407,1st gen,2004,https://en.wikipedia.org/wiki/Peugeot_407
+DACIA,SANDERO,1st gen,2008,https://en.wikipedia.org/wiki/Dacia_Sandero
+DACIA,SANDERO,2nd gen,2013,https://en.wikipedia.org/wiki/Dacia_Sandero
+DACIA,SANDERO,3rd gen,2021,https://en.wikipedia.org/wiki/Dacia_Sandero
+MERCEDES-BENZ,VIANO,W639,2004,https://en.wikipedia.org/wiki/Mercedes-Benz_Vito
+CITROEN,C4 PICASSO,1st gen,2007,https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_Picasso
+CITROEN,C4 PICASSO,2nd gen,2013,https://en.wikipedia.org/wiki/Citro%C3%ABn_C4_Picasso
+PEUGEOT,2008,A94,2013,https://en.wikipedia.org/wiki/Peugeot_2008
+PEUGEOT,2008,P24,2020,https://en.wikipedia.org/wiki/Peugeot_2008
+RENAULT,MEGANE SCENIC,I,1996,https://en.wikipedia.org/wiki/Renault_Sc%C3%A9nic
+RENAULT,MEGANE SCENIC,II,2003,https://en.wikipedia.org/wiki/Renault_Sc%C3%A9nic
+RENAULT,MEGANE SCENIC,III,2009,https://en.wikipedia.org/wiki/Renault_Sc%C3%A9nic
+RENAULT,MEGANE SCENIC,IV,2017,https://en.wikipedia.org/wiki/Renault_Sc%C3%A9nic
+SKODA,ROOMSTER,5J,2006,https://en.wikipedia.org/wiki/%C5%A0koda_Roomster
+NISSAN,ALMERA,N15,1995,https://en.wikipedia.org/wiki/Nissan_Almera
+NISSAN,ALMERA,N16,2000,https://en.wikipedia.org/wiki/Nissan_Almera
+MERCEDES-BENZ,GL-CLASS,X164,2006,https://en.wikipedia.org/wiki/Mercedes-Benz_GLS
+MERCEDES-BENZ,GL-CLASS,X166,2013,https://en.wikipedia.org/wiki/Mercedes-Benz_GLS
+SEAT,ALHAMBRA,1st gen,1996,https://en.wikipedia.org/wiki/SEAT_Alhambra
+SEAT,ALHAMBRA,2nd gen,2011,https://en.wikipedia.org/wiki/SEAT_Alhambra
+RENAULT,ESPACE,III,1997,https://en.wikipedia.org/wiki/Renault_Espace
+RENAULT,ESPACE,IV,2003,https://en.wikipedia.org/wiki/Renault_Espace
+RENAULT,ESPACE,V,2015,https://en.wikipedia.org/wiki/Renault_Espace
+CITROEN,C5,1st gen,2001,https://en.wikipedia.org/wiki/Citro%C3%ABn_C5
+CITROEN,C5,2nd gen,2008,https://en.wikipedia.org/wiki/Citro%C3%ABn_C5
+SUZUKI,GRAND VITARA,2nd gen,1998,https://en.wikipedia.org/wiki/Suzuki_Vitara
+SUZUKI,GRAND VITARA,JT,2005,https://en.wikipedia.org/wiki/Suzuki_Vitara
+HYUNDAI,I40,VF,2011,https://en.wikipedia.org/wiki/Hyundai_i40
+VOLVO,V90,2nd gen,2016,https://en.wikipedia.org/wiki/Volvo_V90
+VOLVO,V90 CROSS COUNTRY,1st gen,2017,https://en.wikipedia.org/wiki/Volvo_V90
+LEXUS,GS,S160,1998,https://en.wikipedia.org/wiki/Lexus_GS
+LEXUS,GS,S190,2005,https://en.wikipedia.org/wiki/Lexus_GS_(S190)
+LEXUS,GS,L10,2012,https://en.wikipedia.org/wiki/Lexus_GS
+MERCEDES-BENZ,CLS-CLASS,C219,2005,https://en.wikipedia.org/wiki/Mercedes-Benz_CLS-Class_(C219)
+MERCEDES-BENZ,CLS-CLASS,C218,2011,https://en.wikipedia.org/wiki/Mercedes-Benz_CLS-Class_(C218)
+MERCEDES-BENZ,CLS-CLASS,C257,2018,https://en.wikipedia.org/wiki/Mercedes-Benz_CLS-Class_(C257)
+LAND ROVER,RANGE ROVER SPORT,L320,2005,https://en.wikipedia.org/wiki/Range_Rover_Sport
+LAND ROVER,RANGE ROVER SPORT,L494,2014,https://en.wikipedia.org/wiki/Range_Rover_Sport
+LAND ROVER,RANGE ROVER,P38A,1995,https://en.wikipedia.org/wiki/Range_Rover_(P38A)
+LAND ROVER,RANGE ROVER,L322,2002,https://en.wikipedia.org/wiki/Range_Rover_(L322)
+LAND ROVER,RANGE ROVER,L405,2013,https://en.wikipedia.org/wiki/Range_Rover_(L405)
+LAND ROVER,RANGE ROVER,L460,2022,https://en.wikipedia.org/wiki/Range_Rover_(L460)
+NISSAN,MICRA,K11,1993,https://en.wikipedia.org/wiki/Nissan_Micra
+NISSAN,MICRA,K12,2002,https://en.wikipedia.org/wiki/Nissan_Micra_(K12)
+NISSAN,MICRA,K13,2010,https://en.wikipedia.org/wiki/Nissan_Micra
+NISSAN,MICRA,K14,2017,https://en.wikipedia.org/wiki/Nissan_Micra
+MAZDA,CX-5,KE,2012,https://en.wikipedia.org/wiki/Mazda_CX-5
+MAZDA,CX-5,KF,2017,https://en.wikipedia.org/wiki/Mazda_CX-5
+MAZDA,5,CR,2005,https://en.wikipedia.org/wiki/Mazda_Premacy
+MAZDA,5,CW,2011,https://en.wikipedia.org/wiki/Mazda_Premacy
+TOYOTA,CAMRY,XV20,1997,https://en.wikipedia.org/wiki/Toyota_Camry_(XV20)
+TOYOTA,CAMRY,XV30,2002,https://en.wikipedia.org/wiki/Toyota_Camry_(XV30)
+TOYOTA,CAMRY,XV40,2006,https://en.wikipedia.org/wiki/Toyota_Camry_(XV40)
+TOYOTA,CAMRY,XV50,2012,https://en.wikipedia.org/wiki/Toyota_Camry_(XV50)
+TOYOTA,CAMRY,XV70,2019,https://en.wikipedia.org/wiki/Toyota_Camry_(XV70)
+RENAULT,THALIA,1st gen,1999,https://en.wikipedia.org/wiki/Renault_Symbol
+RENAULT,THALIA,2nd gen,2008,https://en.wikipedia.org/wiki/Renault_Symbol
+LAND ROVER,DISCOVERY,Series I,1990,https://en.wikipedia.org/wiki/Land_Rover_Discovery
+LAND ROVER,DISCOVERY,Series II,1999,https://en.wikipedia.org/wiki/Land_Rover_Discovery
+LAND ROVER,DISCOVERY,D3,2004,https://en.wikipedia.org/wiki/Land_Rover_Discovery
+LAND ROVER,DISCOVERY,D4,2010,https://en.wikipedia.org/wiki/Land_Rover_Discovery
+LAND ROVER,DISCOVERY,D5,2017,https://en.wikipedia.org/wiki/Land_Rover_Discovery
+PORSCHE,CAYENNE,9PA,2003,https://en.wikipedia.org/wiki/Porsche_Cayenne
+PORSCHE,CAYENNE,92A,2010,https://en.wikipedia.org/wiki/Porsche_Cayenne
+PORSCHE,CAYENNE,9YA,2018,https://en.wikipedia.org/wiki/Porsche_Cayenne
+MERCEDES-BENZ,VITO,W638,1996,https://en.wikipedia.org/wiki/Mercedes-Benz_Vito
+MERCEDES-BENZ,VITO,W639,2004,https://en.wikipedia.org/wiki/Mercedes-Benz_Vito
+MERCEDES-BENZ,VITO,W447,2014,https://en.wikipedia.org/wiki/Mercedes-Benz_Vito
+OPEL,VIVARO,A,2001,https://en.wikipedia.org/wiki/Opel_Vivaro
+OPEL,VIVARO,B,2014,https://en.wikipedia.org/wiki/Opel_Vivaro
+OPEL,VIVARO,C,2019,https://en.wikipedia.org/wiki/Opel_Vivaro
+MINI,COOPER,R50,2001,https://en.wikipedia.org/wiki/Mini_Hatch
+MINI,COOPER,R56,2007,https://en.wikipedia.org/wiki/Mini_Hatch
+MINI,COOPER,F56,2014,https://en.wikipedia.org/wiki/Mini_Hatch
+MINI,COOPER,F66,2024,https://en.wikipedia.org/wiki/Mini_Hatch
+FORD,TRANSIT,Mk1,1966,https://en.wikipedia.org/wiki/Ford_Transit
+FORD,TRANSIT,VE6,1986,https://en.wikipedia.org/wiki/Ford_Transit
+FORD,TRANSIT,V184,2001,https://en.wikipedia.org/wiki/Ford_Transit
+FORD,TRANSIT,V363,2014,https://en.wikipedia.org/wiki/Ford_Transit

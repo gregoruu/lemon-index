@@ -1,7 +1,11 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
-import { getModelFailureRates, type ModelFailureRates } from "./models";
+import {
+  getGenerationFailureRates,
+  getModelFailureRates,
+  type ModelFailureRates,
+} from "./models";
 
 const server = setupServer();
 
@@ -22,6 +26,7 @@ test("returns the age bands of a known model", async () => {
     make: "TOYOTA",
     model: "COROLLA",
     years: [2024, 2025],
+    generations: [],
     ageBands: [
       {
         ageBand: "8-9",
@@ -66,6 +71,57 @@ test("throws when the backend fails", async () => {
   server.use(failingBackend);
 
   const reading = getModelFailureRates("toyota", "corolla");
+
+  await expect(reading).rejects.toThrow("500");
+});
+
+test("returns the age bands of a known generation", async () => {
+  const e90 = {
+    code: "E90",
+    slug: "e90",
+    fromYear: 2005,
+    toYear: 2011,
+    source: "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)",
+  };
+  const threeSeriesE90: ModelFailureRates = {
+    make: "BMW",
+    model: "3 SERIES",
+    years: [2024, 2025],
+    generations: [e90],
+    generation: e90,
+    ageBands: [],
+  };
+  const knownGeneration = http.get(
+    "http://localhost:8080/api/models/bmw/3-series/e90",
+    () => HttpResponse.json(threeSeriesE90),
+  );
+  server.use(knownGeneration);
+
+  const found = await getGenerationFailureRates("bmw", "3-series", "e90");
+
+  expect(found).toEqual(threeSeriesE90);
+});
+
+test("returns null for an unknown generation", async () => {
+  const unknownGeneration = http.get(
+    "http://localhost:8080/api/models/bmw/3-series/e21",
+    () => new HttpResponse(null, { status: 404 }),
+  );
+  server.use(unknownGeneration);
+
+  const found = await getGenerationFailureRates("bmw", "3-series", "e21");
+
+  expect(found).toBeNull();
+});
+
+test("throws when the backend fails for a generation", async () => {
+  const failingBackend = http.get(
+    "http://localhost:8080/api/models/bmw/3-series/e90",
+    () => new HttpResponse(null, { status: 500 }),
+  );
+  server.use(failingBackend);
+
+  const reading = getGenerationFailureRates("bmw", "3-series", "e90");
 
   await expect(reading).rejects.toThrow("500");
 });

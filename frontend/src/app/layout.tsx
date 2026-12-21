@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { strings } from "@/strings";
 import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
@@ -11,8 +14,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const htmlClassName = `${inter.className} bg-neutral-50`;
   return (
-    <html lang="en">
+    <html lang="en" className={htmlClassName}>
       <body className="mx-auto max-w-6xl p-4 text-ink">
         {children}
         <footer className="mt-8 text-sm">

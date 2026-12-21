@@ -17,9 +17,12 @@ public class FailureRates {
 
 	private final ModelFamilies modelFamilies;
 
-	FailureRates(JdbcClient jdbcClient, ModelFamilies modelFamilies) {
+	private final Generations generations;
+
+	FailureRates(JdbcClient jdbcClient, ModelFamilies modelFamilies, Generations generations) {
 		this.jdbcClient = jdbcClient;
 		this.modelFamilies = modelFamilies;
+		this.generations = generations;
 	}
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -32,30 +35,82 @@ public class FailureRates {
 		if (mostCommonSpelling.isEmpty()) {
 			return Optional.empty();
 		}
-		List<YearAgeCount> modelCounts = countsByYearAndAge(makeSlug, familySlug, years);
+		Spelling spelling = mostCommonSpelling.get();
+		ModelFailureRates failureRates = failureRates(makeSlug, familySlug, years, spelling, null);
+		return Optional.of(failureRates);
+	}
+
+	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+	public Optional<ModelFailureRates> forGeneration(String makeSlug, String familySlug, String generationSlug) {
+		List<Integer> years = importedFullYears();
+		if (years.isEmpty()) {
+			return Optional.empty();
+		}
+		Optional<Spelling> mostCommonSpelling = mostCommonSpelling(makeSlug, familySlug, years);
+		if (mostCommonSpelling.isEmpty()) {
+			return Optional.empty();
+		}
+		Spelling spelling = mostCommonSpelling.get();
+		Optional<Generation> generation = generationOf(spelling, generationSlug);
+		if (generation.isEmpty()) {
+			return Optional.empty();
+		}
+		ModelFailureRates failureRates = failureRates(makeSlug, familySlug, years, spelling, generation.get());
+		return Optional.of(failureRates);
+	}
+
+	private Optional<Generation> generationOf(Spelling spelling, String generationSlug) {
+		List<Generation> familyGenerations = familyGenerations(spelling);
+		for (Generation generation : familyGenerations) {
+			if (generation.slug().equals(generationSlug)) {
+				return Optional.of(generation);
+			}
+		}
+		return Optional.empty();
+	}
+
+	private List<Generation> familyGenerations(Spelling spelling) {
+		String rawMake = spelling.make();
+		String family = spelling.family();
+		String make = modelFamilies.canonicalMake(rawMake);
+		return generations.of(make, family);
+	}
+
+	private ModelFailureRates failureRates(String makeSlug, String familySlug, List<Integer> years, Spelling spelling,
+			Generation generation) {
+		FirstRegistrationYears registrationYears = registrationYearsOf(generation);
+		List<YearAgeCount> modelCounts = countsByYearAndAge(makeSlug, familySlug, years, registrationYears);
 		List<YearAgeCount> allCounts = allModelCountsByYearAndAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
-		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, familySlug, years, ageBands, modelCounts,
-				allCounts);
-		Spelling spelling = mostCommonSpelling.get();
+		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, familySlug, years, registrationYears, ageBands,
+				modelCounts, allCounts);
 		String rawMake = spelling.make();
 		String family = spelling.family();
 		String make = modelFamilies.makeDisplayName(rawMake);
 		String model = modelFamilies.displayName(rawMake, family);
+		List<Generation> familyGenerations = familyGenerations(spelling);
 		OverallComparison overallOrNull = overall.orElse(null);
 		List<FaultGroup> faultGroupsOrNull = faultGroups.orElse(null);
-		ModelFailureRates failureRates = new ModelFailureRates(make, model, years, ageBands, overallOrNull,
-				faultGroupsOrNull);
-		return Optional.of(failureRates);
+		return new ModelFailureRates(make, model, years, ageBands, overallOrNull, faultGroupsOrNull, familyGenerations,
+				generation);
+	}
+
+	private static FirstRegistrationYears registrationYearsOf(Generation generation) {
+		if (generation == null) {
+			return FirstRegistrationYears.all();
+		}
+		return FirstRegistrationYears.of(generation);
 	}
 
 	private Optional<List<FaultGroup>> faultGroups(String makeSlug, String familySlug, List<Integer> years,
-			List<AgeBandFailureRate> ageBands, List<YearAgeCount> modelCounts, List<YearAgeCount> allCounts) {
+			FirstRegistrationYears registrationYears, List<AgeBandFailureRate> ageBands, List<YearAgeCount> modelCounts,
+			List<YearAgeCount> allCounts) {
 		if (ageBands.isEmpty()) {
 			return Optional.empty();
 		}
-		List<CodeAgeCount> modelFaultCounts = faultCountsByYearCodeAndAge(makeSlug, familySlug, years);
+		List<CodeAgeCount> modelFaultCounts = faultCountsByYearCodeAndAge(makeSlug, familySlug, years,
+				registrationYears);
 		List<CodeAgeCount> allFaultCounts = allModelFaultCountsByYearCodeAndAge(years);
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, modelCounts, allCounts,
 				modelFaultCounts, allFaultCounts);
@@ -96,16 +151,20 @@ public class FailureRates {
 			.list();
 	}
 
-	private List<YearAgeCount> countsByYearAndAge(String makeSlug, String familySlug, List<Integer> years) {
+	private List<YearAgeCount> countsByYearAndAge(String makeSlug, String familySlug, List<Integer> years,
+			FirstRegistrationYears registrationYears) {
 		return jdbcClient.sql("""
 				select inspection_year, vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
 				from failure_count
 				where make_slug = :makeSlug and family_slug = :familySlug and inspection_year in (:years)
+					and inspection_year - vehicle_age between :firstRegistrationYear and :lastRegistrationYear
 				group by inspection_year, vehicle_age
 				""")
 			.param("makeSlug", makeSlug)
 			.param("familySlug", familySlug)
 			.param("years", years)
+			.param("firstRegistrationYear", registrationYears.from())
+			.param("lastRegistrationYear", registrationYears.to())
 			.query(YearAgeCount.class)
 			.list();
 	}
@@ -122,16 +181,20 @@ public class FailureRates {
 			.list();
 	}
 
-	private List<CodeAgeCount> faultCountsByYearCodeAndAge(String makeSlug, String familySlug, List<Integer> years) {
+	private List<CodeAgeCount> faultCountsByYearCodeAndAge(String makeSlug, String familySlug, List<Integer> years,
+			FirstRegistrationYears registrationYears) {
 		return jdbcClient.sql("""
 				select inspection_year, code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
 				from fault_count
 				where make_slug = :makeSlug and family_slug = :familySlug and inspection_year in (:years)
+					and inspection_year - vehicle_age between :firstRegistrationYear and :lastRegistrationYear
 				group by inspection_year, code, vehicle_age
 				""")
 			.param("makeSlug", makeSlug)
 			.param("familySlug", familySlug)
 			.param("years", years)
+			.param("firstRegistrationYear", registrationYears.from())
+			.param("lastRegistrationYear", registrationYears.to())
 			.query(CodeAgeCount.class)
 			.list();
 	}
