@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ChartCard } from "@/components/ChartCard";
 import { FailureRateTable } from "@/components/FailureRateTable";
 import { FaultGroups } from "@/components/FaultGroups";
@@ -18,13 +19,23 @@ export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps)
     <main className="space-y-6">
       <ModelPageHeader failureRates={failureRates} />
       <ChartCard failureRates={failureRates} makeSlug={makeSlug} modelSlug={modelSlug} />
-      {hasAgeBands && faultGroups && <FaultGroups faultGroups={faultGroups} />}
+      {hasAgeBands && faultGroups && (
+        <Card>
+          <FaultGroups faultGroups={faultGroups} />
+        </Card>
+      )}
       {hasAgeBands && (
-        <section className="space-y-4 pt-4">
-          <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
-          <FailureRateTable ageBands={ageBands} />
-        </section>
+        <Card>
+          <section className="space-y-4">
+            <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
+            <FailureRateTable ageBands={ageBands} />
+          </section>
+        </Card>
       )}
     </main>
   );
+}
+
+function Card({ children }: { children: ReactNode }) {
+  return <div className="rounded-3xl border border-neutral-200 bg-white p-6">{children}</div>;
 }
