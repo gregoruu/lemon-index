@@ -7,12 +7,15 @@ import java.util.List;
 import java.util.Optional;
 
 import ee.lemonindex.statistics.AgeBandFailureRate;
+import ee.lemonindex.statistics.AgeBandRate;
 import ee.lemonindex.statistics.Comparison;
 import ee.lemonindex.statistics.FailureRates;
 import ee.lemonindex.statistics.FaultGroup;
 import ee.lemonindex.statistics.FaultSubgroup;
 import ee.lemonindex.statistics.Generation;
 import ee.lemonindex.statistics.ModelFailureRates;
+import ee.lemonindex.statistics.ModelList;
+import ee.lemonindex.statistics.ModelSummary;
 import ee.lemonindex.statistics.OverallComparison;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +33,36 @@ class ModelControllerTests {
 
 	@MockitoBean
 	FailureRates failureRates;
+
+	@MockitoBean
+	ModelList modelList;
+
+	@Test
+	void returnsTheModelList() {
+		AgeBandRate eightToNine = new AgeBandRate("8-9", 0.15, 0.17);
+		List<AgeBandRate> ageBands = List.of(eightToNine);
+		ModelSummary corolla = new ModelSummary("Toyota", "Corolla", "toyota", "corolla", 640, ageBands);
+		List<ModelSummary> models = List.of(corolla);
+		given(modelList.models()).willReturn(models);
+
+		MvcTestResult result = mvc.get().uri("/api/models").exchange();
+
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson().isStrictlyEqualTo("""
+				[
+				  {
+				    "make": "Toyota",
+				    "model": "Corolla",
+				    "makeSlug": "toyota",
+				    "modelSlug": "corolla",
+				    "inspectionResults": 640,
+				    "ageBands": [
+				      { "ageBand": "8-9", "failureRate": 0.15, "averageFailureRate": 0.17 }
+				    ]
+				  }
+				]
+				""");
+	}
 
 	@Test
 	void returnsTheFailureRatesOfAModel() {

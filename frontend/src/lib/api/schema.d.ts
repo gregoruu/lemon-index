@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["models"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/models/{makeSlug}/{modelSlug}": {
         parameters: {
             query?: never;
@@ -57,6 +73,13 @@ export interface components {
             /** Format: int64 */
             vehicles: number;
         };
+        AgeBandRate: {
+            ageBand: string;
+            /** Format: double */
+            averageFailureRate: number;
+            /** Format: double */
+            failureRate: number;
+        };
         FaultGroup: {
             /** Format: double */
             averageShare: number;
@@ -107,6 +130,15 @@ export interface components {
             overall?: components["schemas"]["OverallComparison"];
             years: number[];
         };
+        ModelSummary: {
+            ageBands: components["schemas"]["AgeBandRate"][];
+            /** Format: int64 */
+            inspectionResults: number;
+            make: string;
+            makeSlug: string;
+            model: string;
+            modelSlug: string;
+        };
         OverallComparison: {
             /** @enum {string} */
             comparison: "BETTER" | "ABOUT_AVERAGE" | "WORSE";
@@ -130,6 +162,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    models: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every model with at least one age band, most inspection results first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelSummary"][];
+                };
+            };
+        };
+    };
     model: {
         parameters: {
             query?: never;

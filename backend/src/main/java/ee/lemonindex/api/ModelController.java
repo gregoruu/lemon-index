@@ -1,9 +1,12 @@
 package ee.lemonindex.api;
 
+import java.util.List;
 import java.util.Optional;
 
 import ee.lemonindex.statistics.FailureRates;
 import ee.lemonindex.statistics.ModelFailureRates;
+import ee.lemonindex.statistics.ModelList;
+import ee.lemonindex.statistics.ModelSummary;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpStatus;
@@ -17,8 +20,17 @@ class ModelController {
 
 	private final FailureRates failureRates;
 
-	ModelController(FailureRates failureRates) {
+	private final ModelList modelList;
+
+	ModelController(FailureRates failureRates, ModelList modelList) {
 		this.failureRates = failureRates;
+		this.modelList = modelList;
+	}
+
+	@GetMapping("/api/models")
+	@ApiResponse(responseCode = "200", description = "Every model with at least one age band, most inspection results first")
+	List<ModelSummary> models() {
+		return modelList.models();
 	}
 
 	@GetMapping("/api/models/{makeSlug}/{modelSlug}")

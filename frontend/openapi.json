@@ -9,6 +9,27 @@
     "url" : "http://localhost"
   } ],
   "paths" : {
+    "/api/models" : {
+      "get" : {
+        "operationId" : "models",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModelSummary"
+                  }
+                }
+              }
+            },
+            "description" : "Every model with at least one age band, most inspection results first"
+          }
+        },
+        "tags" : [ "model-controller" ]
+      }
+    },
     "/api/models/{makeSlug}/{modelSlug}" : {
       "get" : {
         "operationId" : "model",
@@ -127,6 +148,23 @@
           }
         },
         "required" : [ "ageBand", "averageFailureRate", "comparison", "failedVehicles", "failureRate", "lower", "upper", "vehicles" ]
+      },
+      "AgeBandRate" : {
+        "type" : "object",
+        "properties" : {
+          "ageBand" : {
+            "type" : "string"
+          },
+          "averageFailureRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "failureRate" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "ageBand", "averageFailureRate", "failureRate" ]
       },
       "FaultGroup" : {
         "type" : "object",
@@ -265,6 +303,34 @@
           }
         },
         "required" : [ "ageBands", "generations", "make", "model", "years" ]
+      },
+      "ModelSummary" : {
+        "type" : "object",
+        "properties" : {
+          "ageBands" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgeBandRate"
+            }
+          },
+          "inspectionResults" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "make" : {
+            "type" : "string"
+          },
+          "makeSlug" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "modelSlug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "ageBands", "inspectionResults", "make", "makeSlug", "model", "modelSlug" ]
       },
       "OverallComparison" : {
         "type" : "object",
