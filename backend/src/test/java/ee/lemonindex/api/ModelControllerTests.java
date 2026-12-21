@@ -41,7 +41,7 @@ class ModelControllerTests {
 		List<FaultSubgroup> brakeSubgroups = List.of(parkingBrake);
 		FaultGroup brakes = new FaultGroup("1", 45, 640, 0.07, 0.058, 0.051, 0.094, brakeSubgroups);
 		List<FaultGroup> faultGroups = List.of(brakes);
-		ModelFailureRates corolla = new ModelFailureRates("TOYOTA", "COROLLA", years, ageBands, overall,
+		ModelFailureRates corolla = new ModelFailureRates("Toyota", "Corolla", years, ageBands, overall,
 				faultGroups);
 		Optional<ModelFailureRates> found = Optional.of(corolla);
 		given(failureRates.forModel("toyota", "corolla")).willReturn(found);
@@ -51,8 +51,8 @@ class ModelControllerTests {
 		assertThat(result).hasStatusOk();
 		assertThat(result).bodyJson().isStrictlyEqualTo("""
 				{
-				  "make": "TOYOTA",
-				  "model": "COROLLA",
+				  "make": "Toyota",
+				  "model": "Corolla",
 				  "years": [2024, 2025],
 				  "ageBands": [
 				    {
@@ -104,7 +104,7 @@ class ModelControllerTests {
 	void leavesOutTheOverallComparisonAndFaultGroupsWhenNoAgeBandIsShown() {
 		List<AgeBandFailureRate> noAgeBands = List.of();
 		List<Integer> years = List.of(2025);
-		ModelFailureRates saab = new ModelFailureRates("SAAB", "9-5", years, noAgeBands, null, null);
+		ModelFailureRates saab = new ModelFailureRates("Saab", "9-5", years, noAgeBands, null, null);
 		Optional<ModelFailureRates> found = Optional.of(saab);
 		given(failureRates.forModel("saab", "9-5")).willReturn(found);
 
@@ -113,7 +113,7 @@ class ModelControllerTests {
 		assertThat(result).hasStatusOk();
 		assertThat(result).bodyJson().isStrictlyEqualTo("""
 				{
-				  "make": "SAAB",
+				  "make": "Saab",
 				  "model": "9-5",
 				  "years": [2025],
 				  "ageBands": []

@@ -15,8 +15,11 @@ public class FailureRates {
 
 	private final JdbcClient jdbcClient;
 
-	FailureRates(JdbcClient jdbcClient) {
+	private final ModelFamilies modelFamilies;
+
+	FailureRates(JdbcClient jdbcClient, ModelFamilies modelFamilies) {
 		this.jdbcClient = jdbcClient;
+		this.modelFamilies = modelFamilies;
 	}
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -36,8 +39,10 @@ public class FailureRates {
 		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, familySlug, years, ageBands, modelCounts,
 				allCounts);
 		Spelling spelling = mostCommonSpelling.get();
-		String make = spelling.make();
-		String model = spelling.model();
+		String rawMake = spelling.make();
+		String family = spelling.family();
+		String make = DisplayName.of(rawMake);
+		String model = modelFamilies.displayName(rawMake, family);
 		OverallComparison overallOrNull = overall.orElse(null);
 		List<FaultGroup> faultGroupsOrNull = faultGroups.orElse(null);
 		ModelFailureRates failureRates = new ModelFailureRates(make, model, years, ageBands, overallOrNull,
@@ -78,11 +83,11 @@ public class FailureRates {
 
 	private List<Spelling> spellings(String makeSlug, String familySlug, List<Integer> years) {
 		return jdbcClient.sql("""
-				select make, model, sum(vehicles) as vehicles
+				select make, family, sum(vehicles) as vehicles
 				from failure_count
 				where make_slug = :makeSlug and family_slug = :familySlug and inspection_year in (:years)
-				group by make, model
-				order by make, model
+				group by make, family
+				order by make, family
 				""")
 			.param("makeSlug", makeSlug)
 			.param("familySlug", familySlug)

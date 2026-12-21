@@ -110,7 +110,7 @@ class FailureRatesTests {
 
 		List<Integer> years = List.of(lastYear);
 		List<AgeBandFailureRate> noAgeBands = List.of();
-		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "520D", years, noAgeBands, null, null);
+		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "5 Series", years, noAgeBands, null, null);
 		assertThat(bmw).contains(withoutAgeBands);
 	}
 
@@ -146,6 +146,25 @@ class FailureRatesTests {
 	}
 
 	@Test
+	void namesTheMakeAndModelByTheDisplayNamesOfTheFamily() {
+		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 100, 10);
+
+		ModelFailureRates passat = failureRates.forModel("volkswagen", "passat").orElseThrow();
+
+		assertThat(passat.make()).isEqualTo("Volkswagen");
+		assertThat(passat.model()).isEqualTo("Passat");
+	}
+
+	@Test
+	void namesTheModelByTheListedDisplayName() {
+		insert("HYUNDAI", "I30 CW", lastYear, 8, 100, 10);
+
+		ModelFailureRates i30 = failureRates.forModel("hyundai", "i30").orElseThrow();
+
+		assertThat(i30.model()).isEqualTo("i30");
+	}
+
+	@Test
 	void namesTheModelAfterItsMostCommonSpelling() {
 		insert("RENAULT", "ARKANA / MEGANE CONQUEST", lastYear, 4, 18, 1);
 		insert("RENAULT", "ARKANA / MEGANE CONQUEST (*)", lastYear, 4, 47, 3);
@@ -155,7 +174,7 @@ class FailureRatesTests {
 		ModelFailureRates arkana = failureRates.forModel("renault", "arkana-megane-conquest").orElseThrow();
 
 		String model = arkana.model();
-		assertThat(model).isEqualTo("ARKANA / MEGANE CONQUEST");
+		assertThat(model).isEqualTo("Arkana / Megane Conquest");
 	}
 
 	@Test

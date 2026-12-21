@@ -1,4 +1,4 @@
 package ee.lemonindex.statistics;
 
-record Spelling(String make, String model, long vehicles) {
+record Spelling(String make, String family, long vehicles) {
 }
