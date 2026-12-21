@@ -69,4 +69,22 @@ class GenerationsTests {
 		assertThat(niva).isEmpty();
 	}
 
+	@Test
+	void readsTheGenerationsOfTheFamiliesAddedAfterTheNameMerges() throws IOException {
+		Generations generations = new Generations();
+
+		List<Generation> transit = generations.of("FORD", "TRANSIT");
+
+		assertThat(transit).extracting(Generation::code).containsExactly("Mk1", "VE6", "V184", "V363");
+	}
+
+	@Test
+	void readsTheGenerationsOfTheMiniCooper() throws IOException {
+		Generations generations = new Generations();
+
+		List<Generation> cooper = generations.of("MINI", "COOPER");
+
+		assertThat(cooper).extracting(Generation::code).containsExactly("R50", "R56", "F56", "F66");
+	}
+
 }
