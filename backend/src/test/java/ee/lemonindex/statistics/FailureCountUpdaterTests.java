@@ -60,14 +60,25 @@ class FailureCountUpdaterTests {
 	}
 
 	@Test
-	void savesTheSlugsOfMakeAndModel() throws IOException {
-		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2012", "TOYOTA", "COROLLA VERSO"));
+	void savesTheFamilyOfTheModelAndTheSlugs() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2012", "VOLKSWAGEN", "PASSAT VARIANT"));
 
 		importer.importFile(file);
 
-		List<SlugRow> slugs = allSlugs();
-		SlugRow corollaVerso = new SlugRow("TOYOTA", "COROLLA VERSO", "toyota", "corolla-verso");
-		assertThat(slugs).containsExactly(corollaVerso);
+		List<FamilyRow> families = allFamilies();
+		FamilyRow passat = new FamilyRow("VOLKSWAGEN", "PASSAT VARIANT", "PASSAT", "volkswagen", "passat");
+		assertThat(families).containsExactly(passat);
+	}
+
+	@Test
+	void savesTheFamilyFromTheExceptions() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2012", "OPEL", "ZAFIRA TOURER"));
+
+		importer.importFile(file);
+
+		List<FamilyRow> families = allFamilies();
+		FamilyRow zafira = new FamilyRow("OPEL", "ZAFIRA TOURER", "ZAFIRA", "opel", "zafira");
+		assertThat(families).containsExactly(zafira);
 	}
 
 	@Test
@@ -205,9 +216,9 @@ class FailureCountUpdaterTests {
 		return jdbcClient.sql("select * from failure_count").query(FailureCountRow.class).list();
 	}
 
-	List<SlugRow> allSlugs() {
-		return jdbcClient.sql("select make, model, make_slug, model_slug from failure_count")
-			.query(SlugRow.class)
+	List<FamilyRow> allFamilies() {
+		return jdbcClient.sql("select make, model, family, make_slug, family_slug from failure_count")
+			.query(FamilyRow.class)
 			.list();
 	}
 
@@ -215,7 +226,7 @@ class FailureCountUpdaterTests {
 			int failedVehicles) {
 	}
 
-	record SlugRow(String make, String model, String makeSlug, String modelSlug) {
+	record FamilyRow(String make, String model, String family, String makeSlug, String familySlug) {
 	}
 
 }

@@ -26,6 +26,9 @@ class FailureRatesTests {
 	@Autowired
 	JdbcClient jdbcClient;
 
+	@Autowired
+	ModelFamilies modelFamilies;
+
 	int currentYear = Year.now().getValue();
 
 	int lastYear = currentYear - 1;
@@ -103,7 +106,7 @@ class FailureRatesTests {
 		insert("BMW", "520D", lastYear, 4, 65, 2);
 		insert("BMW", "520D", lastYear, 10, 99, 9);
 
-		Optional<ModelFailureRates> bmw = failureRates.forModel("bmw", "520d");
+		Optional<ModelFailureRates> bmw = failureRates.forModel("bmw", "5-series");
 
 		List<Integer> years = List.of(lastYear);
 		List<AgeBandFailureRate> noAgeBands = List.of();
@@ -121,13 +124,22 @@ class FailureRatesTests {
 	}
 
 	@Test
-	void poolsSpellingsWithTheSameSlugs() {
-		insert("AUDI", "A5 COUPE", lastYear, 8, 90, 9);
-		insert("AUDI", "A5 COUPÉ", lastYear, 8, 10, 1);
+	void returnsNothingForTheSlugOfARawSpelling() {
+		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 100, 10);
 
-		ModelFailureRates a5Coupe = failureRates.forModel("audi", "a5-coupe").orElseThrow();
+		Optional<ModelFailureRates> passatVariant = failureRates.forModel("volkswagen", "passat-variant");
 
-		List<AgeBandFailureRate> ageBands = a5Coupe.ageBands();
+		assertThat(passatVariant).isEmpty();
+	}
+
+	@Test
+	void poolsTheSpellingsOfAFamily() {
+		insert("VOLKSWAGEN", "PASSAT", lastYear, 8, 90, 9);
+		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 10, 1);
+
+		ModelFailureRates passat = failureRates.forModel("volkswagen", "passat").orElseThrow();
+
+		List<AgeBandFailureRate> ageBands = passat.ageBands();
 		assertThat(ageBands)
 			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
 			.containsExactly(tuple("8-9", 100L, 10L));
@@ -253,9 +265,9 @@ class FailureRatesTests {
 		insertFault("AUDI", "A5 COUPE", lastYear, 8, "6", 4);
 		insertFault("AUDI", "A5 COUPÉ", lastYear, 8, "6", 1);
 
-		ModelFailureRates a5Coupe = failureRates.forModel("audi", "a5-coupe").orElseThrow();
+		ModelFailureRates a5 = failureRates.forModel("audi", "a5").orElseThrow();
 
-		FaultGroup body = a5Coupe.faultGroups().getFirst();
+		FaultGroup body = a5.faultGroups().getFirst();
 		assertThat(body.code()).isEqualTo("6");
 		assertThat(body.vehiclesWithFault()).isEqualTo(5L);
 	}
@@ -265,25 +277,27 @@ class FailureRatesTests {
 		insert("BMW", "520D", lastYear, 10, 99, 9);
 		insertFault("BMW", "520D", lastYear, 10, "1", 3);
 
-		ModelFailureRates bmw = failureRates.forModel("bmw", "520d").orElseThrow();
+		ModelFailureRates bmw = failureRates.forModel("bmw", "5-series").orElseThrow();
 
 		assertThat(bmw.faultGroups()).isNull();
 	}
 
 	void insertFault(String make, String model, int inspectionYear, int vehicleAge, String code,
 			int vehiclesWithFault) {
+		String family = modelFamilies.familyOf(make, model);
 		String makeSlug = Slug.of(make);
-		String modelSlug = Slug.of(model);
+		String familySlug = Slug.of(family);
 		jdbcClient.sql("""
-				insert into fault_count (make, model, make_slug, model_slug, inspection_year, vehicle_age, code,
-					vehicles_with_fault)
-				values (:make, :model, :makeSlug, :modelSlug, :inspectionYear, :vehicleAge, :code,
-					:vehiclesWithFault)
+				insert into fault_count (make, model, family, make_slug, family_slug, inspection_year,
+					vehicle_age, code, vehicles_with_fault)
+				values (:make, :model, :family, :makeSlug, :familySlug, :inspectionYear,
+					:vehicleAge, :code, :vehiclesWithFault)
 				""")
 			.param("make", make)
 			.param("model", model)
+			.param("family", family)
 			.param("makeSlug", makeSlug)
-			.param("modelSlug", modelSlug)
+			.param("familySlug", familySlug)
 			.param("inspectionYear", inspectionYear)
 			.param("vehicleAge", vehicleAge)
 			.param("code", code)
@@ -292,18 +306,20 @@ class FailureRatesTests {
 	}
 
 	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {
+		String family = modelFamilies.familyOf(make, model);
 		String makeSlug = Slug.of(make);
-		String modelSlug = Slug.of(model);
+		String familySlug = Slug.of(family);
 		jdbcClient.sql("""
-				insert into failure_count (make, model, make_slug, model_slug, inspection_year, vehicle_age,
-					vehicles, failed_vehicles)
-				values (:make, :model, :makeSlug, :modelSlug, :inspectionYear, :vehicleAge,
-					:vehicles, :failedVehicles)
+				insert into failure_count (make, model, family, make_slug, family_slug, inspection_year,
+					vehicle_age, vehicles, failed_vehicles)
+				values (:make, :model, :family, :makeSlug, :familySlug, :inspectionYear,
+					:vehicleAge, :vehicles, :failedVehicles)
 				""")
 			.param("make", make)
 			.param("model", model)
+			.param("family", family)
 			.param("makeSlug", makeSlug)
-			.param("modelSlug", modelSlug)
+			.param("familySlug", familySlug)
 			.param("inspectionYear", inspectionYear)
 			.param("vehicleAge", vehicleAge)
 			.param("vehicles", vehicles)
