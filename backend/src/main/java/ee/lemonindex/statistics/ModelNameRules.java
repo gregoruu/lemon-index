@@ -48,7 +48,7 @@ class ModelNameRules {
 
 	private static Optional<String> mercedes(String model) {
 		for (String mercedesClass : mercedesClasses()) {
-			Pattern classPrefix = Pattern.compile("^" + mercedesClass + "(\\s|-|\\d|$)");
+			Pattern classPrefix = Pattern.compile("(?U)^" + mercedesClass + "(\\s|-|\\d|$)");
 			if (classPrefix.matcher(model).find()) {
 				return Optional.of(mercedesClass + "-CLASS");
 			}
@@ -57,7 +57,7 @@ class ModelNameRules {
 	}
 
 	private static Optional<String> lexus(String model) {
-		Matcher series = Pattern.compile("^([A-Z]{2,3})\\s?\\d{3}").matcher(model);
+		Matcher series = Pattern.compile("(?U)^([A-Z]{2,3})\\s?\\d{3}").matcher(model);
 		if (series.find()) {
 			return Optional.of(series.group(1));
 		}
@@ -81,7 +81,7 @@ class ModelNameRules {
 	}
 
 	private static String[] wordsOf(String model) {
-		return model.split("\\s+");
+		return model.split("(?U)\\s+");
 	}
 
 	private static String general(String model) {

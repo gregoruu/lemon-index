@@ -154,6 +154,13 @@ class ModelNameRulesTests {
 	}
 
 	@Test
+	void splitsWordsAtANoBreakSpace() {
+		String family = ModelNameRules.familyOf("VOLKSWAGEN", "PASSAT\u00A0VARIANT");
+
+		assertThat(family).isEqualTo("PASSAT");
+	}
+
+	@Test
 	void dropsABodyWord() {
 		String family = ModelNameRules.familyOf("VOLKSWAGEN", "PASSAT VARIANT");
 
