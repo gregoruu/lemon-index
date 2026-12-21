@@ -189,9 +189,9 @@ class FailureRatesTests {
 
 	@Test
 	void comparesEachInspectionYearWithTheAverageCarOfThatYear() {
-		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+		insert("TOYOTA", "COROLLA", lastYear, 8, 300, 30);
 		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 100, 10);
-		insert("VOLVO", "S60", lastYear, 8, 900, 290);
+		insert("VOLVO", "S60", lastYear, 8, 700, 270);
 		insert("VOLVO", "S60", twoYearsAgo, 8, 900, 90);
 		insert("VOLVO", "S60", currentYear, 8, 400, 400);
 
@@ -199,7 +199,7 @@ class FailureRatesTests {
 
 		assertThat(corolla.ageBands()).hasSize(1);
 		AgeBandFailureRate eightToNine = corolla.ageBands().getFirst();
-		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.2, within(1e-6));
+		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.25, within(1e-6));
 	}
 
 	@Test
