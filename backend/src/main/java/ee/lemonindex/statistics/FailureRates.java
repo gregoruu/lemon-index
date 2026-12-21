@@ -60,15 +60,20 @@ public class FailureRates {
 	}
 
 	private Optional<Generation> generationOf(Spelling spelling, String generationSlug) {
-		String rawMake = spelling.make();
-		String family = spelling.family();
-		List<Generation> familyGenerations = generations.of(rawMake, family);
+		List<Generation> familyGenerations = familyGenerations(spelling);
 		for (Generation generation : familyGenerations) {
 			if (generation.slug().equals(generationSlug)) {
 				return Optional.of(generation);
 			}
 		}
 		return Optional.empty();
+	}
+
+	private List<Generation> familyGenerations(Spelling spelling) {
+		String rawMake = spelling.make();
+		String family = spelling.family();
+		String make = modelFamilies.canonicalMake(rawMake);
+		return generations.of(make, family);
 	}
 
 	private ModelFailureRates failureRates(String makeSlug, String familySlug, List<Integer> years, Spelling spelling,
@@ -84,7 +89,7 @@ public class FailureRates {
 		String family = spelling.family();
 		String make = modelFamilies.makeDisplayName(rawMake);
 		String model = modelFamilies.displayName(rawMake, family);
-		List<Generation> familyGenerations = generations.of(rawMake, family);
+		List<Generation> familyGenerations = familyGenerations(spelling);
 		OverallComparison overallOrNull = overall.orElse(null);
 		List<FaultGroup> faultGroupsOrNull = faultGroups.orElse(null);
 		return new ModelFailureRates(make, model, years, ageBands, overallOrNull, faultGroupsOrNull, familyGenerations,

@@ -449,6 +449,24 @@ class FailureRatesTests {
 		assertThat(e90.model()).isEqualTo("3 Series");
 	}
 
+	@Test
+	void findsTheGenerationsByTheCanonicalMake() {
+		insert("MERCEDES-AMG", "E 220 CDI", lastYear, lastYear - 2010, 100, 10);
+
+		ModelFailureRates eClass = failureRates.forModel("mercedes-benz", "e-class").orElseThrow();
+
+		assertThat(eClass.generations()).extracting(Generation::code).contains("W211", "W212");
+	}
+
+	@Test
+	void findsAGenerationByTheCanonicalMake() {
+		insert("MERCEDES-AMG", "E 220 CDI", lastYear, lastYear - 2010, 100, 10);
+
+		Optional<ModelFailureRates> w212 = failureRates.forGeneration("mercedes-benz", "e-class", "w212");
+
+		assertThat(w212).isPresent();
+	}
+
 	void insertFault(String make, String model, int inspectionYear, int vehicleAge, String code,
 			int vehiclesWithFault) {
 		String family = modelFamilies.familyOf(make, model);
