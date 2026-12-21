@@ -14,15 +14,19 @@ import ee.lemonindex.inspection.InspectionImporter;
 import ee.lemonindex.inspection.PeriodicInspections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
+@ExtendWith(OutputCaptureExtension.class)
 class FailureCountUpdaterTests {
 
 	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
@@ -79,6 +83,30 @@ class FailureCountUpdaterTests {
 		List<FamilyRow> families = allFamilies();
 		FamilyRow zafira = new FamilyRow("OPEL", "ZAFIRA TOURER", "ZAFIRA", "opel", "zafira");
 		assertThat(families).containsExactly(zafira);
+	}
+
+	@Test
+	void logsTheNamesWithoutAFamilyLargestFirst(CapturedOutput output) throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "HYUNDAI", "COUPE"),
+				row("2025-03", "KORRALINE", "KORRAS", "2", "2010", "AUDI", "COUPE"),
+				row("2025-04", "KORRALINE", "KORRAS", "3", "2012", "AUDI", "COUPE"));
+
+		importer.importFile(file);
+
+		assertThat(output.getOut()).containsSubsequence("No family for AUDI COUPE in 2025, vehicles: 2",
+				"No family for HYUNDAI COUPE in 2025, vehicles: 1");
+	}
+
+	@Test
+	void doesNotLogANameWithAFamily(CapturedOutput output) throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLKSWAGEN", "KOMBI"),
+				row("2025-04", "KORRALINE", "KORRAS", "2", "2012", "VOLKSWAGEN", "PASSAT VARIANT"));
+
+		importer.importFile(file);
+
+		assertThat(output.getOut()).doesNotContain("No family for");
 	}
 
 	@Test
