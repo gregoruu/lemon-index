@@ -1,0 +1,12 @@
+delete from failure_count;
+delete from fault_count;
+drop index failure_count_slugs;
+drop index fault_count_slugs;
+alter table failure_count drop column model_slug;
+alter table fault_count drop column model_slug;
+alter table failure_count add column family text not null;
+alter table failure_count add column family_slug text not null;
+alter table fault_count add column family text not null;
+alter table fault_count add column family_slug text not null;
+create index failure_count_slugs on failure_count (make_slug, family_slug);
+create index fault_count_slugs on fault_count (make_slug, family_slug);

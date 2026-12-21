@@ -17,9 +17,13 @@ class FaultCountUpdater {
 
 	private final JdbcClient jdbcClient;
 
-	FaultCountUpdater(PeriodicInspections periodicInspections, JdbcClient jdbcClient) {
+	private final ModelFamilies modelFamilies;
+
+	FaultCountUpdater(PeriodicInspections periodicInspections, JdbcClient jdbcClient,
+			ModelFamilies modelFamilies) {
 		this.periodicInspections = periodicInspections;
 		this.jdbcClient = jdbcClient;
+		this.modelFamilies = modelFamilies;
 	}
 
 	@EventListener
@@ -49,10 +53,10 @@ class FaultCountUpdater {
 			return;
 		}
 		JdbcClient.BatchSpec batch = jdbcClient.sql("""
-				insert into fault_count (make, model, make_slug, model_slug, inspection_year, vehicle_age, code,
-					vehicles_with_fault)
-				values (:make, :model, :makeSlug, :modelSlug, :inspectionYear, :vehicleAge, :code,
-					:vehiclesWithFault)
+				insert into fault_count (make, model, family, make_slug, family_slug, inspection_year,
+					vehicle_age, code, vehicles_with_fault)
+				values (:make, :model, :family, :makeSlug, :familySlug, :inspectionYear,
+					:vehicleAge, :code, :vehiclesWithFault)
 				""").batch();
 		for (Map.Entry<ModelAgeCode, Integer> modelAgeCodeCount : counts.entrySet()) {
 			ModelAgeCode modelAgeCode = modelAgeCodeCount.getKey();
@@ -66,12 +70,15 @@ class FaultCountUpdater {
 			int vehiclesWithFault) {
 		String make = modelAgeCode.make();
 		String model = modelAgeCode.model();
-		String makeSlug = Slug.of(make);
-		String modelSlug = Slug.of(model);
+		String family = modelFamilies.familyOf(make, model);
+		String canonicalMake = modelFamilies.canonicalMake(make);
+		String makeSlug = Slug.of(canonicalMake);
+		String familySlug = Slug.of(family);
 		entry.param("make", make);
 		entry.param("model", model);
+		entry.param("family", family);
 		entry.param("makeSlug", makeSlug);
-		entry.param("modelSlug", modelSlug);
+		entry.param("familySlug", familySlug);
 		entry.param("inspectionYear", year);
 		entry.param("vehicleAge", modelAgeCode.vehicleAge());
 		entry.param("code", modelAgeCode.code());

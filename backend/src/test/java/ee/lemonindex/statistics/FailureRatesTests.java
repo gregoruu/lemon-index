@@ -26,6 +26,9 @@ class FailureRatesTests {
 	@Autowired
 	JdbcClient jdbcClient;
 
+	@Autowired
+	ModelFamilies modelFamilies;
+
 	int currentYear = Year.now().getValue();
 
 	int lastYear = currentYear - 1;
@@ -103,11 +106,11 @@ class FailureRatesTests {
 		insert("BMW", "520D", lastYear, 4, 65, 2);
 		insert("BMW", "520D", lastYear, 10, 99, 9);
 
-		Optional<ModelFailureRates> bmw = failureRates.forModel("bmw", "520d");
+		Optional<ModelFailureRates> bmw = failureRates.forModel("bmw", "5-series");
 
 		List<Integer> years = List.of(lastYear);
 		List<AgeBandFailureRate> noAgeBands = List.of();
-		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "520D", years, noAgeBands, null, null);
+		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "5 Series", years, noAgeBands, null, null);
 		assertThat(bmw).contains(withoutAgeBands);
 	}
 
@@ -121,16 +124,75 @@ class FailureRatesTests {
 	}
 
 	@Test
-	void poolsSpellingsWithTheSameSlugs() {
-		insert("AUDI", "A5 COUPE", lastYear, 8, 90, 9);
-		insert("AUDI", "A5 COUPÉ", lastYear, 8, 10, 1);
+	void returnsNothingForTheSlugOfARawSpelling() {
+		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 100, 10);
 
-		ModelFailureRates a5Coupe = failureRates.forModel("audi", "a5-coupe").orElseThrow();
+		Optional<ModelFailureRates> passatVariant = failureRates.forModel("volkswagen", "passat-variant");
 
-		List<AgeBandFailureRate> ageBands = a5Coupe.ageBands();
+		assertThat(passatVariant).isEmpty();
+	}
+
+	@Test
+	void poolsTheSpellingsOfAFamily() {
+		insert("VOLKSWAGEN", "PASSAT", lastYear, 8, 90, 9);
+		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 10, 1);
+
+		ModelFailureRates passat = failureRates.forModel("volkswagen", "passat").orElseThrow();
+
+		List<AgeBandFailureRate> ageBands = passat.ageBands();
 		assertThat(ageBands)
 			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
 			.containsExactly(tuple("8-9", 100L, 10L));
+	}
+
+	@Test
+	void namesTheMakeAndModelByTheDisplayNamesOfTheFamily() {
+		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 100, 10);
+
+		ModelFailureRates passat = failureRates.forModel("volkswagen", "passat").orElseThrow();
+
+		assertThat(passat.make()).isEqualTo("Volkswagen");
+		assertThat(passat.model()).isEqualTo("Passat");
+	}
+
+	@Test
+	void namesTheModelByTheListedDisplayName() {
+		insert("HYUNDAI", "I30 CW", lastYear, 8, 100, 10);
+
+		ModelFailureRates i30 = failureRates.forModel("hyundai", "i30").orElseThrow();
+
+		assertThat(i30.model()).isEqualTo("i30");
+	}
+
+	@Test
+	void poolsTheSpellingsOfAMake() {
+		insert("TESLA MOTORS", "MODEL S", lastYear, 8, 60, 6);
+		insert("TESLA", "MODEL S", lastYear, 8, 40, 4);
+
+		ModelFailureRates modelS = failureRates.forModel("tesla", "model-s").orElseThrow();
+
+		assertThat(modelS.make()).isEqualTo("Tesla");
+		assertThat(modelS.ageBands())
+			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
+			.containsExactly(tuple("8-9", 100L, 10L));
+	}
+
+	@Test
+	void namesTheMakeByTheListedDisplayName() {
+		insert("KIA", "SPORTAGE", lastYear, 8, 100, 10);
+
+		ModelFailureRates sportage = failureRates.forModel("kia", "sportage").orElseThrow();
+
+		assertThat(sportage.make()).isEqualTo("Kia");
+	}
+
+	@Test
+	void findsABmwIUnderBmw() {
+		insert("BMW I", "I3", lastYear, 8, 100, 10);
+
+		ModelFailureRates i3 = failureRates.forModel("bmw", "i3").orElseThrow();
+
+		assertThat(i3.make()).isEqualTo("BMW");
 	}
 
 	@Test
@@ -143,7 +205,7 @@ class FailureRatesTests {
 		ModelFailureRates arkana = failureRates.forModel("renault", "arkana-megane-conquest").orElseThrow();
 
 		String model = arkana.model();
-		assertThat(model).isEqualTo("ARKANA / MEGANE CONQUEST");
+		assertThat(model).isEqualTo("Arkana / Megane Conquest");
 	}
 
 	@Test
@@ -253,9 +315,9 @@ class FailureRatesTests {
 		insertFault("AUDI", "A5 COUPE", lastYear, 8, "6", 4);
 		insertFault("AUDI", "A5 COUPÉ", lastYear, 8, "6", 1);
 
-		ModelFailureRates a5Coupe = failureRates.forModel("audi", "a5-coupe").orElseThrow();
+		ModelFailureRates a5 = failureRates.forModel("audi", "a5").orElseThrow();
 
-		FaultGroup body = a5Coupe.faultGroups().getFirst();
+		FaultGroup body = a5.faultGroups().getFirst();
 		assertThat(body.code()).isEqualTo("6");
 		assertThat(body.vehiclesWithFault()).isEqualTo(5L);
 	}
@@ -265,25 +327,28 @@ class FailureRatesTests {
 		insert("BMW", "520D", lastYear, 10, 99, 9);
 		insertFault("BMW", "520D", lastYear, 10, "1", 3);
 
-		ModelFailureRates bmw = failureRates.forModel("bmw", "520d").orElseThrow();
+		ModelFailureRates bmw = failureRates.forModel("bmw", "5-series").orElseThrow();
 
 		assertThat(bmw.faultGroups()).isNull();
 	}
 
 	void insertFault(String make, String model, int inspectionYear, int vehicleAge, String code,
 			int vehiclesWithFault) {
-		String makeSlug = Slug.of(make);
-		String modelSlug = Slug.of(model);
+		String family = modelFamilies.familyOf(make, model);
+		String canonicalMake = modelFamilies.canonicalMake(make);
+		String makeSlug = Slug.of(canonicalMake);
+		String familySlug = Slug.of(family);
 		jdbcClient.sql("""
-				insert into fault_count (make, model, make_slug, model_slug, inspection_year, vehicle_age, code,
-					vehicles_with_fault)
-				values (:make, :model, :makeSlug, :modelSlug, :inspectionYear, :vehicleAge, :code,
-					:vehiclesWithFault)
+				insert into fault_count (make, model, family, make_slug, family_slug, inspection_year,
+					vehicle_age, code, vehicles_with_fault)
+				values (:make, :model, :family, :makeSlug, :familySlug, :inspectionYear,
+					:vehicleAge, :code, :vehiclesWithFault)
 				""")
 			.param("make", make)
 			.param("model", model)
+			.param("family", family)
 			.param("makeSlug", makeSlug)
-			.param("modelSlug", modelSlug)
+			.param("familySlug", familySlug)
 			.param("inspectionYear", inspectionYear)
 			.param("vehicleAge", vehicleAge)
 			.param("code", code)
@@ -292,18 +357,21 @@ class FailureRatesTests {
 	}
 
 	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {
-		String makeSlug = Slug.of(make);
-		String modelSlug = Slug.of(model);
+		String family = modelFamilies.familyOf(make, model);
+		String canonicalMake = modelFamilies.canonicalMake(make);
+		String makeSlug = Slug.of(canonicalMake);
+		String familySlug = Slug.of(family);
 		jdbcClient.sql("""
-				insert into failure_count (make, model, make_slug, model_slug, inspection_year, vehicle_age,
-					vehicles, failed_vehicles)
-				values (:make, :model, :makeSlug, :modelSlug, :inspectionYear, :vehicleAge,
-					:vehicles, :failedVehicles)
+				insert into failure_count (make, model, family, make_slug, family_slug, inspection_year,
+					vehicle_age, vehicles, failed_vehicles)
+				values (:make, :model, :family, :makeSlug, :familySlug, :inspectionYear,
+					:vehicleAge, :vehicles, :failedVehicles)
 				""")
 			.param("make", make)
 			.param("model", model)
+			.param("family", family)
 			.param("makeSlug", makeSlug)
-			.param("modelSlug", modelSlug)
+			.param("familySlug", familySlug)
 			.param("inspectionYear", inspectionYear)
 			.param("vehicleAge", vehicleAge)
 			.param("vehicles", vehicles)

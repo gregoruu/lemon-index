@@ -14,15 +14,19 @@ import ee.lemonindex.inspection.InspectionImporter;
 import ee.lemonindex.inspection.PeriodicInspections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
+@ExtendWith(OutputCaptureExtension.class)
 class FailureCountUpdaterTests {
 
 	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
@@ -60,14 +64,60 @@ class FailureCountUpdaterTests {
 	}
 
 	@Test
-	void savesTheSlugsOfMakeAndModel() throws IOException {
-		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2012", "TOYOTA", "COROLLA VERSO"));
+	void savesTheFamilyOfTheModelAndTheSlugs() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2012", "VOLKSWAGEN", "PASSAT VARIANT"));
 
 		importer.importFile(file);
 
-		List<SlugRow> slugs = allSlugs();
-		SlugRow corollaVerso = new SlugRow("TOYOTA", "COROLLA VERSO", "toyota", "corolla-verso");
-		assertThat(slugs).containsExactly(corollaVerso);
+		List<FamilyRow> families = allFamilies();
+		FamilyRow passat = new FamilyRow("VOLKSWAGEN", "PASSAT VARIANT", "PASSAT", "volkswagen", "passat");
+		assertThat(families).containsExactly(passat);
+	}
+
+	@Test
+	void savesTheSlugOfTheCanonicalMake() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2018", "TESLA MOTORS", "MODEL S"));
+
+		importer.importFile(file);
+
+		List<FamilyRow> families = allFamilies();
+		FamilyRow modelS = new FamilyRow("TESLA MOTORS", "MODEL S", "MODEL S", "tesla", "model-s");
+		assertThat(families).containsExactly(modelS);
+	}
+
+	@Test
+	void savesTheFamilyFromTheExceptions() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2012", "OPEL", "ZAFIRA TOURER"));
+
+		importer.importFile(file);
+
+		List<FamilyRow> families = allFamilies();
+		FamilyRow zafira = new FamilyRow("OPEL", "ZAFIRA TOURER", "ZAFIRA", "opel", "zafira");
+		assertThat(families).containsExactly(zafira);
+	}
+
+	@Test
+	void logsTheNamesWithoutAFamilyLargestFirst(CapturedOutput output) throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "HYUNDAI", "COUPE"),
+				row("2025-03", "KORRALINE", "KORRAS", "2", "2010", "AUDI", "COUPE"),
+				row("2025-04", "KORRALINE", "KORRAS", "3", "2012", "AUDI", "COUPE"));
+
+		importer.importFile(file);
+
+		assertThat(output.getOut()).containsSubsequence("No family for AUDI COUPE in 2025, vehicles: 2",
+				"No family for HYUNDAI COUPE in 2025, vehicles: 1");
+	}
+
+	@Test
+	void doesNotLogANameWithAFamily(CapturedOutput output) throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLKSWAGEN", "KOMBI"),
+				row("2025-04", "KORRALINE", "KORRAS", "2", "2012", "VOLKSWAGEN", "PASSAT VARIANT"));
+
+		importer.importFile(file);
+
+		assertThat(output.getOut()).doesNotContain("No family for");
 	}
 
 	@Test
@@ -205,9 +255,9 @@ class FailureCountUpdaterTests {
 		return jdbcClient.sql("select * from failure_count").query(FailureCountRow.class).list();
 	}
 
-	List<SlugRow> allSlugs() {
-		return jdbcClient.sql("select make, model, make_slug, model_slug from failure_count")
-			.query(SlugRow.class)
+	List<FamilyRow> allFamilies() {
+		return jdbcClient.sql("select make, model, family, make_slug, family_slug from failure_count")
+			.query(FamilyRow.class)
 			.list();
 	}
 
@@ -215,7 +265,7 @@ class FailureCountUpdaterTests {
 			int failedVehicles) {
 	}
 
-	record SlugRow(String make, String model, String makeSlug, String modelSlug) {
+	record FamilyRow(String make, String model, String family, String makeSlug, String familySlug) {
 	}
 
 }
