@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { ModelFailureRates } from "@/lib/api/models";
+import type { Generation, ModelFailureRates } from "@/lib/api/models";
 
 const corollaVerso: ModelFailureRates = {
   make: "TOYOTA",
@@ -430,7 +430,47 @@ const ladaNiva: ModelFailureRates = {
   ],
 };
 
+const e90: Generation = {
+  code: "E90",
+  slug: "e90",
+  fromYear: 2005,
+  toYear: 2011,
+  source: "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)",
+};
+
+const g20: Generation = {
+  code: "G20",
+  slug: "g20",
+  fromYear: 2019,
+  source: "https://en.wikipedia.org/wiki/BMW_3_Series_(G20)",
+};
+
+const threeSeries: ModelFailureRates = {
+  ...corollaVerso,
+  make: "BMW",
+  model: "3 SERIES",
+  years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  generations: [e90, g20],
+};
+
+const threeSeriesE90: ModelFailureRates = {
+  ...threeSeries,
+  generation: e90,
+};
+
+const threeSeriesG20: ModelFailureRates = {
+  make: "BMW",
+  model: "3 SERIES",
+  years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  ageBands: [],
+  generations: [e90, g20],
+  generation: g20,
+};
+
 const modelsByPath = new Map<string, ModelFailureRates>([
+  ["/api/models/bmw/3-series", threeSeries],
+  ["/api/models/bmw/3-series/e90", threeSeriesE90],
+  ["/api/models/bmw/3-series/g20", threeSeriesG20],
   ["/api/models/lada/niva", ladaNiva],
   ["/api/models/toyota/corolla-verso", corollaVerso],
   ["/api/models/saab/9-3-cabrio", saabNineThreeCabrio],
