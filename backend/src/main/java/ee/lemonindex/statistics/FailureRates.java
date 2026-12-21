@@ -34,7 +34,8 @@ public class FailureRates {
 		List<YearAgeCount> allCounts = allModelCountsByYearAndAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
-		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, modelSlug, years, ageBands, allCounts);
+		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, modelSlug, years, ageBands, modelCounts,
+				allCounts);
 		Spelling spelling = mostCommonSpelling.get();
 		String make = spelling.make();
 		String model = spelling.model();
@@ -46,14 +47,14 @@ public class FailureRates {
 	}
 
 	private Optional<List<FaultGroup>> faultGroups(String makeSlug, String modelSlug, List<Integer> years,
-			List<AgeBandFailureRate> ageBands, List<YearAgeCount> allCounts) {
+			List<AgeBandFailureRate> ageBands, List<YearAgeCount> modelCounts, List<YearAgeCount> allCounts) {
 		if (ageBands.isEmpty()) {
 			return Optional.empty();
 		}
 		List<CodeAgeCount> modelFaultCounts = faultCountsByYearCodeAndAge(makeSlug, modelSlug, years);
 		List<CodeAgeCount> allFaultCounts = allModelFaultCountsByYearCodeAndAge(years);
-		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, modelFaultCounts,
-				allFaultCounts);
+		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, modelCounts, allCounts,
+				modelFaultCounts, allFaultCounts);
 		return Optional.of(faultGroups);
 	}
 
