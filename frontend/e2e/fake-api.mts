@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { Generation, ModelFailureRates } from "@/lib/api/models";
+import type { Generation, ModelFailureRates, ModelSummary } from "@/lib/api/models";
 
 const corollaVerso: ModelFailureRates = {
   make: "Toyota",
@@ -505,8 +505,32 @@ const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/saab/9-3", saabNineThree],
 ]);
 
+function summaryOf(path: string, failureRates: ModelFailureRates): ModelSummary {
+  const [makeSlug, modelSlug] = path.replace("/api/models/", "").split("/");
+  const inspectionResults = failureRates.ageBands.reduce((sum, ageBand) => sum + ageBand.vehicles, 0);
+  const ageBands = failureRates.ageBands.map((ageBand) => ({
+    ageBand: ageBand.ageBand,
+    failureRate: ageBand.failureRate,
+    averageFailureRate: ageBand.averageFailureRate,
+  }));
+  return { make: failureRates.make, model: failureRates.model, makeSlug, modelSlug, inspectionResults, ageBands };
+}
+
+function modelList(): ModelSummary[] {
+  const modelPaths = [...modelsByPath.entries()].filter(([path]) => path.split("/").length === 5);
+  const withAgeBands = modelPaths.filter(([, failureRates]) => failureRates.ageBands.length > 0);
+  const summaries = withAgeBands.map(([path, failureRates]) => summaryOf(path, failureRates));
+  return summaries.sort((left, right) => right.inspectionResults - left.inspectionResults);
+}
+
 function answer(request: IncomingMessage, response: ServerResponse) {
   const path = request.url ?? "";
+  if (path === "/api/models") {
+    const body = JSON.stringify(modelList());
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(body);
+    return;
+  }
   const model = modelsByPath.get(path);
   if (!model) {
     response.writeHead(404);

@@ -3,6 +3,15 @@ export const strings = {
   description:
     "Car reliability based on the periodic inspection data of the Estonian Transport Administration.",
   source: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
+  home: {
+    description:
+      "How often does your car fail the periodic inspection compared with the average car of the same age?",
+    searchLabel: "Search for a car model",
+    open: "Open the model",
+    results: "Models",
+    inspectionResults: " inspection results",
+    noMatch: (query: string) => `No model with enough inspections matches “${query}”.`,
+  },
   failureRateTable: {
     ageBand: "Age (years)",
     failureRate: "Failed",
