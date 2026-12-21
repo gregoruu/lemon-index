@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("leads with the verdict and the chart, with all numbers below", async ({ page }) => {
+test("leads with the description and the chart, with all numbers below", async ({ page }) => {
   const response = await page.goto("/models/toyota/corolla-verso");
 
   const status = response?.status();
@@ -8,11 +8,13 @@ test("leads with the verdict and the chart, with all numbers below", async ({ pa
   await expect(page).toHaveTitle("TOYOTA COROLLA VERSO reliability | Lemon Index");
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("TOYOTA COROLLA VERSO");
-  const verdict = page.getByText(
-    "The TOYOTA COROLLA VERSO fails its periodic inspection 17% less often than the average car of the same age.",
+  const description = page.getByText(
+    "How often the TOYOTA COROLLA VERSO fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
     { exact: true },
   );
-  await expect(verdict).toBeVisible();
+  await expect(description).toBeVisible();
+  const verdict = page.getByText("less often than the average car");
+  await expect(verdict).toHaveCount(0);
   const chart = page.getByRole("application");
   await expect(chart).toBeVisible();
   const modelPoints = page.locator(".model-point");
@@ -175,7 +177,7 @@ test("shows a message instead of the results when no age band has enough cars", 
   await expect(whyCarsFail).toHaveCount(0);
 });
 
-test("shows the results without a verdict when the model has bands but no overall comparison", async ({
+test("shows the results when the model has bands but no overall comparison", async ({
   page,
 }) => {
   const response = await page.goto("/models/lada/niva");
@@ -184,8 +186,6 @@ test("shows the results without a verdict when the model has bands but no overal
   expect(status).toBe(200);
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("LADA NIVA");
-  const verdict = page.getByText("fails its periodic inspection");
-  await expect(verdict).toHaveCount(0);
   const noAgeBands = page.getByText("No age group has at least 100 inspection results yet");
   await expect(noAgeBands).toHaveCount(0);
   const chart = page.getByRole("application");

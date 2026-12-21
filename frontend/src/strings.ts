@@ -38,15 +38,6 @@ export const strings = {
     ) =>
       `${age}: ${failureRate} failed, ${confidenceInterval}. Average car: ${averageFailureRate}. ${vehicles}. ${comparison}.`,
   },
-  verdict: {
-    sentenceStart: (name: string) => `The ${name} fails its periodic inspection`,
-    lessOften: (difference: string) => `${difference} less often`,
-    moreOften: (difference: string) => `${difference} more often`,
-    aboutAsOften: "about as often",
-    thanTheAverageCar: "than the average car of the same age.",
-    asTheAverageCar: "as the average car of the same age.",
-    lessThanOnePercent: "less than 1%",
-  },
   faultGroups: {
     heading: "Why cars fail",
     thisModel: "This model",
@@ -137,6 +128,17 @@ export const strings = {
     allNumbers: "All numbers",
     noAgeBands:
       "No age group has at least 100 inspection results yet, so there are no results to show.",
+    breadcrumb: "Breadcrumb",
+    models: "Models",
+    description: (name: string) =>
+      `How often the ${name} fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.`,
+    inspectionResults: "Inspection results",
+    inspectionYears: "Inspection years",
+    firstRegistered: "First registered",
+    allYears: "all years",
+    fromYear: (year: number) => `from ${year}`,
+    yearRange: (from: number, to: number) => `${from}–${to}`,
+    openYearRange: (from: number) => `${from}–`,
   },
   modelNotFound: {
     heading: "Model not found",
