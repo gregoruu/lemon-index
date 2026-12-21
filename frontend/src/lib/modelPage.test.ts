@@ -2,9 +2,11 @@ import { expect, test } from "vitest";
 import type { AgeBandFailureRate, Generation, ModelFailureRates } from "@/lib/api/models";
 import {
   firstRegistered,
+  generationPath,
   generationYears,
   inspectionResults,
   inspectionYears,
+  modelPath,
   pageName,
 } from "./modelPage";
 
@@ -113,4 +115,16 @@ test("leaves the end open in the tab of the newest generation", () => {
   const years = generationYears(g20);
 
   expect(years).toBe("2019–");
+});
+
+test("gives the address of the model page", () => {
+  const path = modelPath("bmw", "3-series");
+
+  expect(path).toBe("/models/bmw/3-series");
+});
+
+test("gives the address of a generation page", () => {
+  const path = generationPath("bmw", "3-series", "e90");
+
+  expect(path).toBe("/models/bmw/3-series/e90");
 });

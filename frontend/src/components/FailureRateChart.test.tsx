@@ -147,3 +147,29 @@ test("announces the age band that the keyboard makes active", () => {
     "12-13 years old: 13.8% failed, 95% confidence interval: 11.8%–16.0%. Average car: 14.9%. 1,044 inspection results. About average.",
   );
 });
+
+test("draws the model line as a smooth curve", () => {
+  const { container } = render(<FailureRateChart ageBands={ageBands} name="TOYOTA RAV4" />);
+
+  const lines = container.querySelectorAll(".recharts-line-curve");
+  const modelLine = lines[lines.length - 1];
+  const outline = modelLine?.getAttribute("d");
+  expect(outline).toContain("C");
+});
+
+test("draws the average car line as a smooth curve", () => {
+  const { container } = render(<FailureRateChart ageBands={ageBands} name="TOYOTA RAV4" />);
+
+  const lines = container.querySelectorAll(".recharts-line-curve");
+  const averageLine = lines[0];
+  const outline = averageLine?.getAttribute("d");
+  expect(outline).toContain("C");
+});
+
+test("draws the confidence band with smooth edges", () => {
+  const { container } = render(<FailureRateChart ageBands={ageBands} name="TOYOTA RAV4" />);
+
+  const band = container.querySelector(".confidence-band path");
+  const bandOutline = band?.getAttribute("d");
+  expect(bandOutline).toContain("C");
+});

@@ -1,23 +1,23 @@
-import { FailureRateChart } from "@/components/FailureRateChart";
+import { ChartCard } from "@/components/ChartCard";
 import { FailureRateTable } from "@/components/FailureRateTable";
 import { FaultGroups } from "@/components/FaultGroups";
 import { ModelPageHeader } from "@/components/ModelPageHeader";
 import type { ModelFailureRates } from "@/lib/api/models";
-import { pageName } from "@/lib/modelPage";
 import { strings } from "@/strings";
 
-export function ModelPage({ failureRates }: { failureRates: ModelFailureRates }) {
-  const name = pageName(failureRates);
+type ModelPageProps = {
+  failureRates: ModelFailureRates;
+  makeSlug: string;
+  modelSlug: string;
+};
+
+export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps) {
   const { ageBands, faultGroups } = failureRates;
   const hasAgeBands = ageBands.length > 0;
   return (
     <main className="space-y-6">
       <ModelPageHeader failureRates={failureRates} />
-      {hasAgeBands ? (
-        <FailureRateChart ageBands={ageBands} name={name} />
-      ) : (
-        <p>{strings.modelPage.noAgeBands}</p>
-      )}
+      <ChartCard failureRates={failureRates} makeSlug={makeSlug} modelSlug={modelSlug} />
       {hasAgeBands && faultGroups && <FaultGroups faultGroups={faultGroups} />}
       {hasAgeBands && (
         <section className="space-y-4 pt-4">

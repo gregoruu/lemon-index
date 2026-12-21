@@ -123,6 +123,13 @@ export const strings = {
       "8.4": "Other environmental defects",
     } as Record<string, string>,
   },
+  generationTabs: {
+    label: "Generations",
+    allYears: "All years",
+  },
+  chartCard: {
+    generationSource: "Generation years from Wikipedia",
+  },
   modelPage: {
     reliability: "reliability",
     allNumbers: "All numbers",

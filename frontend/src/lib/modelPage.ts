@@ -44,3 +44,11 @@ export function generationYears(generation: Generation): string {
   }
   return texts.yearRange(generation.fromYear, generation.toYear);
 }
+
+export function modelPath(makeSlug: string, modelSlug: string): string {
+  return `/models/${makeSlug}/${modelSlug}`;
+}
+
+export function generationPath(makeSlug: string, modelSlug: string, generationSlug: string): string {
+  return `/models/${makeSlug}/${modelSlug}/${generationSlug}`;
+}
