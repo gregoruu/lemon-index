@@ -148,7 +148,7 @@ class FailureRatesTests {
 	@Test
 	void averagesOverAllModels() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
-		insert("VOLVO", "S60", twoYearsAgo, 9, 390, 80);
+		insert("VOLVO", "S60", lastYear, 8, 390, 80);
 		insert("LADA", "NIVA", lastYear, 8, 10, 10);
 		insert("VOLVO", "S60", lastYear, 12, 500, 500);
 
@@ -187,11 +187,12 @@ class FailureRatesTests {
 	}
 
 	@Test
-	void averagesOnlyOverThePooledYears() {
+	void comparesEachInspectionYearWithTheAverageCarOfThatYear() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
-		insert("VOLVO", "S60", twoYearsAgo, 8, 100, 30);
+		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 100, 10);
+		insert("VOLVO", "S60", lastYear, 8, 900, 290);
+		insert("VOLVO", "S60", twoYearsAgo, 8, 900, 90);
 		insert("VOLVO", "S60", currentYear, 8, 400, 400);
-		insert("VOLVO", "S60", threeYearsAgo, 8, 400, 400);
 
 		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
 

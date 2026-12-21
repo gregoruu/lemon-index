@@ -71,8 +71,8 @@ class FailureRateCalculatorTests {
 	}
 
 	@Test
-	void comparesWithTheAverageOfAllModels() {
-		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 8, 100, 10));
+	void comparesEachAgeOfTheBandWithTheAverageCarOfThatAge() {
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 8, 60, 6), new YearAgeCount(2024, 9, 40, 4));
 		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 8, 400, 60), new YearAgeCount(2024, 9, 100, 40));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
@@ -80,7 +80,23 @@ class FailureRateCalculatorTests {
 		assertThat(ageBands).hasSize(1);
 		AgeBandFailureRate eightToNine = ageBands.getFirst();
 		assertThat(eightToNine.failureRate()).isCloseTo(0.1, within(1e-6));
-		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.2, within(1e-6));
+		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.25, within(1e-6));
+	}
+
+	@Test
+	void comparesEachInspectionYearOfTheBandWithTheAverageCarOfThatYear() {
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2023, 8, 100, 10),
+				new YearAgeCount(2024, 8, 300, 30));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2023, 8, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
+
+		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
+
+		assertThat(ageBands).hasSize(1);
+		AgeBandFailureRate eightToNine = ageBands.getFirst();
+		assertThat(eightToNine.vehicles()).isEqualTo(400L);
+		assertThat(eightToNine.failedVehicles()).isEqualTo(40L);
+		assertThat(eightToNine.averageFailureRate()).isCloseTo(0.25, within(1e-6));
 	}
 
 	@Test
@@ -119,6 +135,21 @@ class FailureRateCalculatorTests {
 		assertThat(overall.failedVehicles()).isEqualTo(30L);
 		assertThat(overall.expectedFailedVehicles()).isCloseTo(50, within(1e-6));
 		assertThat(overall.ratio()).isCloseTo(0.6, within(1e-6));
+	}
+
+	@Test
+	void sumsTheExpectedFailuresOfEachInspectionYear() {
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2023, 8, 100, 10),
+				new YearAgeCount(2024, 8, 300, 30));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2023, 8, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
+		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
+
+		OverallComparison overall = FailureRateCalculator.overall(ageBands).orElseThrow();
+
+		assertThat(overall.failedVehicles()).isEqualTo(40L);
+		assertThat(overall.expectedFailedVehicles()).isCloseTo(100, within(1e-6));
+		assertThat(overall.ratio()).isCloseTo(0.4, within(1e-6));
 	}
 
 	@Test
