@@ -84,6 +84,76 @@ class ModelNameRulesTests {
 	}
 
 	@Test
+	void groupsAMiniCountrymanUnderCountryman() {
+		String family = ModelNameRules.familyOf("MINI", "COUNTRYMAN COOPER S ALL4");
+
+		assertThat(family).isEqualTo("COUNTRYMAN");
+	}
+
+	@Test
+	void groupsAMiniCountrymanWrittenAfterTheEngineUnderCountryman() {
+		String family = ModelNameRules.familyOf("MINI", "COOPER D COUNTRYMAN ALL4");
+
+		assertThat(family).isEqualTo("COUNTRYMAN");
+	}
+
+	@Test
+	void groupsAMiniClubmanUnderClubman() {
+		String family = ModelNameRules.familyOf("MINI", "COOPER S CLUBMAN");
+
+		assertThat(family).isEqualTo("CLUBMAN");
+	}
+
+	@Test
+	void groupsAMiniClubmanWrittenFirstUnderClubman() {
+		String family = ModelNameRules.familyOf("MINI", "CLUBMAN COOPER");
+
+		assertThat(family).isEqualTo("CLUBMAN");
+	}
+
+	@Test
+	void groupsAMiniPacemanUnderPaceman() {
+		String family = ModelNameRules.familyOf("MINI", "PACEMAN COOPER S ALL4");
+
+		assertThat(family).isEqualTo("PACEMAN");
+	}
+
+	@Test
+	void groupsAMiniOneUnderCooper() {
+		String family = ModelNameRules.familyOf("MINI", "ONE");
+
+		assertThat(family).isEqualTo("COOPER");
+	}
+
+	@Test
+	void groupsAMiniCooperSdUnderCooper() {
+		String family = ModelNameRules.familyOf("MINI", "COOPER SD");
+
+		assertThat(family).isEqualTo("COOPER");
+	}
+
+	@Test
+	void groupsAMiniJohnCooperWorksUnderCooper() {
+		String family = ModelNameRules.familyOf("MINI", "JOHN COOPER WORKS");
+
+		assertThat(family).isEqualTo("COOPER");
+	}
+
+	@Test
+	void groupsAMiniCabrioUnderCooper() {
+		String family = ModelNameRules.familyOf("MINI", "COOPER S CABRIO");
+
+		assertThat(family).isEqualTo("COOPER");
+	}
+
+	@Test
+	void groupsAMiniAll4UnderCooper() {
+		String family = ModelNameRules.familyOf("MINI", "COOPER ALL4");
+
+		assertThat(family).isEqualTo("COOPER");
+	}
+
+	@Test
 	void dropsABodyWord() {
 		String family = ModelNameRules.familyOf("VOLKSWAGEN", "PASSAT VARIANT");
 

@@ -28,6 +28,7 @@ class ModelNameRules {
 			case "MERCEDES-BENZ" -> mercedes(model).orElseGet(() -> general(model));
 			case "LEXUS" -> lexus(model).orElseGet(() -> general(model));
 			case "HYUNDAI" -> hyundai(model);
+			case "MINI" -> mini(model);
 			default -> general(model);
 		};
 	}
@@ -68,9 +69,24 @@ class ModelNameRules {
 		return general(joined);
 	}
 
+	private static String mini(String model) {
+		String[] words = wordsOf(model);
+		List<String> wordList = List.of(words);
+		for (String miniModel : namedMiniModels()) {
+			if (wordList.contains(miniModel)) {
+				return miniModel;
+			}
+		}
+		return "COOPER";
+	}
+
+	private static String[] wordsOf(String model) {
+		return model.split("\\s+");
+	}
+
 	private static String general(String model) {
 		String withoutBrackets = model.replace("(", " ").replace(")", " ");
-		String[] words = withoutBrackets.split("\\s+");
+		String[] words = wordsOf(withoutBrackets);
 		List<String> kept = new ArrayList<>();
 		for (String word : words) {
 			if (isKept(word)) {
@@ -92,6 +108,10 @@ class ModelNameRules {
 				"SDRIVE", "VARIANT", "AVANT", "LIMOUSINE", "SEDAN", "HATCHBACK", "KOMBI", "TOURING", "ESTATE",
 				"WAGON", "SW", "CABRIO", "CABRIOLET", "COUPE", "COUPÉ", "SPORTBACK", "SPORTWAGON", "SPORTWAGEN",
 				"LIFTBACK", "HB", "HYBRID", "PLUG-IN", "AUTOMATIC", "AUT", "AUTOMAAT", "T");
+	}
+
+	private static List<String> namedMiniModels() {
+		return List.of("COUNTRYMAN", "CLUBMAN", "PACEMAN");
 	}
 
 	private static List<String> mercedesClasses() {
