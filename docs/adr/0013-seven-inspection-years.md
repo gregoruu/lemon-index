@@ -2,10 +2,10 @@
 
 ## Context
 A generation of a model is sold for a few years, so in two inspection years it
-covers only one or two age bands. One age band of a generation is seen in a
-different inspection year. The rules changed in mid-2018: the periodic fail rate
-was 12.6-16.0% a month from January to June and 18.7-20.3% from July to December.
-Fault-group shares drift slowly from year to year.
+covers only one or two age bands. Each age band of a generation is inspected in a
+different year, and fail rates and fault-group shares differ from year to year.
+The rules changed in mid-2018: the periodic fail rate was 12.6-16.0% a month from
+January to June and 18.7-20.3% from July to December, so the data starts in 2019.
 
 ## Decision
 - Inspection years 2019-2025 are imported. A model page uses every imported year
