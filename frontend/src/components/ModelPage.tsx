@@ -19,19 +19,21 @@ export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps)
     <main className="space-y-6">
       <ModelPageHeader failureRates={failureRates} />
       <ChartCard failureRates={failureRates} makeSlug={makeSlug} modelSlug={modelSlug} />
-      {hasAgeBands && faultGroups && (
-        <Card>
-          <FaultGroups faultGroups={faultGroups} />
-        </Card>
-      )}
-      {hasAgeBands && (
-        <Card>
-          <section className="space-y-4">
-            <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
-            <FailureRateTable ageBands={ageBands} />
-          </section>
-        </Card>
-      )}
+      <div className="min-h-svh space-y-6">
+        {hasAgeBands && faultGroups && (
+          <Card>
+            <FaultGroups faultGroups={faultGroups} />
+          </Card>
+        )}
+        {hasAgeBands && (
+          <Card>
+            <section className="space-y-4">
+              <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
+              <FailureRateTable ageBands={ageBands} />
+            </section>
+          </Card>
+        )}
+      </div>
     </main>
   );
 }

@@ -121,3 +121,23 @@ test("keeps the tab row at the same height on a narrow screen when a generation 
 
   expect(fourthGenerationTabs?.y).toBe(modelPageTabs?.y);
 });
+
+test("keeps the scroll position when moving to a generation without results", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/models/bmw/3-series");
+  const tabs = page.getByRole("navigation", { name: "Generations" });
+  const tabsBox = await tabs.boundingBox();
+  const tabsTop = tabsBox?.y ?? 0;
+  const scrollTarget = Math.round(tabsTop - 100);
+  await page.evaluate((top) => window.scrollTo(0, top), scrollTarget);
+  const scrolledTo = await page.evaluate(() => window.scrollY);
+
+  await tabs.getByRole("link", { name: /G20/ }).click();
+
+  await expect(page).toHaveURL("/models/bmw/3-series/g20");
+  const noAgeBands = page.getByText("No age group has at least 100 inspection results yet");
+  await expect(noAgeBands).toBeVisible();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrolledTo).toBeGreaterThan(0);
+  expect(scrollY).toBe(scrolledTo);
+});
