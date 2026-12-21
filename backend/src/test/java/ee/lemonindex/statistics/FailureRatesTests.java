@@ -332,6 +332,85 @@ class FailureRatesTests {
 		assertThat(bmw.faultGroups()).isNull();
 	}
 
+	@Test
+	void countsTheCarsFirstRegisteredFromTheFirstToTheLastYearOfTheGeneration() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 400, 40);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2011, 200, 20);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2012, 800, 80);
+
+		ModelFailureRates e90 = failureRates.forGeneration("bmw", "3-series", "e90").orElseThrow();
+
+		long vehicles = e90.ageBands().stream().mapToLong(AgeBandFailureRate::vehicles).sum();
+		assertThat(vehicles).isEqualTo(300L);
+	}
+
+	@Test
+	void countsEveryCarFromTheStartYearOfTheNewestGeneration() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2018, 400, 40);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2019, 100, 10);
+		insert("BMW", "3 SERIES", lastYear, 4, 200, 20);
+
+		ModelFailureRates g20 = failureRates.forGeneration("bmw", "3-series", "g20").orElseThrow();
+
+		long vehicles = g20.ageBands().stream().mapToLong(AgeBandFailureRate::vehicles).sum();
+		assertThat(vehicles).isEqualTo(300L);
+	}
+
+	@Test
+	void countsOnlyTheFaultsOfTheGeneration() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 400, 40);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2012, 800, 80);
+		insertFault("BMW", "3 SERIES", lastYear, lastYear - 2005, "1", 7);
+		insertFault("BMW", "3 SERIES", lastYear, lastYear - 2004, "1", 50);
+		insertFault("BMW", "3 SERIES", lastYear, lastYear - 2012, "1", 50);
+
+		ModelFailureRates e90 = failureRates.forGeneration("bmw", "3-series", "e90").orElseThrow();
+
+		FaultGroup brakes = e90.faultGroups().getFirst();
+		assertThat(brakes.code()).isEqualTo("1");
+		assertThat(brakes.vehiclesWithFault()).isEqualTo(7L);
+	}
+
+	@Test
+	void countsEveryGenerationOnTheModelPage() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 400, 40);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
+
+		ModelFailureRates threeSeries = failureRates.forModel("bmw", "3-series").orElseThrow();
+
+		long vehicles = threeSeries.ageBands().stream().mapToLong(AgeBandFailureRate::vehicles).sum();
+		assertThat(vehicles).isEqualTo(500L);
+	}
+
+	@Test
+	void returnsNothingForAnUnknownGeneration() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
+
+		Optional<ModelFailureRates> unknown = failureRates.forGeneration("bmw", "3-series", "e21");
+
+		assertThat(unknown).isEmpty();
+	}
+
+	@Test
+	void returnsNothingForAGenerationOfAnUnknownModel() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+
+		Optional<ModelFailureRates> unknown = failureRates.forGeneration("bmw", "3-series", "e90");
+
+		assertThat(unknown).isEmpty();
+	}
+
+	@Test
+	void returnsNothingForAGenerationOfAModelWithoutGenerations() {
+		insert("LADA", "NIVA", lastYear, 8, 100, 10);
+
+		Optional<ModelFailureRates> unknown = failureRates.forGeneration("lada", "niva", "e90");
+
+		assertThat(unknown).isEmpty();
+	}
+
 	void insertFault(String make, String model, int inspectionYear, int vehicleAge, String code,
 			int vehiclesWithFault) {
 		String family = modelFamilies.familyOf(make, model);
