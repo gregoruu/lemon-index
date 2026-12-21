@@ -19,11 +19,11 @@ test("shows the numbers of one generation on its own page", async ({ page }) => 
 
   const status = response?.status();
   expect(status).toBe(200);
-  await expect(page).toHaveTitle("BMW 3 SERIES E90 reliability | Lemon Index");
+  await expect(page).toHaveTitle("BMW 3 Series E90 reliability | Lemon Index");
   const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toHaveText("BMW 3 SERIES E90");
+  await expect(heading).toHaveText("BMW 3 Series E90");
   const description = page.getByText(
-    "How often the BMW 3 SERIES E90 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
+    "How often the BMW 3 Series E90 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
     { exact: true },
   );
   await expect(description).toBeVisible();
@@ -85,7 +85,7 @@ test("keeps the scroll position when a generation tab is clicked", async ({ page
 
   await expect(page).toHaveURL("/models/bmw/3-series/e90");
   const heading = page.getByRole("heading", { level: 1 });
-  await expect(heading).toHaveText("BMW 3 SERIES E90");
+  await expect(heading).toHaveText("BMW 3 Series E90");
   const scrollY = await page.evaluate(() => window.scrollY);
   expect(scrollY).toBe(scrolledTo);
 });

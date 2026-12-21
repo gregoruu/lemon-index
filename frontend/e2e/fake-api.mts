@@ -2,8 +2,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
 
 const corollaVerso: ModelFailureRates = {
-  make: "TOYOTA",
-  model: "COROLLA VERSO",
+  make: "Toyota",
+  model: "Corolla Verso",
   years: [2024, 2025],
   generations: [],
   ageBands: [
@@ -391,17 +391,17 @@ const corollaVerso: ModelFailureRates = {
   ],
 };
 
-const saabNineThreeCabrio: ModelFailureRates = {
-  make: "SAAB",
-  model: "9-3 CABRIO",
+const saabNineThree: ModelFailureRates = {
+  make: "Saab",
+  model: "9-3",
   years: [2024, 2025],
   generations: [],
   ageBands: [],
 };
 
 const ladaNiva: ModelFailureRates = {
-  make: "LADA",
-  model: "NIVA",
+  make: "Lada",
+  model: "Niva",
   years: [2024, 2025],
   generations: [],
   ageBands: [
@@ -448,7 +448,7 @@ const g20: Generation = {
 const threeSeries: ModelFailureRates = {
   ...corollaVerso,
   make: "BMW",
-  model: "3 SERIES",
+  model: "3 Series",
   years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
   generations: [e90, g20],
 };
@@ -460,7 +460,7 @@ const threeSeriesE90: ModelFailureRates = {
 
 const threeSeriesG20: ModelFailureRates = {
   make: "BMW",
-  model: "3 SERIES",
+  model: "3 Series",
   years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
   ageBands: [],
   generations: [e90, g20],
@@ -473,7 +473,7 @@ const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/bmw/3-series/g20", threeSeriesG20],
   ["/api/models/lada/niva", ladaNiva],
   ["/api/models/toyota/corolla-verso", corollaVerso],
-  ["/api/models/saab/9-3-cabrio", saabNineThreeCabrio],
+  ["/api/models/saab/9-3", saabNineThree],
 ]);
 
 function answer(request: IncomingMessage, response: ServerResponse) {
