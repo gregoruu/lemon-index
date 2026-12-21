@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/models/{makeSlug}/{modelSlug}/{generationSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["generation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -72,9 +88,20 @@ export interface components {
             /** Format: int64 */
             vehiclesWithFault: number;
         };
+        Generation: {
+            code: string;
+            /** Format: int32 */
+            fromYear: number;
+            slug: string;
+            source: string;
+            /** Format: int32 */
+            toYear?: number;
+        };
         ModelFailureRates: {
             ageBands: components["schemas"]["AgeBandFailureRate"][];
             faultGroups?: components["schemas"]["FaultGroup"][];
+            generation?: components["schemas"]["Generation"];
+            generations: components["schemas"]["Generation"][];
             make: string;
             model: string;
             overall?: components["schemas"]["OverallComparison"];
@@ -125,6 +152,37 @@ export interface operations {
                 };
             };
             /** @description No inspections of this model in the pooled years */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    generation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                makeSlug: string;
+                modelSlug: string;
+                generationSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Failure rates per age band of one generation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelFailureRates"];
+                };
+            };
+            /** @description No inspections of this model or no such generation */
             404: {
                 headers: {
                     [name: string]: unknown;

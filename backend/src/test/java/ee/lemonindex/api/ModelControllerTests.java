@@ -11,6 +11,7 @@ import ee.lemonindex.statistics.Comparison;
 import ee.lemonindex.statistics.FailureRates;
 import ee.lemonindex.statistics.FaultGroup;
 import ee.lemonindex.statistics.FaultSubgroup;
+import ee.lemonindex.statistics.Generation;
 import ee.lemonindex.statistics.ModelFailureRates;
 import ee.lemonindex.statistics.OverallComparison;
 import org.junit.jupiter.api.Test;
@@ -41,8 +42,11 @@ class ModelControllerTests {
 		List<FaultSubgroup> brakeSubgroups = List.of(parkingBrake);
 		FaultGroup brakes = new FaultGroup("1", 45, 640, 0.07, 0.058, 0.051, 0.094, brakeSubgroups);
 		List<FaultGroup> faultGroups = List.of(brakes);
+		Generation e210 = new Generation("E210", "e210", 2019, null,
+				"https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)");
+		List<Generation> generations = List.of(e210);
 		ModelFailureRates corolla = new ModelFailureRates("Toyota", "Corolla", years, ageBands, overall,
-				faultGroups);
+				faultGroups, generations, null);
 		Optional<ModelFailureRates> found = Optional.of(corolla);
 		given(failureRates.forModel("toyota", "corolla")).willReturn(found);
 
@@ -95,6 +99,14 @@ class ModelControllerTests {
 				        }
 				      ]
 				    }
+				  ],
+				  "generations": [
+				    {
+				      "code": "E210",
+				      "slug": "e210",
+				      "fromYear": 2019,
+				      "source": "https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)"
+				    }
 				  ]
 				}
 				""");
@@ -104,7 +116,9 @@ class ModelControllerTests {
 	void leavesOutTheOverallComparisonAndFaultGroupsWhenNoAgeBandIsShown() {
 		List<AgeBandFailureRate> noAgeBands = List.of();
 		List<Integer> years = List.of(2025);
-		ModelFailureRates saab = new ModelFailureRates("Saab", "9-5", years, noAgeBands, null, null);
+		List<Generation> noGenerations = List.of();
+		ModelFailureRates saab = new ModelFailureRates("Saab", "9-5", years, noAgeBands, null, null, noGenerations,
+				null);
 		Optional<ModelFailureRates> found = Optional.of(saab);
 		given(failureRates.forModel("saab", "9-5")).willReturn(found);
 
@@ -116,7 +130,8 @@ class ModelControllerTests {
 				  "make": "Saab",
 				  "model": "9-5",
 				  "years": [2025],
-				  "ageBands": []
+				  "ageBands": [],
+				  "generations": []
 				}
 				""");
 	}
@@ -127,6 +142,64 @@ class ModelControllerTests {
 		given(failureRates.forModel("toyota", "unknown")).willReturn(notFound);
 
 		MvcTestResult result = mvc.get().uri("/api/models/toyota/unknown").exchange();
+
+		assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+	}
+
+	@Test
+	void returnsTheFailureRatesOfAGeneration() {
+		List<AgeBandFailureRate> noAgeBands = List.of();
+		List<Integer> years = List.of(2025);
+		Generation e46 = new Generation("E46", "e46", 1998, 2004, "https://en.wikipedia.org/wiki/BMW_3_Series_(E46)");
+		Generation e90 = new Generation("E90", "e90", 2005, 2011, "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)");
+		List<Generation> generations = List.of(e46, e90);
+		ModelFailureRates threeSeries = new ModelFailureRates("BMW", "3 Series", years, noAgeBands, null, null,
+				generations, e90);
+		Optional<ModelFailureRates> found = Optional.of(threeSeries);
+		given(failureRates.forGeneration("bmw", "3-series", "e90")).willReturn(found);
+
+		MvcTestResult result = mvc.get().uri("/api/models/bmw/3-series/e90").exchange();
+
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson().isStrictlyEqualTo("""
+				{
+				  "make": "BMW",
+				  "model": "3 Series",
+				  "years": [2025],
+				  "ageBands": [],
+				  "generations": [
+				    {
+				      "code": "E46",
+				      "slug": "e46",
+				      "fromYear": 1998,
+				      "toYear": 2004,
+				      "source": "https://en.wikipedia.org/wiki/BMW_3_Series_(E46)"
+				    },
+				    {
+				      "code": "E90",
+				      "slug": "e90",
+				      "fromYear": 2005,
+				      "toYear": 2011,
+				      "source": "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)"
+				    }
+				  ],
+				  "generation": {
+				    "code": "E90",
+				    "slug": "e90",
+				    "fromYear": 2005,
+				    "toYear": 2011,
+				    "source": "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)"
+				  }
+				}
+				""");
+	}
+
+	@Test
+	void returnsNotFoundForAnUnknownGeneration() {
+		Optional<ModelFailureRates> notFound = Optional.empty();
+		given(failureRates.forGeneration("bmw", "3-series", "e21")).willReturn(notFound);
+
+		MvcTestResult result = mvc.get().uri("/api/models/bmw/3-series/e21").exchange();
 
 		assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
 	}

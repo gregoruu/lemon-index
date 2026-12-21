@@ -44,6 +44,49 @@
         },
         "tags" : [ "model-controller" ]
       }
+    },
+    "/api/models/{makeSlug}/{modelSlug}/{generationSlug}" : {
+      "get" : {
+        "operationId" : "generation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "makeSlug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "modelSlug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "generationSlug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModelFailureRates"
+                }
+              }
+            },
+            "description" : "Failure rates per age band of one generation"
+          },
+          "404" : {
+            "description" : "No inspections of this model or no such generation"
+          }
+        },
+        "tags" : [ "model-controller" ]
+      }
     }
   },
   "components" : {
@@ -157,6 +200,29 @@
         },
         "required" : [ "averageShare", "code", "lower", "share", "upper", "vehicles", "vehiclesWithFault" ]
       },
+      "Generation" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "fromYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "toYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "fromYear", "slug", "source" ]
+      },
       "ModelFailureRates" : {
         "type" : "object",
         "properties" : {
@@ -170,6 +236,15 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/FaultGroup"
+            }
+          },
+          "generation" : {
+            "$ref" : "#/components/schemas/Generation"
+          },
+          "generations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Generation"
             }
           },
           "make" : {
@@ -189,7 +264,7 @@
             }
           }
         },
-        "required" : [ "ageBands", "make", "model", "years" ]
+        "required" : [ "ageBands", "generations", "make", "model", "years" ]
       },
       "OverallComparison" : {
         "type" : "object",

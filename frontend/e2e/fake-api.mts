@@ -5,6 +5,7 @@ const corollaVerso: ModelFailureRates = {
   make: "TOYOTA",
   model: "COROLLA VERSO",
   years: [2024, 2025],
+  generations: [],
   ageBands: [
     {
       ageBand: "14-15",
@@ -394,6 +395,7 @@ const saabNineThreeCabrio: ModelFailureRates = {
   make: "SAAB",
   model: "9-3 CABRIO",
   years: [2024, 2025],
+  generations: [],
   ageBands: [],
 };
 
@@ -401,6 +403,7 @@ const ladaNiva: ModelFailureRates = {
   make: "LADA",
   model: "NIVA",
   years: [2024, 2025],
+  generations: [],
   ageBands: [
     {
       ageBand: "16+",

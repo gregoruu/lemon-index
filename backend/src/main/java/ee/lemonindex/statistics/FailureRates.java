@@ -36,8 +36,7 @@ public class FailureRates {
 			return Optional.empty();
 		}
 		Spelling spelling = mostCommonSpelling.get();
-		FirstRegistrationYears allRegistrationYears = FirstRegistrationYears.all();
-		ModelFailureRates failureRates = failureRates(makeSlug, familySlug, years, spelling, allRegistrationYears);
+		ModelFailureRates failureRates = failureRates(makeSlug, familySlug, years, spelling, null);
 		return Optional.of(failureRates);
 	}
 
@@ -56,8 +55,7 @@ public class FailureRates {
 		if (generation.isEmpty()) {
 			return Optional.empty();
 		}
-		FirstRegistrationYears registrationYears = FirstRegistrationYears.of(generation.get());
-		ModelFailureRates failureRates = failureRates(makeSlug, familySlug, years, spelling, registrationYears);
+		ModelFailureRates failureRates = failureRates(makeSlug, familySlug, years, spelling, generation.get());
 		return Optional.of(failureRates);
 	}
 
@@ -74,7 +72,8 @@ public class FailureRates {
 	}
 
 	private ModelFailureRates failureRates(String makeSlug, String familySlug, List<Integer> years, Spelling spelling,
-			FirstRegistrationYears registrationYears) {
+			Generation generation) {
+		FirstRegistrationYears registrationYears = registrationYearsOf(generation);
 		List<YearAgeCount> modelCounts = countsByYearAndAge(makeSlug, familySlug, years, registrationYears);
 		List<YearAgeCount> allCounts = allModelCountsByYearAndAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
@@ -85,9 +84,18 @@ public class FailureRates {
 		String family = spelling.family();
 		String make = modelFamilies.makeDisplayName(rawMake);
 		String model = modelFamilies.displayName(rawMake, family);
+		List<Generation> familyGenerations = generations.of(rawMake, family);
 		OverallComparison overallOrNull = overall.orElse(null);
 		List<FaultGroup> faultGroupsOrNull = faultGroups.orElse(null);
-		return new ModelFailureRates(make, model, years, ageBands, overallOrNull, faultGroupsOrNull);
+		return new ModelFailureRates(make, model, years, ageBands, overallOrNull, faultGroupsOrNull, familyGenerations,
+				generation);
+	}
+
+	private static FirstRegistrationYears registrationYearsOf(Generation generation) {
+		if (generation == null) {
+			return FirstRegistrationYears.all();
+		}
+		return FirstRegistrationYears.of(generation);
 	}
 
 	private Optional<List<FaultGroup>> faultGroups(String makeSlug, String familySlug, List<Integer> years,

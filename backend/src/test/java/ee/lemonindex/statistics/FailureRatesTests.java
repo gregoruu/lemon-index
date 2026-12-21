@@ -29,6 +29,9 @@ class FailureRatesTests {
 	@Autowired
 	ModelFamilies modelFamilies;
 
+	@Autowired
+	Generations generations;
+
 	int currentYear = Year.now().getValue();
 
 	int lastYear = currentYear - 1;
@@ -110,7 +113,9 @@ class FailureRatesTests {
 
 		List<Integer> years = List.of(lastYear);
 		List<AgeBandFailureRate> noAgeBands = List.of();
-		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "5 Series", years, noAgeBands, null, null);
+		List<Generation> fiveSeriesGenerations = generations.of("BMW", "5 SERIES");
+		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "5 Series", years, noAgeBands, null, null,
+				fiveSeriesGenerations, null);
 		assertThat(bmw).contains(withoutAgeBands);
 	}
 
@@ -409,6 +414,39 @@ class FailureRatesTests {
 		Optional<ModelFailureRates> unknown = failureRates.forGeneration("lada", "niva", "e90");
 
 		assertThat(unknown).isEmpty();
+	}
+
+	@Test
+	void listsTheGenerationsOfTheModel() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
+
+		ModelFailureRates threeSeries = failureRates.forModel("bmw", "3-series").orElseThrow();
+
+		assertThat(threeSeries.generations()).extracting(Generation::slug)
+			.containsExactly("e36", "e46", "e90", "f30", "g20");
+		assertThat(threeSeries.generation()).isNull();
+	}
+
+	@Test
+	void listsNoGenerationsForAModelWithoutAGenerationTable() {
+		insert("LADA", "NIVA", lastYear, 8, 100, 10);
+
+		ModelFailureRates niva = failureRates.forModel("lada", "niva").orElseThrow();
+
+		assertThat(niva.generations()).isEmpty();
+	}
+
+	@Test
+	void namesTheGenerationAndItsSiblingsOnAGenerationResponse() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
+
+		ModelFailureRates e90 = failureRates.forGeneration("bmw", "3-series", "e90").orElseThrow();
+
+		Generation expected = new Generation("E90", "e90", 2005, 2011,
+				"https://en.wikipedia.org/wiki/BMW_3_Series_(E90)");
+		assertThat(e90.generation()).isEqualTo(expected);
+		assertThat(e90.generations()).hasSize(5);
+		assertThat(e90.model()).isEqualTo("3 Series");
 	}
 
 	void insertFault(String make, String model, int inspectionYear, int vehicleAge, String code,
