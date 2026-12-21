@@ -21,6 +21,13 @@ class DisplayNameTests {
 	}
 
 	@Test
+	void capitalisesTheWordBeforeAPlus() {
+		String displayName = DisplayName.of("QASHQAI+2");
+
+		assertThat(displayName).isEqualTo("Qashqai+2");
+	}
+
+	@Test
 	void capitalisesTheWordAfterANumber() {
 		String displayName = DisplayName.of("3 SERIES");
 
