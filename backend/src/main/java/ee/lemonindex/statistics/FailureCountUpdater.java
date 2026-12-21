@@ -79,7 +79,8 @@ class FailureCountUpdater {
 		String make = modelAge.make();
 		String model = modelAge.model();
 		String family = modelFamilies.familyOf(make, model);
-		String makeSlug = Slug.of(make);
+		String canonicalMake = modelFamilies.canonicalMake(make);
+		String makeSlug = Slug.of(canonicalMake);
 		String familySlug = Slug.of(family);
 		entry.param("make", make);
 		entry.param("model", model);

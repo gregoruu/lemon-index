@@ -41,7 +41,7 @@ public class FailureRates {
 		Spelling spelling = mostCommonSpelling.get();
 		String rawMake = spelling.make();
 		String family = spelling.family();
-		String make = DisplayName.of(rawMake);
+		String make = modelFamilies.makeDisplayName(rawMake);
 		String model = modelFamilies.displayName(rawMake, family);
 		OverallComparison overallOrNull = overall.orElse(null);
 		List<FaultGroup> faultGroupsOrNull = faultGroups.orElse(null);

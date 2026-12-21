@@ -75,6 +75,17 @@ class FailureCountUpdaterTests {
 	}
 
 	@Test
+	void savesTheSlugOfTheCanonicalMake() throws IOException {
+		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2018", "TESLA MOTORS", "MODEL S"));
+
+		importer.importFile(file);
+
+		List<FamilyRow> families = allFamilies();
+		FamilyRow modelS = new FamilyRow("TESLA MOTORS", "MODEL S", "MODEL S", "tesla", "model-s");
+		assertThat(families).containsExactly(modelS);
+	}
+
+	@Test
 	void savesTheFamilyFromTheExceptions() throws IOException {
 		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "1", "2012", "OPEL", "ZAFIRA TOURER"));
 

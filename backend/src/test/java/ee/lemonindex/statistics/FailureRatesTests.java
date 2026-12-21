@@ -165,6 +165,37 @@ class FailureRatesTests {
 	}
 
 	@Test
+	void poolsTheSpellingsOfAMake() {
+		insert("TESLA MOTORS", "MODEL S", lastYear, 8, 60, 6);
+		insert("TESLA", "MODEL S", lastYear, 8, 40, 4);
+
+		ModelFailureRates modelS = failureRates.forModel("tesla", "model-s").orElseThrow();
+
+		assertThat(modelS.make()).isEqualTo("Tesla");
+		assertThat(modelS.ageBands())
+			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
+			.containsExactly(tuple("8-9", 100L, 10L));
+	}
+
+	@Test
+	void namesTheMakeByTheListedDisplayName() {
+		insert("KIA", "SPORTAGE", lastYear, 8, 100, 10);
+
+		ModelFailureRates sportage = failureRates.forModel("kia", "sportage").orElseThrow();
+
+		assertThat(sportage.make()).isEqualTo("Kia");
+	}
+
+	@Test
+	void findsABmwIUnderBmw() {
+		insert("BMW I", "I3", lastYear, 8, 100, 10);
+
+		ModelFailureRates i3 = failureRates.forModel("bmw", "i3").orElseThrow();
+
+		assertThat(i3.make()).isEqualTo("BMW");
+	}
+
+	@Test
 	void namesTheModelAfterItsMostCommonSpelling() {
 		insert("RENAULT", "ARKANA / MEGANE CONQUEST", lastYear, 4, 18, 1);
 		insert("RENAULT", "ARKANA / MEGANE CONQUEST (*)", lastYear, 4, 47, 3);
@@ -304,7 +335,8 @@ class FailureRatesTests {
 	void insertFault(String make, String model, int inspectionYear, int vehicleAge, String code,
 			int vehiclesWithFault) {
 		String family = modelFamilies.familyOf(make, model);
-		String makeSlug = Slug.of(make);
+		String canonicalMake = modelFamilies.canonicalMake(make);
+		String makeSlug = Slug.of(canonicalMake);
 		String familySlug = Slug.of(family);
 		jdbcClient.sql("""
 				insert into fault_count (make, model, family, make_slug, family_slug, inspection_year,
@@ -326,7 +358,8 @@ class FailureRatesTests {
 
 	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {
 		String family = modelFamilies.familyOf(make, model);
-		String makeSlug = Slug.of(make);
+		String canonicalMake = modelFamilies.canonicalMake(make);
+		String makeSlug = Slug.of(canonicalMake);
 		String familySlug = Slug.of(family);
 		jdbcClient.sql("""
 				insert into failure_count (make, model, family, make_slug, family_slug, inspection_year,

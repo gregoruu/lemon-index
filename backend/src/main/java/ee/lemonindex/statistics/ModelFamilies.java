@@ -20,12 +20,32 @@ class ModelFamilies {
 
 	private final Map<MakeAndName, String> displayNames = new HashMap<>();
 
+	private final Map<String, MakeName> makeNames = new HashMap<>();
+
 	ModelFamilies() {
 		loadExceptions();
 		loadDisplayNames();
+		loadMakeNames();
 	}
 
-	String familyOf(String make, String model) {
+	String canonicalMake(String rawMake) {
+		MakeName makeName = makeNames.get(rawMake);
+		if (makeName == null) {
+			return rawMake;
+		}
+		return makeName.canonicalMake();
+	}
+
+	String makeDisplayName(String rawMake) {
+		MakeName makeName = makeNames.get(rawMake);
+		if (makeName == null) {
+			return DisplayName.of(rawMake);
+		}
+		return makeName.displayName();
+	}
+
+	String familyOf(String rawMake, String model) {
+		String make = canonicalMake(rawMake);
 		String ruleFamily = ModelNameRules.familyOf(make, model);
 		MakeAndName ruleFamilyKey = new MakeAndName(make, ruleFamily);
 		String family = exceptions.getOrDefault(ruleFamilyKey, ruleFamily);
@@ -33,13 +53,15 @@ class ModelFamilies {
 		return exceptions.getOrDefault(modelKey, family);
 	}
 
-	boolean lacksFamily(String make, String model) {
+	boolean lacksFamily(String rawMake, String model) {
+		String make = canonicalMake(rawMake);
 		MakeAndName modelKey = new MakeAndName(make, model);
 		boolean hasException = exceptions.containsKey(modelKey);
 		return ModelNameRules.dropsEveryWord(make, model) && !hasException;
 	}
 
-	String displayName(String make, String family) {
+	String displayName(String rawMake, String family) {
+		String make = canonicalMake(rawMake);
 		MakeAndName familyKey = new MakeAndName(make, family);
 		String listedName = displayNames.get(familyKey);
 		if (listedName != null) {
@@ -61,6 +83,13 @@ class ModelFamilies {
 		for (FamilyDisplayName row : rows) {
 			MakeAndName key = new MakeAndName(row.make(), row.family());
 			displayNames.put(key, row.displayName());
+		}
+	}
+
+	private void loadMakeNames() {
+		List<MakeName> rows = read("make-names.csv", MakeName.class);
+		for (MakeName row : rows) {
+			makeNames.put(row.make(), row);
 		}
 	}
 

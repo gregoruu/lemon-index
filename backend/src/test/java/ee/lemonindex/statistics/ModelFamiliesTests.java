@@ -85,4 +85,46 @@ class ModelFamiliesTests {
 		assertThat(displayName).isEqualTo("I30");
 	}
 
+	@Test
+	void mapsARawMakeToItsCanonicalMake() {
+		String make = modelFamilies.canonicalMake("TESLA MOTORS");
+
+		assertThat(make).isEqualTo("TESLA");
+	}
+
+	@Test
+	void keepsAnUnlistedMake() {
+		String make = modelFamilies.canonicalMake("VOLVO");
+
+		assertThat(make).isEqualTo("VOLVO");
+	}
+
+	@Test
+	void usesTheRulesOfTheCanonicalMake() {
+		String family = modelFamilies.familyOf("MERCEDES-AMG", "C 63");
+
+		assertThat(family).isEqualTo("C-CLASS");
+	}
+
+	@Test
+	void usesTheListedMakeDisplayName() {
+		String displayName = modelFamilies.makeDisplayName("KIA");
+
+		assertThat(displayName).isEqualTo("Kia");
+	}
+
+	@Test
+	void usesTheMakeDisplayNameOfTheCanonicalMake() {
+		String displayName = modelFamilies.makeDisplayName("TESLA MOTORS");
+
+		assertThat(displayName).isEqualTo("Tesla");
+	}
+
+	@Test
+	void writesAnUnlistedMakeDisplayNameByTheRule() {
+		String displayName = modelFamilies.makeDisplayName("VOLKSWAGEN");
+
+		assertThat(displayName).isEqualTo("Volkswagen");
+	}
+
 }

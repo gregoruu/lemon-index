@@ -71,7 +71,8 @@ class FaultCountUpdater {
 		String make = modelAgeCode.make();
 		String model = modelAgeCode.model();
 		String family = modelFamilies.familyOf(make, model);
-		String makeSlug = Slug.of(make);
+		String canonicalMake = modelFamilies.canonicalMake(make);
+		String makeSlug = Slug.of(canonicalMake);
 		String familySlug = Slug.of(family);
 		entry.param("make", make);
 		entry.param("model", model);
