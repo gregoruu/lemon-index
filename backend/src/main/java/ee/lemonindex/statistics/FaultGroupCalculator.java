@@ -22,7 +22,7 @@ class FaultGroupCalculator {
 		this.expectedByCode = expectedByCode;
 	}
 
-	static List<FaultGroup> faultGroups(List<AgeBandFailureRate> ageBands, List<AgeCount> allCounts,
+	static List<FaultGroup> faultGroups(List<AgeBandFailureRate> ageBands, List<YearAgeCount> allCounts,
 			List<CodeAgeCount> modelFaultCounts, List<CodeAgeCount> allFaultCounts) {
 		Map<String, Long> modelVehiclesByBand = modelVehiclesByBand(ageBands);
 		Map<String, Long> allVehiclesByBand = allVehiclesByBand(allCounts);
@@ -99,9 +99,9 @@ class FaultGroupCalculator {
 		return vehiclesByBand;
 	}
 
-	private static Map<String, Long> allVehiclesByBand(List<AgeCount> allCounts) {
+	private static Map<String, Long> allVehiclesByBand(List<YearAgeCount> allCounts) {
 		Map<String, Long> vehiclesByBand = new HashMap<>();
-		for (AgeCount count : allCounts) {
+		for (YearAgeCount count : allCounts) {
 			int vehicleAge = count.vehicleAge();
 			Optional<String> band = bandOf(vehicleAge);
 			if (band.isPresent()) {

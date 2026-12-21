@@ -13,7 +13,7 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void poolsTheAgesOfABand() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 60, 6), new AgeCount(9, 40, 4));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 60, 6), new YearAgeCount(2024, 9, 40, 4));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 
@@ -24,7 +24,7 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void computesTheFailureRateAndInterval() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 640, 96));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 640, 96));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 
@@ -37,7 +37,7 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void leavesOutBandsWithFewerThan100Vehicles() {
-		List<AgeCount> counts = List.of(new AgeCount(4, 99, 9), new AgeCount(6, 100, 10));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 4, 99, 9), new YearAgeCount(2024, 6, 100, 10));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 
@@ -48,8 +48,8 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void leavesOutAgesUnderFour() {
-		List<AgeCount> counts = List.of(new AgeCount(-1, 500, 50), new AgeCount(3, 500, 50),
-				new AgeCount(4, 100, 10));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, -1, 500, 50), new YearAgeCount(2024, 3, 500, 50),
+				new YearAgeCount(2024, 4, 100, 10));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 
@@ -60,7 +60,8 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void putsAllAgesFromSixteenIntoTheLastBand() {
-		List<AgeCount> counts = List.of(new AgeCount(16, 50, 5), new AgeCount(17, 30, 3), new AgeCount(40, 20, 2));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 16, 50, 5), new YearAgeCount(2024, 17, 30, 3),
+				new YearAgeCount(2024, 40, 20, 2));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 
@@ -71,8 +72,8 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void comparesWithTheAverageOfAllModels() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(8, 100, 10));
-		List<AgeCount> allCounts = List.of(new AgeCount(8, 400, 60), new AgeCount(9, 100, 40));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 8, 100, 10));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 8, 400, 60), new YearAgeCount(2024, 9, 100, 40));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 
@@ -84,8 +85,9 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void comparesEachBandWithTheAverage() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 100, 1), new AgeCount(8, 100, 50));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 300), new AgeCount(8, 1000, 100));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 100, 1), new YearAgeCount(2024, 8, 100, 50));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 300),
+				new YearAgeCount(2024, 8, 1000, 100));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 
@@ -96,8 +98,8 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void ordersBandsByAge() {
-		List<AgeCount> counts = List.of(new AgeCount(16, 100, 30), new AgeCount(4, 100, 1),
-				new AgeCount(10, 100, 12));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 16, 100, 30), new YearAgeCount(2024, 4, 100, 1),
+				new YearAgeCount(2024, 10, 100, 12));
 
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 
@@ -106,8 +108,10 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void sumsTheObservedAndExpectedFailuresOfTheShownBands() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 200, 10), new AgeCount(8, 100, 20));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 200, 10),
+				new YearAgeCount(2024, 8, 100, 20));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 
 		OverallComparison overall = FailureRateCalculator.overall(ageBands).orElseThrow();
@@ -119,8 +123,10 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void givesByarsIntervalForTheOverallRatio() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 200, 10), new AgeCount(8, 100, 20));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 200, 10),
+				new YearAgeCount(2024, 8, 100, 20));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 
 		OverallComparison overall = FailureRateCalculator.overall(ageBands).orElseThrow();
@@ -131,8 +137,9 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void comparesOnlyTheShownBandsOverall() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 99, 90), new AgeCount(8, 100, 30));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 99, 90), new YearAgeCount(2024, 8, 100, 30));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 
 		OverallComparison overall = FailureRateCalculator.overall(ageBands).orElseThrow();
@@ -143,8 +150,10 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void findsTheModelBetterOverallWhenTheWholeIntervalIsBelowOne() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 200, 10), new AgeCount(8, 100, 20));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 200, 10),
+				new YearAgeCount(2024, 8, 100, 20));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 
 		OverallComparison overall = FailureRateCalculator.overall(ageBands).orElseThrow();
@@ -154,8 +163,8 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void findsTheModelWorseOverallWhenTheWholeIntervalIsAboveOne() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(8, 100, 50));
-		List<AgeCount> allCounts = List.of(new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 8, 100, 50));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 
 		OverallComparison overall = FailureRateCalculator.overall(ageBands).orElseThrow();
@@ -165,8 +174,8 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void findsTheModelAboutAverageOverallWhenTheIntervalContainsOne() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(8, 100, 30));
-		List<AgeCount> allCounts = List.of(new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 8, 100, 30));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 
 		OverallComparison overall = FailureRateCalculator.overall(ageBands).orElseThrow();
@@ -176,7 +185,7 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void hasNoOverallComparisonWhenNoBandIsShown() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 99, 9));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 99, 9));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 
 		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
@@ -186,7 +195,7 @@ class FailureRateCalculatorTests {
 
 	@Test
 	void hasNoOverallComparisonWhenNoFailureIsExpected() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 100, 0));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 0));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 
 		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);

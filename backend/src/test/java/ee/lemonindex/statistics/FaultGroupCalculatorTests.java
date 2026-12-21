@@ -11,7 +11,7 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void givesOneEntryForEachGroupFromZeroToEight() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 100, 10));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 10));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 		List<CodeAgeCount> noFaults = List.of();
 
@@ -23,9 +23,9 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void countsTheVehiclesWithAFaultInTheGroup() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 60, 6), new AgeCount(9, 40, 4));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 60, 6), new YearAgeCount(2024, 9, 40, 4));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
-		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount("4", 8, 12), new CodeAgeCount("4", 9, 8));
+		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "4", 8, 12), new CodeAgeCount(2024, "4", 9, 8));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, counts, faultCounts, faultCounts);
 
@@ -36,12 +36,13 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void givesTheVehiclesOfTheShownBands() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 99, 9), new AgeCount(8, 200, 10),
-				new AgeCount(12, 100, 20));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 100),
-				new AgeCount(12, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 99, 9), new YearAgeCount(2024, 8, 200, 10),
+				new YearAgeCount(2024, 12, 100, 20));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 100), new YearAgeCount(2024, 12, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount("1", 8, 5), new CodeAgeCount("1.4", 8, 5));
+		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "1", 8, 5),
+				new CodeAgeCount(2024, "1.4", 8, 5));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, faultCounts,
 				faultCounts);
@@ -54,11 +55,15 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void averageShareIsThatOfTheAverageCarOfTheSameAge() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 200, 10), new AgeCount(8, 100, 20));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 200, 10),
+				new YearAgeCount(2024, 8, 100, 20));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount("1", 4, 10), new CodeAgeCount("1", 8, 20));
-		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount("1", 4, 100), new CodeAgeCount("1", 8, 300));
+		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "1", 4, 10),
+				new CodeAgeCount(2024, "1", 8, 20));
+		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "1", 4, 100),
+				new CodeAgeCount(2024, "1", 8, 300));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, modelFaultCounts,
 				allFaultCounts);
@@ -70,11 +75,15 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void givesByarsIntervalOfTheRatioTimesTheAverageShare() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 200, 10), new AgeCount(8, 100, 20));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 200, 10),
+				new YearAgeCount(2024, 8, 100, 20));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount("1", 4, 10), new CodeAgeCount("1", 8, 20));
-		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount("1", 4, 100), new CodeAgeCount("1", 8, 300));
+		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "1", 4, 10),
+				new CodeAgeCount(2024, "1", 8, 20));
+		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "1", 4, 100),
+				new CodeAgeCount(2024, "1", 8, 300));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, modelFaultCounts,
 				allFaultCounts);
@@ -87,11 +96,14 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void countsOnlyTheShownBands() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 99, 9), new AgeCount(8, 100, 10));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 100));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 99, 9), new YearAgeCount(2024, 8, 100, 10));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 100));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount("2", 4, 50), new CodeAgeCount("2", 8, 5));
-		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount("2", 4, 900), new CodeAgeCount("2", 8, 100));
+		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "2", 4, 50),
+				new CodeAgeCount(2024, "2", 8, 5));
+		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "2", 4, 900),
+				new CodeAgeCount(2024, "2", 8, 100));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, modelFaultCounts,
 				allFaultCounts);
@@ -104,10 +116,10 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void sortsTheGroupsByShareHighestFirst() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 100, 10));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 10));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
-		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount("1", 8, 5), new CodeAgeCount("4", 8, 9),
-				new CodeAgeCount("8", 8, 7));
+		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "1", 8, 5), new CodeAgeCount(2024, "4", 8, 9),
+				new CodeAgeCount(2024, "8", 8, 7));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, counts, faultCounts, faultCounts);
 
@@ -117,10 +129,10 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void putsEachSubgroupUnderItsGroup() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 100, 10));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 10));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
-		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount("1", 8, 5), new CodeAgeCount("1.4", 8, 5),
-				new CodeAgeCount("4", 8, 3), new CodeAgeCount("4.1", 8, 3));
+		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "1", 8, 5), new CodeAgeCount(2024, "1.4", 8, 5),
+				new CodeAgeCount(2024, "4", 8, 3), new CodeAgeCount(2024, "4.1", 8, 3));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, counts, faultCounts, faultCounts);
 
@@ -132,13 +144,17 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void givesTheSharesOfASubgroup() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(4, 200, 10), new AgeCount(8, 100, 20));
-		List<AgeCount> allCounts = List.of(new AgeCount(4, 1000, 100), new AgeCount(8, 1000, 300));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 200, 10),
+				new YearAgeCount(2024, 8, 100, 20));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
+				new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount("1", 4, 10), new CodeAgeCount("1.4", 4, 10),
-				new CodeAgeCount("1", 8, 20), new CodeAgeCount("1.4", 8, 20));
-		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount("1", 4, 100), new CodeAgeCount("1.4", 4, 100),
-				new CodeAgeCount("1", 8, 300), new CodeAgeCount("1.4", 8, 300));
+		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "1", 4, 10),
+				new CodeAgeCount(2024, "1.4", 4, 10), new CodeAgeCount(2024, "1", 8, 20),
+				new CodeAgeCount(2024, "1.4", 8, 20));
+		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "1", 4, 100),
+				new CodeAgeCount(2024, "1.4", 4, 100), new CodeAgeCount(2024, "1", 8, 300),
+				new CodeAgeCount(2024, "1.4", 8, 300));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, modelFaultCounts,
 				allFaultCounts);
@@ -154,11 +170,12 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void givesAtMostFiveSubgroupsHighestShareFirst() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 100, 10));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 10));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
-		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount("4", 8, 30), new CodeAgeCount("4.1", 8, 2),
-				new CodeAgeCount("4.2", 8, 6), new CodeAgeCount("4.3", 8, 1), new CodeAgeCount("4.4", 8, 5),
-				new CodeAgeCount("4.5", 8, 4), new CodeAgeCount("4.10", 8, 3));
+		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "4", 8, 30),
+				new CodeAgeCount(2024, "4.1", 8, 2), new CodeAgeCount(2024, "4.2", 8, 6),
+				new CodeAgeCount(2024, "4.3", 8, 1), new CodeAgeCount(2024, "4.4", 8, 5),
+				new CodeAgeCount(2024, "4.5", 8, 4), new CodeAgeCount(2024, "4.10", 8, 3));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, counts, faultCounts, faultCounts);
 
@@ -169,12 +186,13 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void leavesOutSubgroupsThatNoVehicleOfTheModelHad() {
-		List<AgeCount> modelCounts = List.of(new AgeCount(8, 100, 10));
-		List<AgeCount> allCounts = List.of(new AgeCount(8, 1000, 100));
+		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 8, 100, 10));
+		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 8, 1000, 100));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount("5", 8, 4), new CodeAgeCount("5.3", 8, 4));
-		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount("5", 8, 90), new CodeAgeCount("5.3", 8, 40),
-				new CodeAgeCount("5.2", 8, 60));
+		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "5", 8, 4),
+				new CodeAgeCount(2024, "5.3", 8, 4));
+		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "5", 8, 90),
+				new CodeAgeCount(2024, "5.3", 8, 40), new CodeAgeCount(2024, "5.2", 8, 60));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, modelFaultCounts,
 				allFaultCounts);
@@ -185,7 +203,7 @@ class FaultGroupCalculatorTests {
 
 	@Test
 	void aGroupWithoutVehiclesHasNoSubgroups() {
-		List<AgeCount> counts = List.of(new AgeCount(8, 100, 10));
+		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 10));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 		List<CodeAgeCount> noFaults = List.of();
 

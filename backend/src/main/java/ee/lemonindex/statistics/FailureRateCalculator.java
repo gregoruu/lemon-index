@@ -9,7 +9,7 @@ import java.util.TreeMap;
 
 class FailureRateCalculator {
 
-	static List<AgeBandFailureRate> ageBands(List<AgeCount> modelCounts, List<AgeCount> allCounts) {
+	static List<AgeBandFailureRate> ageBands(List<YearAgeCount> modelCounts, List<YearAgeCount> allCounts) {
 		SortedMap<AgeBand, BandCount> modelBands = countsByBand(modelCounts);
 		SortedMap<AgeBand, BandCount> allBands = countsByBand(allCounts);
 		long minimumVehicles = 100;
@@ -60,9 +60,9 @@ class FailureRateCalculator {
 		return expectedFailedVehicles;
 	}
 
-	private static SortedMap<AgeBand, BandCount> countsByBand(List<AgeCount> counts) {
+	private static SortedMap<AgeBand, BandCount> countsByBand(List<YearAgeCount> counts) {
 		SortedMap<AgeBand, BandCount> countsByBand = new TreeMap<>();
-		for (AgeCount count : counts) {
+		for (YearAgeCount count : counts) {
 			int vehicleAge = count.vehicleAge();
 			Optional<AgeBand> band = AgeBand.of(vehicleAge);
 			if (band.isPresent()) {

@@ -30,8 +30,8 @@ public class FailureRates {
 		if (mostCommonSpelling.isEmpty()) {
 			return Optional.empty();
 		}
-		List<AgeCount> modelCounts = countsByAge(makeSlug, modelSlug, years);
-		List<AgeCount> allCounts = allModelCountsByAge(years);
+		List<YearAgeCount> modelCounts = countsByYearAndAge(makeSlug, modelSlug, years);
+		List<YearAgeCount> allCounts = allModelCountsByYearAndAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
 		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, modelSlug, years, ageBands, allCounts);
@@ -46,12 +46,12 @@ public class FailureRates {
 	}
 
 	private Optional<List<FaultGroup>> faultGroups(String makeSlug, String modelSlug, List<Integer> years,
-			List<AgeBandFailureRate> ageBands, List<AgeCount> allCounts) {
+			List<AgeBandFailureRate> ageBands, List<YearAgeCount> allCounts) {
 		if (ageBands.isEmpty()) {
 			return Optional.empty();
 		}
-		List<CodeAgeCount> modelFaultCounts = faultCountsByCodeAndAge(makeSlug, modelSlug, years);
-		List<CodeAgeCount> allFaultCounts = allModelFaultCountsByCodeAndAge(years);
+		List<CodeAgeCount> modelFaultCounts = faultCountsByYearCodeAndAge(makeSlug, modelSlug, years);
+		List<CodeAgeCount> allFaultCounts = allModelFaultCountsByYearCodeAndAge(years);
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, allCounts, modelFaultCounts,
 				allFaultCounts);
 		return Optional.of(faultGroups);
@@ -93,38 +93,38 @@ public class FailureRates {
 			.list();
 	}
 
-	private List<AgeCount> countsByAge(String makeSlug, String modelSlug, List<Integer> years) {
+	private List<YearAgeCount> countsByYearAndAge(String makeSlug, String modelSlug, List<Integer> years) {
 		return jdbcClient.sql("""
-				select vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
+				select inspection_year, vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
 				from failure_count
 				where make_slug = :makeSlug and model_slug = :modelSlug and inspection_year in (:years)
-				group by vehicle_age
+				group by inspection_year, vehicle_age
 				""")
 			.param("makeSlug", makeSlug)
 			.param("modelSlug", modelSlug)
 			.param("years", years)
-			.query(AgeCount.class)
+			.query(YearAgeCount.class)
 			.list();
 	}
 
-	private List<AgeCount> allModelCountsByAge(List<Integer> years) {
+	private List<YearAgeCount> allModelCountsByYearAndAge(List<Integer> years) {
 		return jdbcClient.sql("""
-				select vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
+				select inspection_year, vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
 				from failure_count
 				where inspection_year in (:years)
-				group by vehicle_age
+				group by inspection_year, vehicle_age
 				""")
 			.param("years", years)
-			.query(AgeCount.class)
+			.query(YearAgeCount.class)
 			.list();
 	}
 
-	private List<CodeAgeCount> faultCountsByCodeAndAge(String makeSlug, String modelSlug, List<Integer> years) {
+	private List<CodeAgeCount> faultCountsByYearCodeAndAge(String makeSlug, String modelSlug, List<Integer> years) {
 		return jdbcClient.sql("""
-				select code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
+				select inspection_year, code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
 				from fault_count
 				where make_slug = :makeSlug and model_slug = :modelSlug and inspection_year in (:years)
-				group by code, vehicle_age
+				group by inspection_year, code, vehicle_age
 				""")
 			.param("makeSlug", makeSlug)
 			.param("modelSlug", modelSlug)
@@ -133,12 +133,12 @@ public class FailureRates {
 			.list();
 	}
 
-	private List<CodeAgeCount> allModelFaultCountsByCodeAndAge(List<Integer> years) {
+	private List<CodeAgeCount> allModelFaultCountsByYearCodeAndAge(List<Integer> years) {
 		return jdbcClient.sql("""
-				select code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
+				select inspection_year, code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
 				from fault_count
 				where inspection_year in (:years)
-				group by code, vehicle_age
+				group by inspection_year, code, vehicle_age
 				""")
 			.param("years", years)
 			.query(CodeAgeCount.class)

@@ -1,4 +1,4 @@
 package ee.lemonindex.statistics;
 
-record CodeAgeCount(String code, int vehicleAge, long vehiclesWithFault) {
+record CodeAgeCount(int inspectionYear, String code, int vehicleAge, long vehiclesWithFault) {
 }
