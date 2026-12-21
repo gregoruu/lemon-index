@@ -22,7 +22,7 @@ export function ModelPageHeader({ failureRates }: { failureRates: ModelFailureRa
           {generation && (
             <>
               {" "}
-              <span className="ml-1 font-normal text-neutral-500">{generation.code}</span>
+              <span className="font-normal text-neutral-500">{generation.code}</span>
             </>
           )}
         </h1>
