@@ -1,7 +1,6 @@
 package ee.lemonindex.statistics;
 
 import java.time.Year;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +21,7 @@ public class FailureRates {
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Optional<ModelFailureRates> forModel(String makeSlug, String modelSlug) {
-		List<Integer> years = lastTwoFullYears();
+		List<Integer> years = importedFullYears();
 		if (years.isEmpty()) {
 			return Optional.empty();
 		}
@@ -58,19 +57,17 @@ public class FailureRates {
 		return Optional.of(faultGroups);
 	}
 
-	private List<Integer> lastTwoFullYears() {
-		List<Integer> importedYears = jdbcClient
-			.sql("select distinct inspection_year from failure_count order by inspection_year desc")
+	private List<Integer> importedFullYears() {
+		int currentYear = Year.now().getValue();
+		return jdbcClient.sql("""
+				select distinct inspection_year
+				from failure_count
+				where inspection_year < :currentYear
+				order by inspection_year
+				""")
+			.param("currentYear", currentYear)
 			.query(Integer.class)
 			.list();
-		int currentYear = Year.now().getValue();
-		List<Integer> years = new ArrayList<>();
-		for (int year : importedYears) {
-			if (year < currentYear && years.size() < 2) {
-				years.add(year);
-			}
-		}
-		return years.reversed();
 	}
 
 	private Optional<Spelling> mostCommonSpelling(String makeSlug, String modelSlug, List<Integer> years) {

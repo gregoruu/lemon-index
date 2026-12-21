@@ -40,17 +40,17 @@ class FailureRatesTests {
 	}
 
 	@Test
-	void poolsTheTwoLatestFullYears() {
+	void poolsEveryImportedFullYear() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 60, 6);
 		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 40, 4);
-		insert("TOYOTA", "COROLLA", threeYearsAgo, 8, 500, 500);
+		insert("TOYOTA", "COROLLA", threeYearsAgo, 8, 100, 10);
 
 		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
 
-		assertThat(corolla.years()).containsExactly(twoYearsAgo, lastYear);
+		assertThat(corolla.years()).containsExactly(threeYearsAgo, twoYearsAgo, lastYear);
 		assertThat(corolla.ageBands())
 			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
-			.containsExactly(tuple("8-9", 100L, 10L));
+			.containsExactly(tuple("8-9", 200L, 20L));
 	}
 
 	@Test
@@ -61,6 +61,7 @@ class FailureRatesTests {
 
 		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
 
+		assertThat(corolla.years()).containsExactly(twoYearsAgo, lastYear);
 		assertThat(corolla.ageBands())
 			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::vehicles, AgeBandFailureRate::failedVehicles)
 			.containsExactly(tuple("8-9", 100L, 10L));
@@ -231,10 +232,10 @@ class FailureRatesTests {
 	}
 
 	@Test
-	void countsFaultsOnlyInThePooledYears() {
+	void ignoresTheFaultsOfTheCurrentYear() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+		insert("TOYOTA", "COROLLA", currentYear, 8, 100, 10);
 		insertFault("TOYOTA", "COROLLA", lastYear, 8, "4", 5);
-		insertFault("TOYOTA", "COROLLA", threeYearsAgo, 8, "4", 50);
 		insertFault("TOYOTA", "COROLLA", currentYear, 8, "4", 50);
 
 		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
