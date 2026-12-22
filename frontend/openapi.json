@@ -9,6 +9,35 @@
     "url" : "http://localhost"
   } ],
   "paths" : {
+    "/api/makes/{makeSlug}" : {
+      "get" : {
+        "operationId" : "make",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "makeSlug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MakeModels"
+                }
+              }
+            },
+            "description" : "Every model of the make with at least one age band, lowest ratio to the average car first"
+          },
+          "404" : {
+            "description" : "No model of this make has an age band"
+          }
+        },
+        "tags" : [ "make-controller" ]
+      }
+    },
     "/api/models" : {
       "get" : {
         "operationId" : "models",
@@ -260,6 +289,49 @@
           }
         },
         "required" : [ "code", "fromYear", "slug", "source" ]
+      },
+      "MakeModel" : {
+        "type" : "object",
+        "properties" : {
+          "ageBands" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgeBandRate"
+            }
+          },
+          "inspectionResults" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "modelSlug" : {
+            "type" : "string"
+          },
+          "overall" : {
+            "$ref" : "#/components/schemas/OverallComparison"
+          }
+        },
+        "required" : [ "ageBands", "inspectionResults", "model", "modelSlug" ]
+      },
+      "MakeModels" : {
+        "type" : "object",
+        "properties" : {
+          "make" : {
+            "type" : "string"
+          },
+          "makeSlug" : {
+            "type" : "string"
+          },
+          "models" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MakeModel"
+            }
+          }
+        },
+        "required" : [ "make", "makeSlug", "models" ]
       },
       "ModelFailureRates" : {
         "type" : "object",
