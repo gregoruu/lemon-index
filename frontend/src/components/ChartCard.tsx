@@ -15,13 +15,12 @@ type ChartCardProps = {
 export function ChartCard({ failureRates, makeSlug, modelSlug }: ChartCardProps) {
   const { registrationYears, registrationYearTotal, generations, generation } = failureRates;
   const modelName = nameOf(failureRates, undefined);
-  const hasYears = registrationYears.length > 0;
   const hasGenerations = generations.length > 0;
   return (
     <ElevatedCard>
       <div className="space-y-3 p-3 pb-2 sm:p-6 sm:pb-2">
         <div className="h-26 sm:h-12">
-          {hasYears && (
+          {registrationYearTotal && (
             <FailureRateSummary
               modelName={modelName}
               generationCode={generation?.code}
@@ -30,12 +29,11 @@ export function ChartCard({ failureRates, makeSlug, modelSlug }: ChartCardProps)
           )}
         </div>
         <div className="h-[clamp(300px,100svh_-_500px,560px)]">
-          {hasYears ? (
+          {registrationYearTotal ? (
             <FailureRateChart
               registrationYears={registrationYears}
               modelName={modelName}
               generations={generations}
-              generation={generation}
             />
           ) : (
             <NoResults />

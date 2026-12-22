@@ -45,7 +45,8 @@ function tabsOf(
     href: allYearsHref,
     active: activeSlug === undefined,
   };
-  const generationTabs = generations.map((generation) => {
+  const newestFirst = generations.toReversed();
+  const generationTabs = newestFirst.map((generation) => {
     const href = generationPath(makeSlug, modelSlug, generation.slug);
     const years = generationYears(generation);
     const active = generation.slug === activeSlug;

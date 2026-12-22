@@ -33,11 +33,8 @@ export const strings = {
   },
   failureRateChart: {
     confidenceInterval: "95% confidence interval",
-    averageCar: "Average car of the same age",
     averageCarShort: "Average car",
     yAxis: "Failed the inspection",
-    xAxis: "Car age (years)",
-    ageBand: (ageBand: string) => `${ageBand} years old`,
   },
   registrationYears: {
     chartLabel: (name: string) =>
@@ -48,9 +45,9 @@ export const strings = {
       `First registered ${year}, in ${years}`,
     andOlder: (year: number) => `${year} and older`,
     upTo: (year: number) => `≤${year}`,
+    averageCar: "Average car of the same year",
     interval: "95% interval",
     noResults: "Fewer than 100 inspection results, so there is nothing to show yet.",
-    tooFewResults: (name: string) => `Fewer than 100 inspection results for the ${name}`,
     confidenceIntervalRange: (interval: string) => `95% confidence interval: ${interval}`,
     inspectionResults: (vehicles: string) => `${vehicles} inspection results`,
     announcement: (
@@ -196,7 +193,7 @@ export const strings = {
   },
   compare: {
     title: "Compare cars",
-    description: "How many cars fail the periodic inspection at each age.",
+    description: "Failed periodic inspections by first registration year.",
     copyLink: "Copy link",
     copied: "Copied",
     copyFailed: "Could not copy the link.",
@@ -208,20 +205,19 @@ export const strings = {
     remove: (name: string) => `Remove ${name}`,
     interval: (lower: string, upper: string) => `${lower}–${upper}`,
     chart: {
-      label: (names: string) => `Failure rate by car age: ${names}`,
-      emptyLabel: "Failure rate of every model by car age",
-      everyModel: "Every model",
+      label: (names: string) => `Failure rate by first registration year: ${names}`,
+      empty: "Add a car to see how often it fails.",
       averageCarNarrow: "Average",
       interval: (interval: string) => `95% interval ${interval}`,
       average: (averageRate: string) => `average ${averageRate}`,
-      tooFewResults: "Fewer than 100 inspection results",
+      tooFewResults: "Fewer than 100 inspection results, so there is nothing to show yet.",
       announcedCar: (name: string, failureRate: string, interval: string, averageRate: string) =>
         `${name}: ${failureRate} failed, 95% interval ${interval}, average car ${averageRate}.`,
-      announcedGap: (name: string) => `${name}: fewer than 100 inspection results.`,
     },
     table: {
       caption: "Failed the inspection, with the 95% confidence interval as a range",
-      age: "Age",
+      firstRegistered: "Year",
+      showMore: "Show more years",
       average: "average",
       averageNarrow: "avg.",
       results: (results: string) => `, ${results} results`,
@@ -259,9 +255,9 @@ export const strings = {
     },
     age: {
       heading: "Age and the average car",
-      age: "Age is the inspection year minus the year the car was first registered in any country. A car first registered in 2015 and inspected in 2024 is 9 years old. Cars younger than 4 are not shown. The model page shows the years cars were first registered. The compare page shows ages in pairs from 4–5 to 14–15, then 16+. The make page uses the same ages only to calculate the overall figure of each model.",
+      age: "Age is the inspection year minus the year the car was first registered in any country. A car first registered in 2015 and inspected in 2024 is 9 years old. Cars younger than 4 are not shown. The model page and the compare page show the years cars were first registered. The make page uses ages in pairs from 4–5 to 14–15, then 16+, only to calculate the overall figure of each model.",
       sameAge:
-        "Older cars fail more often. In 2019–2025 the Volkswagen Passat failed 2.2% of the time at 4–5 years and 27.7% at 16+. Each result is therefore compared with the average car of the same age, not with all cars. On the model page the line falls towards the newest years mostly because those cars are younger, so the distance to the average car says more than the height of the line.",
+        "Older cars fail more often. In 2019–2025 the Volkswagen Passat failed 2.2% of the time at 4–5 years and 27.7% at 16+. Each result is therefore compared with the average car of the same age, not with all cars. On the model and compare pages the line rises towards the older years mostly because those cars are older, so the distance to the average car says more than the height of the line.",
       averageCar:
         "The average car is every passenger car in the data, weighted to the same ages and inspection years as the model. This is why the average differs between models: in 2019–2025 it was 28.3% for the Passat and 22.3% for the Nissan Qashqai at 16+.",
     },

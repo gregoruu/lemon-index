@@ -34,18 +34,3 @@ test("shows the rate, the average car, the interval and the inspection results",
   ]);
   expect(valueTexts).toEqual(["17.2%", "21.0%", "16.7%–17.7%", "22,715"]);
 });
-
-test("says when a generation has too few results", () => {
-  render(
-    <FailureRateSummary
-      modelName="Mercedes-Benz C-Class"
-      generationCode="W206"
-      total={undefined}
-    />,
-  );
-
-  const message = screen.getByText(
-    "Fewer than 100 inspection results for the Mercedes-Benz C-Class W206",
-  );
-  expect(message).toBeTruthy();
-});

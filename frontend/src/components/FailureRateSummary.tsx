@@ -8,7 +8,7 @@ import { strings } from "@/strings";
 type FailureRateSummaryProps = {
   modelName: string;
   generationCode: string | undefined;
-  total: RegistrationYearFailureRate | undefined;
+  total: RegistrationYearFailureRate;
 };
 
 export function FailureRateSummary({
@@ -17,12 +17,6 @@ export function FailureRateSummary({
   total,
 }: FailureRateSummaryProps) {
   const texts = strings.registrationYears;
-  if (!total) {
-    const name = generationCode ? `${modelName} ${generationCode}` : modelName;
-    return (
-      <p className="h-full content-center text-sm text-ink-secondary">{texts.tooFewResults(name)}</p>
-    );
-  }
   return (
     <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 text-sm whitespace-nowrap tabular-nums sm:flex sm:gap-x-6 md:gap-x-10">
       <SummaryItem

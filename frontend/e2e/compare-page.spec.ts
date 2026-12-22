@@ -16,8 +16,8 @@ test("compares cars picked with the search and keeps them in the address", async
 
   await expect(page).toHaveURL("/compare?cars=toyota/corolla-verso,lada/niva");
   await expect(page).toHaveTitle("Toyota Corolla Verso, Lada Niva | Lemon Index");
-  const sixteenPlus = page.getByRole("row").filter({ hasText: "16+" });
-  await expect(sixteenPlus).toContainText("21.2%");
+  const twentyOhFive = page.getByRole("row").filter({ hasText: "2005" });
+  await expect(twentyOhFive).toContainText("21.5%");
   const brakes = page.locator(".compared-fault-group").filter({ hasText: "Brakes" });
   await expect(brakes).toContainText("7.8% vs 9.1%");
 });
@@ -32,7 +32,7 @@ test("opens a shared address and drops unknown, malformed and repeated cars", as
   const removeButtons = page.getByRole("button", { name: /^Remove/ });
   await expect(removeButtons).toHaveCount(2);
   const chart = page.getByRole("application", {
-    name: "Failure rate by car age: Toyota Corolla Verso, Lada Niva",
+    name: "Failure rate by first registration year: Toyota Corolla Verso, Lada Niva",
   });
   await expect(chart).toBeVisible();
 });
@@ -64,18 +64,19 @@ test("starts from an example", async ({ page }) => {
   await expect(page.getByRole("table")).toBeVisible();
 });
 
-test("shows every car of an age when the chart is used with the keyboard", async ({ page }) => {
+test("shows the cars of a year when the chart is used with the keyboard", async ({ page }) => {
   await page.goto("/compare?cars=toyota/corolla-verso,lada/niva");
 
   const chart = page.getByRole("application");
   await expect(chart).toBeVisible();
   await chart.focus();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
 
   const tooltip = page.locator(".compare-tooltip");
-  await expect(tooltip).toContainText("6-7 years old");
-  await expect(tooltip).toContainText("Toyota Corolla Verso");
-  await expect(tooltip).toContainText("Fewer than 100 inspection results");
+  await expect(tooltip).toContainText("First registered 1996");
+  await expect(tooltip).toContainText("Lada Niva");
+  await expect(tooltip).toContainText("1995–2001");
+  await expect(tooltip).not.toContainText("Toyota Corolla Verso");
 });
 
 test("opens the comparison of a model from its page", async ({ page }) => {
@@ -92,7 +93,7 @@ test("opens the comparison of a model from its page", async ({ page }) => {
 test("fits a narrow screen without cars", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/compare");
-  await expect(page.getByRole("application")).toBeVisible();
+  await expect(page.getByText("Add a car to see how often it fails.")).toBeVisible();
 
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBe(320);
@@ -134,15 +135,15 @@ test("shows the last choice when two cars are removed in a row", async ({ page }
   const carHeaders = page.getByRole("columnheader");
   await expect(page).toHaveURL("/compare?cars=lada/niva");
   await expect(page).toHaveTitle("Lada Niva | Lemon Index");
-  await expect(carHeaders).toContainText(["Age", "Lada Niva"]);
+  await expect(carHeaders).toContainText(["Year", "Lada Niva"]);
 
   await page.goBack();
   await expect(page).toHaveURL("/compare?cars=toyota/corolla-verso,lada/niva,audi/a4");
-  await expect(carHeaders).toContainText(["Age", "Toyota Corolla Verso", "Lada Niva", "Audi A4"]);
+  await expect(carHeaders).toContainText(["Year", "Toyota Corolla Verso", "Lada Niva", "Audi A4"]);
 
   await page.goForward();
   await expect(page).toHaveURL("/compare?cars=lada/niva");
-  await expect(carHeaders).toContainText(["Age", "Lada Niva"]);
+  await expect(carHeaders).toContainText(["Year", "Lada Niva"]);
 });
 
 test("leaves a listed car without details out of the title and the page", async ({ page }) => {
@@ -154,7 +155,7 @@ test("leaves a listed car without details out of the title and the page", async 
   await expect(removeButtons).toHaveAccessibleName("Remove Lada Niva");
 });
 
-test("keeps the end labels of neighbouring ages apart on a narrow screen", async ({ page }) => {
+test("keeps the end labels of neighbouring years apart on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/compare?cars=nissan/qashqai-plus-2,chrysler/town-country");
 
@@ -188,20 +189,21 @@ test("empties the places when the navigation replaces a pending choice", async (
   await expect(page).toHaveURL("/compare");
 });
 
-test("keeps the age labels apart on a narrow screen", async ({ page }) => {
+test("keeps the year labels apart on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/compare?cars=bmw/3-series,audi/a4,mercedes-benz/c-class");
 
-  const labels = page.locator(".recharts-xAxis-tick-labels .recharts-cartesian-axis-tick-value");
-  await expect(labels).toHaveText(["4-5", "8-9", "12-13", "16+"]);
+  const labels = page.locator(".year-tick");
+  await expect(labels).toHaveText(["2002", "2004", "2006"]);
   const boxes = await labels.evaluateAll((elements) =>
     elements.map((element) => {
       const { left, right } = element.getBoundingClientRect();
       return { left, right };
     }),
   );
-  for (let index = 1; index < boxes.length; index++) {
-    const gap = boxes[index].left - boxes[index - 1].right;
+  const leftToRight = boxes.toSorted((first, second) => first.left - second.left);
+  for (let index = 1; index < leftToRight.length; index++) {
+    const gap = leftToRight[index].left - leftToRight[index - 1].right;
     expect(gap).toBeGreaterThanOrEqual(4);
   }
 });
@@ -293,7 +295,7 @@ test("adds a generation with the search and switches a card to another one", asy
 
   await expect(page).toHaveURL("/compare?cars=bmw/3-series/g20,bmw/3-series/e90");
   const carHeaders = page.getByRole("columnheader");
-  await expect(carHeaders).toContainText(["Age", "BMW 3 Series G20", "BMW 3 Series E90"]);
+  await expect(carHeaders).toContainText(["Year", "BMW 3 Series G20", "BMW 3 Series E90"]);
 });
 
 test("opens a generation without results", async ({ page }) => {
@@ -302,8 +304,7 @@ test("opens a generation without results", async ({ page }) => {
   const status = response?.status();
   expect(status).toBe(200);
   await expect(page).toHaveTitle("BMW 3 Series G20 | Lemon Index");
-  await expect(page.getByRole("application")).toBeVisible();
-  await expect(page.getByText("– fewer than 100 inspection results")).toBeVisible();
+  await expect(page.getByText("Fewer than 100 inspection results, so there is nothing")).toBeVisible();
 });
 
 test("opens the comparison of a generation from its page and leads back", async ({ page }) => {
@@ -376,7 +377,7 @@ test("forgets a switch when the user goes back right after it", async ({ page })
 
   await expect(page).toHaveURL("/compare?cars=audi/a4");
   await expect(generation).toHaveCount(0);
-  await expect(page.getByRole("columnheader")).toContainText(["Age", "Audi A4"]);
+  await expect(page.getByRole("columnheader")).toContainText(["Year", "Audi A4"]);
 });
 
 test("highlights a car by its line beside a generation without results", async ({ page }) => {

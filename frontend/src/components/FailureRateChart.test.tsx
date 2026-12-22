@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Generation, RegistrationYearFailureRate } from "@/lib/api/models";
+import type { RegistrationYearFailureRate } from "@/lib/api/models";
 import { FailureRateChart } from "./FailureRateChart";
 
 class ResizeObserverThatNeverFires {
@@ -57,14 +57,6 @@ const sixToEight: RegistrationYearFailureRate = {
   comparison: "BETTER",
 };
 
-const e90: Generation = {
-  code: "E90",
-  slug: "e90",
-  fromYear: 2005,
-  toYear: 2011,
-  source: "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)",
-};
-
 const registrationYears = [twentyOhFour, twentyOhFive, sixToEight];
 
 test("draws a dot for a single year and a flat line for joined years", () => {
@@ -94,6 +86,28 @@ test("marks the first registration years on the axis", () => {
   const ticks = container.querySelectorAll(".year-tick");
   const tickTexts = Array.from(ticks, (tick) => tick.textContent);
   expect(tickTexts).toEqual(["2004", "2005", "2006", "2007", "2008"]);
+});
+
+test("puts the newest year on the left", () => {
+  const { container } = render(
+    <FailureRateChart
+      registrationYears={registrationYears}
+      modelName="BMW 3 Series"
+      generations={[]}
+    />,
+  );
+
+  const ticks = [...container.querySelectorAll(".year-tick")];
+  const leftToRight = ticks.toSorted(
+    (first, second) => Number(first.getAttribute("x")) - Number(second.getAttribute("x")),
+  );
+  expect(leftToRight.map((tick) => tick.textContent)).toEqual([
+    "2008",
+    "2007",
+    "2006",
+    "2005",
+    "2004",
+  ]);
 });
 
 test("names the open end of the axis", () => {
@@ -169,77 +183,6 @@ test("names the chart for screen readers", () => {
   );
 });
 
-test("steps the years outside the chosen generation back", () => {
-  const { container } = render(
-    <FailureRateChart
-      registrationYears={registrationYears}
-      modelName="BMW 3 Series"
-      generations={[e90]}
-      generation={e90}
-    />,
-  );
-
-  const [before, after] = container.querySelectorAll(".other-years rect");
-  const widthBefore = Number(before.getAttribute("width"));
-  const widthAfter = Number(after.getAttribute("width"));
-  const generationYears = container.querySelector(".generation-years");
-  const generationWidth = Number(generationYears?.getAttribute("width"));
-  expect(widthBefore).toBeGreaterThan(0);
-  expect(generationWidth).toBeGreaterThan(0);
-  expect(widthAfter).toBe(0);
-});
-
-test("steps nothing back on the model page", () => {
-  const { container } = render(
-    <FailureRateChart
-      registrationYears={registrationYears}
-      modelName="BMW 3 Series"
-      generations={[]}
-    />,
-  );
-
-  const otherYears = container.querySelector(".other-years");
-  expect(otherYears).toBeNull();
-});
-
-test("keeps the band inside the plot for a generation older than the first drawn year", () => {
-  const oldGeneration: Generation = { ...e90, fromYear: 1990 };
-
-  const { container } = render(
-    <FailureRateChart
-      registrationYears={registrationYears}
-      modelName="BMW 3 Series"
-      generations={[oldGeneration]}
-      generation={oldGeneration}
-    />,
-  );
-
-  const generationYears = container.querySelector(".generation-years");
-  const [before] = container.querySelectorAll(".other-years rect");
-  const plotStart = Number(before.getAttribute("x"));
-  const bandStart = Number(generationYears?.getAttribute("x"));
-  expect(bandStart).toBe(plotStart);
-});
-
-test("fades only the plot for a generation that ends before the first drawn year", () => {
-  const oldGeneration: Generation = { ...e90, fromYear: 1990, toYear: 1995 };
-
-  const { container } = render(
-    <FailureRateChart
-      registrationYears={registrationYears}
-      modelName="BMW 3 Series"
-      generations={[oldGeneration]}
-      generation={oldGeneration}
-    />,
-  );
-
-  const generationYears = container.querySelector(".generation-years");
-  const [before, after] = container.querySelectorAll(".other-years rect");
-  expect(generationYears?.getAttribute("width")).toBe("0");
-  expect(before.getAttribute("width")).toBe("0");
-  expect(after.getAttribute("x")).toBe(before.getAttribute("x"));
-});
-
 test("breaks the lines and the interval at years without a result", () => {
   const twentyTen = { ...twentyOhFour, fromYear: 2010, toYear: 2010 };
   const twentyEleven = { ...twentyOhFour, fromYear: 2011, toYear: 2011 };
@@ -289,10 +232,10 @@ test("shows and announces nothing in a year without a result", () => {
   act(() => {
     chart.focus();
   });
-  fireEvent.keyDown(chart, { key: "ArrowRight" });
-  fireEvent.keyDown(chart, { key: "ArrowRight" });
+  fireEvent.keyDown(chart, { key: "ArrowLeft" });
+  fireEvent.keyDown(chart, { key: "ArrowLeft" });
   const cursorInTheLastYear = container.querySelector(".year-cursor");
-  fireEvent.keyDown(chart, { key: "ArrowRight" });
+  fireEvent.keyDown(chart, { key: "ArrowLeft" });
 
   const liveRegion = container.querySelector('[aria-live="polite"]');
   const cursorInTheGap = container.querySelector(".year-cursor");
@@ -343,7 +286,7 @@ test("announces the year that the keyboard makes active", () => {
   act(() => {
     chart.focus();
   });
-  fireEvent.keyDown(chart, { key: "ArrowRight" });
+  fireEvent.keyDown(chart, { key: "ArrowLeft" });
 
   const liveRegion = container.querySelector('[aria-live="polite"]');
   expect(liveRegion?.textContent).toBe(

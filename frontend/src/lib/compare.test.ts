@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { ModelFailureRates, ModelSummary } from "@/lib/api/models";
+import type { ModelFailureRates, RegistrationYearFailureRate } from "@/lib/api/models";
 import {
   carKey,
   carName,
@@ -11,7 +11,6 @@ import {
   shortName,
   slotsOf,
   toCar,
-  toCompareModel,
   type Car,
   type CompareModel,
 } from "./compare";
@@ -24,7 +23,6 @@ function model(make: string, name: string, makeSlug: string, modelSlug: string):
     modelSlug,
     inspectionResults: 1000,
     ageBands: [],
-    ageBandNames: [],
     generations: [],
   };
 }
@@ -36,7 +34,7 @@ const superb = model("Škoda", "Superb", "skoda", "superb");
 const models = [passat, fiveSeries, avensis, superb];
 
 function car(key: string): Car {
-  return { key, make: "Make", model: "Model", ageBands: [], faultGroups: [] };
+  return { key, make: "Make", model: "Model", spans: [], faultGroups: [] };
 }
 
 test("reads the cars in the order of the address", () => {
@@ -114,33 +112,17 @@ test("uses a longer model name without the make", () => {
   expect(shortName({ make: "BMW", model: "5 Series" })).toBe("5 Series");
 });
 
-test("keeps the age band names of a model and rounds its rates", () => {
-  const summary: ModelSummary = {
-    make: "Saab",
-    model: "9-3",
-    makeSlug: "saab",
-    modelSlug: "9-3",
-    inspectionResults: 500,
-    ageBands: [{ ageBand: "16+", failureRate: 0.21164, averageFailureRate: 0.25387 }],
-    generations: [],
-  };
-
-  const compareModel = toCompareModel(summary);
-
-  expect(compareModel.ageBandNames).toEqual(["16+"]);
-  expect(compareModel.ageBands).toEqual([{ failureRate: 0.212, averageFailureRate: 0.254 }]);
-});
-
 test("gives a car only the rounded numbers of the page", () => {
   const failureRates: ModelFailureRates = {
     make: "Saab",
     model: "9-3",
     years: [2024, 2025],
     generations: [],
-    registrationYears: [],
-    ageBands: [
+    ageBands: [],
+    registrationYears: [
       {
-        ageBand: "16+",
+        fromYear: 2006,
+        toYear: 2006,
         vehicles: 3539,
         failedVehicles: 749,
         failureRate: 0.211641,
@@ -170,14 +152,22 @@ test("gives a car only the rounded numbers of the page", () => {
     key: "saab/9-3",
     make: "Saab",
     model: "9-3",
-    ageBands: [
+    spans: [
       {
-        ageBand: "16+",
-        vehicles: 3539,
-        failureRate: 0.212,
-        lower: 0.199,
-        upper: 0.225,
-        averageFailureRate: 0.254,
+        from: 2006,
+        to: 2006,
+        label: "2006",
+        rate: {
+          fromYear: 2006,
+          toYear: 2006,
+          vehicles: 3539,
+          failedVehicles: 749,
+          failureRate: 0.212,
+          lower: 0.199,
+          upper: 0.225,
+          averageFailureRate: 0.254,
+          comparison: "BETTER",
+        },
       },
     ],
     faultGroups: [{ code: "1", share: 0.078, averageShare: 0.091 }],
@@ -185,16 +175,19 @@ test("gives a car only the rounded numbers of the page", () => {
 });
 
 test("writes the interval with one percent sign", () => {
-  const ageBand = {
-    ageBand: "16+",
+  const rate: RegistrationYearFailureRate = {
+    fromYear: 2006,
+    toYear: 2006,
     vehicles: 100,
+    failedVehicles: 20,
     failureRate: 0.2,
     lower: 0.133,
     upper: 0.289,
     averageFailureRate: 0.25,
+    comparison: "ABOUT_AVERAGE",
   };
 
-  expect(intervalText(ageBand)).toBe("13.3–28.9%");
+  expect(intervalText(rate)).toBe("13.3–28.9%");
 });
 
 test("offers only the examples whose cars are all known", () => {

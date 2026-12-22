@@ -56,7 +56,7 @@ export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTarg
           const rates = rows.map((row) => row.cars[slot]?.failureRate ?? null);
           const points = rows.map((row, index) => {
             const rate = rates[index];
-            const x = xScale(row.ageBand, { position: "middle" }) ?? null;
+            const x = xScale(row.year) ?? null;
             const y = rate === null ? null : (yScale(rate) ?? null);
             return { x, y };
           });

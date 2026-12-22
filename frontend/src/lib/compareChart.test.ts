@@ -1,88 +1,79 @@
 import { expect, test } from "vitest";
-import type { CarAgeBand, CompareModel, PlacedCar } from "./compare";
+import type { PlacedCar } from "./compare";
 import {
+  axisEnds,
+  clearOfLines,
   compareAnnouncement,
   compareRows,
   compareTicks,
   endLabelText,
-  loneAgeBands,
-  modelLine,
   nearestLine,
   shortened,
   spreadApart,
 } from "./compareChart";
+import { yearSpans, type YearSpan } from "./registrationYears";
 
-function ageBand(name: string, failureRate: number, upper: number): CarAgeBand {
-  return {
-    ageBand: name,
+function span(fromYear: number, toYear: number, failureRate: number): YearSpan {
+  const rate = {
+    fromYear,
+    toYear,
     vehicles: 500,
+    failedVehicles: 50,
     failureRate,
     lower: 0.01,
-    upper,
+    upper: 0.4,
     averageFailureRate: 0.1,
+    comparison: "ABOUT_AVERAGE" as const,
   };
+  return yearSpans([rate], [])[0];
 }
 
-function placed(slot: number, ageBands: CarAgeBand[]): PlacedCar {
-  const car = { key: "mazda/6", make: "Mazda", model: "6", ageBands, faultGroups: [] };
+function placed(slot: number, spans: YearSpan[]): PlacedCar {
+  const car = { key: "mazda/6", make: "Mazda", model: "6", spans, faultGroups: [] };
   return { slot, car };
 }
 
-const mazda: CompareModel = {
-  make: "Mazda",
-  model: "6",
-  makeSlug: "mazda",
-  modelSlug: "6",
-  inspectionResults: 1000,
-  ageBands: [
-    { failureRate: 0.02, averageFailureRate: 0.03 },
-    { failureRate: 0.31, averageFailureRate: 0.27 },
-  ],
-  ageBandNames: ["4-5", "16+"],
-  generations: [],
-};
+test("has a row for every year between the oldest and the newest car", () => {
+  const rows = compareRows([placed(1, [span(2005, 2005, 0.08)]), placed(0, [span(2007, 2008, 0.2)])]);
 
-test("has a row for every age band with each car in its own slot", () => {
-  const rows = compareRows([placed(1, [ageBand("8-9", 0.08, 0.1)])]);
-
-  const names = rows.map((row) => row.ageBand);
-  expect(names).toEqual(["4-5", "6-7", "8-9", "10-11", "12-13", "14-15", "16+"]);
-  expect(rows[0].cars).toEqual([undefined, undefined, undefined, undefined, undefined]);
-  expect(rows[2].cars).toEqual([
-    undefined,
-    { failureRate: 0.08, confidenceInterval: [0.01, 0.1], averageFailureRate: 0.1 },
-    undefined,
-    undefined,
-    undefined,
+  const newer = { failureRate: 0.2, confidenceInterval: [0.01, 0.4], averageFailureRate: 0.1 };
+  const older = { ...newer, failureRate: 0.08 };
+  expect(rows).toEqual([
+    { year: 2005, cars: [undefined, older, undefined, undefined, undefined] },
+    { year: 2006, cars: [undefined, undefined, undefined, undefined, undefined] },
+    { year: 2007, cars: [newer, undefined, undefined, undefined, undefined] },
+    { year: 2008, cars: [newer, undefined, undefined, undefined, undefined] },
   ]);
 });
 
-test("leaves a gap in the line of a model at a missing age", () => {
-  expect(modelLine(mazda)).toEqual([0.02, null, null, null, null, null, 0.31]);
+test("has no rows without cars", () => {
+  expect(compareRows([])).toEqual([]);
 });
 
-test("ends the scale above the highest model", () => {
-  expect(compareTicks([mazda], [])).toEqual([0, 0.1, 0.2, 0.3, 0.4]);
+test("starts the axis with the open end when another car starts in the same year", () => {
+  const exact = span(1981, 1981, 0.2);
+  const openEnded = span(1960, 1983, 0.2);
+
+  const [oldest] = axisEnds([placed(0, [exact]), placed(1, [openEnded])]);
+
+  expect(oldest.label).toBe("1983 and older");
 });
 
-test("ends the scale above the widest interval of the chosen cars", () => {
-  const ticks = compareTicks([mazda], [placed(0, [ageBand("16+", 0.31, 0.44)])]);
-
-  expect(ticks).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5]);
+test("ends the scale above the widest interval", () => {
+  expect(compareTicks([placed(0, [span(2005, 2005, 0.31)])])).toEqual([0, 0.1, 0.2, 0.3, 0.4]);
 });
 
-test("finds the age bands without a neighbour", () => {
-  const ageBands = [
-    ageBand("4-5", 0.02, 0.03),
-    ageBand("6-7", 0.04, 0.05),
-    ageBand("16+", 0.3, 0.32),
-  ];
-  const rows = compareRows([placed(0, ageBands)]);
+test("moves a label off the line of another car", () => {
+  const label = { x: 200, y: 100, width: 60 };
+  const line = [{ x: 210, y: 95 }, { x: 250, y: 105 }];
 
-  const lone = loneAgeBands(rows, 0);
+  expect(clearOfLines(label, line).y).toBe(82);
+});
 
-  const names = lone.map((row) => row.ageBand);
-  expect(names).toEqual(["16+"]);
+test("keeps a label where no other line runs", () => {
+  const label = { x: 200, y: 100, width: 60 };
+
+  expect(clearOfLines(label, [{ x: 100, y: 100 }]).y).toBe(100);
 });
 
 test("moves overlapping labels apart evenly", () => {
@@ -132,24 +123,20 @@ test("keeps a label that fits", () => {
   expect(shortened("Passat", 9)).toBe("Passat");
 });
 
-test("announces every car at the active age", () => {
-  const announcement = compareAnnouncement([placed(0, [ageBand("8-9", 0.08, 0.1)])], "8-9");
+test("announces every car of the active year", () => {
+  const focus = placed(1, [span(2010, 2010, 0.2)]);
+  const cars = [placed(0, [span(2006, 2008, 0.08)]), focus];
 
-  expect(announcement).toBe(
-    "8-9 years old. Mazda 6: 8.0% failed, 95% interval 1.0–10.0%, average car 10.0%.",
+  expect(compareAnnouncement(cars, "2007")).toBe(
+    "First registered 2007. Mazda 6, 2006–2008: 8.0% failed, 95% interval 1.0–40.0%, average car 10.0%.",
   );
 });
 
-test("announces a missing age band", () => {
-  const announcement = compareAnnouncement([placed(0, [])], "4-5");
+test("announces nothing in a year without results or without an active year", () => {
+  const cars = [placed(0, [span(2006, 2006, 0.08)])];
 
-  expect(announcement).toBe("4-5 years old. Mazda 6: fewer than 100 inspection results.");
-});
-
-test("announces nothing without an active age", () => {
-  const announcement = compareAnnouncement([placed(0, [])], undefined);
-
-  expect(announcement).toBe("");
+  expect(compareAnnouncement(cars, "2009")).toBe("");
+  expect(compareAnnouncement(cars, undefined)).toBe("");
 });
 
 test("labels a generation with its model where it fits", () => {

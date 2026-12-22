@@ -4,7 +4,6 @@ import {
   isOpenEnded,
   loneYears,
   oldestTickText,
-  spansOfGeneration,
   yearDomain,
   yearSpans,
   yearTicks,
@@ -99,32 +98,6 @@ test("draws a long newer group over all of its years", () => {
   expect(newest.from).toBe(1995);
 });
 
-test("keeps every year on the model page", () => {
-  const spans = yearSpans(singleYears(2003, 2007), []);
-
-  const shown = spansOfGeneration(spans, undefined);
-
-  expect(shown).toHaveLength(5);
-});
-
-test("keeps only the years of a generation", () => {
-  const spans = yearSpans(singleYears(2003, 2013), []);
-
-  const shown = spansOfGeneration(spans, e90);
-
-  const labels = shown.map((span) => span.label);
-  expect(labels).toEqual(["2005", "2006", "2007", "2008", "2009", "2010", "2011"]);
-});
-
-test("keeps every year from the start of the newest generation", () => {
-  const spans = yearSpans(singleYears(2017, 2021), []);
-
-  const shown = spansOfGeneration(spans, g20);
-
-  const labels = shown.map((span) => span.label);
-  expect(labels).toEqual(["2019", "2020", "2021"]);
-});
-
 test("leaves a little space around the first and the last year", () => {
   const spans = yearSpans(singleYears(2005, 2014), []);
 
@@ -178,12 +151,12 @@ test("marks a lone odd year on a narrow plot", () => {
   expect(ticks).toEqual([2019]);
 });
 
-test("leaves out a last year whose label would be cut off", () => {
+test("leaves out an oldest year whose label would be cut off", () => {
   const spans = yearSpans(singleYears(1980, 2020), []);
 
   const ticks = yearTicks(spans, 215);
 
-  expect(ticks).toEqual([1980, 1990, 2000, 2010]);
+  expect(ticks).toEqual([1990, 2000, 2010, 2020]);
 });
 
 test("marks the open end and leaves space for its label", () => {

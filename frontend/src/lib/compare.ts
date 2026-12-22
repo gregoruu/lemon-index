@@ -1,18 +1,16 @@
 import type {
-  AgeBandFailureRate,
   FaultGroup,
   GenerationSummary,
   ModelFailureRates,
-  ModelSummary,
+  RegistrationYearFailureRate,
 } from "@/lib/api/models";
 import { formatPercent, roundRate } from "@/lib/format";
-import { toHomeSearchModel, type HomeSearchModel } from "@/lib/homeSearch";
+import type { HomeSearchModel } from "@/lib/homeSearch";
 import { modelName, type ModelAddress, type ModelNames } from "@/lib/modelSearch";
+import { yearSpans, type YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
-export type CompareModel = HomeSearchModel & {
-  ageBandNames: string[];
-};
+export type CompareModel = HomeSearchModel;
 
 type ModelWithGenerations = ModelAddress & {
   generations: GenerationSummary[];
@@ -27,15 +25,6 @@ export type CarNames = ModelNames & {
   generationCode?: string;
 };
 
-export type CarAgeBand = {
-  ageBand: string;
-  vehicles: number;
-  failureRate: number;
-  lower: number;
-  upper: number;
-  averageFailureRate: number;
-};
-
 export type CarFaultGroup = {
   code: string;
   share: number;
@@ -44,7 +33,7 @@ export type CarFaultGroup = {
 
 export type Car = CarNames & {
   key: string;
-  ageBands: CarAgeBand[];
+  spans: YearSpan[];
   faultGroups: CarFaultGroup[];
 };
 
@@ -57,34 +46,27 @@ export type PlacedCar = {
 
 export const maxCars = 5;
 
-export const ageBandNames = ["4-5", "6-7", "8-9", "10-11", "12-13", "14-15", "16+"];
-
-export function toCompareModel(summary: ModelSummary): CompareModel {
-  const searchModel = toHomeSearchModel(summary);
-  const names = summary.ageBands.map((ageBand) => ageBand.ageBand);
-  return { ...searchModel, ageBandNames: names };
-}
-
 export function toCar(key: string, failureRates: ModelFailureRates): Car {
+  const { registrationYears, generations } = failureRates;
+  const roundedYears = registrationYears.map(roundRates);
   const faultGroups = failureRates.faultGroups ?? [];
   return {
     key,
     make: failureRates.make,
     model: failureRates.model,
     generationCode: failureRates.generation?.code,
-    ageBands: failureRates.ageBands.map(toCarAgeBand),
+    spans: yearSpans(roundedYears, generations),
     faultGroups: faultGroups.map(toCarFaultGroup),
   };
 }
 
-function toCarAgeBand(ageBand: AgeBandFailureRate): CarAgeBand {
+function roundRates(years: RegistrationYearFailureRate): RegistrationYearFailureRate {
   return {
-    ageBand: ageBand.ageBand,
-    vehicles: ageBand.vehicles,
-    failureRate: roundRate(ageBand.failureRate),
-    lower: roundRate(ageBand.lower),
-    upper: roundRate(ageBand.upper),
-    averageFailureRate: roundRate(ageBand.averageFailureRate),
+    ...years,
+    failureRate: roundRate(years.failureRate),
+    lower: roundRate(years.lower),
+    upper: roundRate(years.upper),
+    averageFailureRate: roundRate(years.averageFailureRate),
   };
 }
 
@@ -195,13 +177,17 @@ export function shortName(car: ModelNames): string {
   return clearWithoutMake ? car.model : modelName(car);
 }
 
-export function ageBandOf(car: Car, name: string): CarAgeBand | undefined {
-  return car.ageBands.find((ageBand) => ageBand.ageBand === name);
+export function spanAt(car: Car, year: number): YearSpan | undefined {
+  return car.spans.find((span) => span.from <= year && year <= span.to);
 }
 
-export function intervalText(ageBand: CarAgeBand): string {
-  const lower = (ageBand.lower * 100).toFixed(1);
-  const upper = formatPercent(ageBand.upper);
+export function inspectionResultsOf(car: Car): number {
+  return car.spans.reduce((sum, span) => sum + span.rate.vehicles, 0);
+}
+
+export function intervalText(rate: RegistrationYearFailureRate): string {
+  const lower = (rate.lower * 100).toFixed(1);
+  const upper = formatPercent(rate.upper);
   return strings.compare.interval(lower, upper);
 }
 

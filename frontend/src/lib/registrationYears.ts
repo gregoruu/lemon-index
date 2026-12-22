@@ -37,7 +37,7 @@ function yearSpan(rate: RegistrationYearFailureRate, oldest: boolean): YearSpan 
   return { from: fromYear, to: toYear, label, rate };
 }
 
-function yearsLabel(fromYear: number, toYear: number): string {
+export function yearsLabel(fromYear: number, toYear: number): string {
   if (fromYear === toYear) {
     return `${fromYear}`;
   }
@@ -46,17 +46,6 @@ function yearsLabel(fromYear: number, toYear: number): string {
 
 export function isOpenEnded(span: YearSpan): boolean {
   return span.from > span.rate.fromYear;
-}
-
-export function spansOfGeneration(
-  spans: YearSpan[],
-  generation: Generation | undefined,
-): YearSpan[] {
-  if (!generation) {
-    return spans;
-  }
-  const { fromYear, toYear = Infinity } = generation;
-  return spans.filter((span) => span.to >= fromYear && span.to <= toYear);
 }
 
 export function yearDomain(spans: YearSpan[]): [number, number] {
@@ -85,11 +74,11 @@ export function yearTicks(spans: YearSpan[], plotWidth: number): number[] {
   const step = tickStep(yearWidth);
   const oldestText = oldestTickText(oldest, plotWidth);
   const ticks = oldestText ? [middleYear(oldest)] : [];
-  const firstYear = oldestText ? yearAfterText(oldest, oldestText, yearWidth) : oldest.from;
   const spaceAtTheEnd = 8;
-  const lastYear = newest.to + 0.5 - spaceAtTheEnd / yearWidth;
+  const firstWholeLabel = oldest.from - 0.5 + spaceAtTheEnd / yearWidth;
+  const firstYear = oldestText ? yearAfterText(oldest, oldestText, yearWidth) : firstWholeLabel;
   const firstTick = Math.ceil(firstYear / step) * step;
-  for (let year = firstTick; year <= lastYear; year += step) {
+  for (let year = firstTick; year <= newest.to; year += step) {
     ticks.push(year);
   }
   if (ticks.length === 0) {

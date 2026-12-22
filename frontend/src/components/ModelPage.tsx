@@ -4,7 +4,7 @@ import { FailureRateTable } from "@/components/FailureRateTable";
 import { FaultGroups } from "@/components/FaultGroups";
 import { ModelPageHeader } from "@/components/ModelPageHeader";
 import type { ModelFailureRates } from "@/lib/api/models";
-import { spansOfGeneration, yearSpans } from "@/lib/registrationYears";
+import { yearSpans } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
 type ModelPageProps = {
@@ -14,10 +14,9 @@ type ModelPageProps = {
 };
 
 export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps) {
-  const { registrationYears, generations, generation, faultGroups } = failureRates;
+  const { registrationYears, generations, faultGroups } = failureRates;
   const spans = yearSpans(registrationYears, generations);
-  const shownSpans = spansOfGeneration(spans, generation);
-  const hasYears = shownSpans.length > 0;
+  const hasYears = spans.length > 0;
   return (
     <main className="space-y-6">
       <ModelPageHeader failureRates={failureRates} makeSlug={makeSlug} modelSlug={modelSlug} />
@@ -32,7 +31,7 @@ export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps)
           <Card>
             <section className="space-y-4">
               <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
-              <FailureRateTable spans={shownSpans} />
+              <FailureRateTable spans={spans} />
             </section>
           </Card>
         )}

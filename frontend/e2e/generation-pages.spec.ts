@@ -5,7 +5,7 @@ test("offers all years and every generation below the chart of the model page", 
 
   const tabs = page.getByRole("navigation", { name: "Generations" });
   const links = tabs.getByRole("link");
-  await expect(links).toHaveText(["All years", "E90 2005–2011", "G20 2019–"]);
+  await expect(links).toHaveText(["All years", "G20 2019–", "E90 2005–2011"]);
   const current = tabs.locator('[aria-current="page"]');
   await expect(current).toHaveText("All years");
   const registered = page.locator("dt", { hasText: "First registered" }).locator("+ dd");
@@ -35,10 +35,10 @@ test("shows the numbers of one generation on its own page", async ({ page }) => 
   await expect(current).toHaveText("E90 2005–2011");
   const chart = page.getByRole("application");
   await expect(chart).toBeVisible();
-  const yearsOfTheModel = page.locator(".year-dot, .joined-years");
-  await expect(yearsOfTheModel).toHaveCount(3);
-  const generationYears = page.locator(".generation-years");
-  await expect(generationYears).toBeVisible();
+  const yearsOnTheAxis = page.locator(".year-tick");
+  await expect(yearsOnTheAxis).toHaveText(["2005", "2006"]);
+  const generationYears = page.locator(".year-dot, .joined-years");
+  await expect(generationYears).toHaveCount(2);
   const values = page.getByRole("definition");
   await expect(values).toContainText(["18.1%", "24.5%", "16.6%–19.8%", "2,228"]);
   const rows = page.getByRole("rowheader");
@@ -47,17 +47,17 @@ test("shows the numbers of one generation on its own page", async ({ page }) => 
   await expect(source).toHaveAttribute("href", "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)");
 });
 
-test("keeps the chart of the model when a generation has too few cars", async ({
+test("says when a generation has too few cars", async ({
   page,
 }) => {
   await page.goto("/models/bmw/3-series/g20");
 
   const registered = page.locator("dt", { hasText: "First registered" }).locator("+ dd");
   await expect(registered).toHaveText("from 2019");
-  const tooFewResults = page.getByText("Fewer than 100 inspection results for the BMW 3 Series G20");
+  const tooFewResults = page.getByText("Fewer than 100 inspection results, so there is nothing");
   await expect(tooFewResults).toBeVisible();
   const chart = page.getByRole("application");
-  await expect(chart).toBeVisible();
+  await expect(chart).toHaveCount(0);
   const table = page.getByRole("table");
   await expect(table).toHaveCount(0);
   const tabs = page.getByRole("navigation", { name: "Generations" });
@@ -143,7 +143,7 @@ test("keeps the scroll position when moving to a generation without results", as
   await tabs.getByRole("link", { name: /G20/ }).click();
 
   await expect(page).toHaveURL("/models/bmw/3-series/g20");
-  const tooFewResults = page.getByText("Fewer than 100 inspection results for the BMW 3 Series G20");
+  const tooFewResults = page.getByText("Fewer than 100 inspection results, so there is nothing");
   await expect(tooFewResults).toBeVisible();
   const scrollY = await page.evaluate(() => window.scrollY);
   expect(scrolledTo).toBeGreaterThan(0);

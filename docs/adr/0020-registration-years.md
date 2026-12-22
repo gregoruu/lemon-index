@@ -1,4 +1,4 @@
-# 20. Registration years on the model page
+# 20. Registration years instead of car age
 
 ## Context
 Owners know when their car was first registered, not how old it is, and the
@@ -15,14 +15,17 @@ registration year of a rare model has too few inspections for a rate.
   total is left out.
 - The page shows an oldest group of more than ten years as "1983 and older", but
   only outside the listed generations; inside one it shows the real years.
+- The newest year is on the left, so the line rises to the right as cars get
+  older, like the tables and the generation tabs.
 - The average car of a group is weighted by the model's own inspection years and
   ages, as in ADR 0013.
-- A generation response lists the years of the whole model too, so its page can
-  show the generation against the others. `registrationYearTotal` sums only the
-  years of the page.
+- A generation response lists only its own years, so its chart has its own axis.
+- The comparison draws the same years of up to five cars on one axis.
 
 ## Consequences
 - The line breaks at years without a result and at a generation left out.
-- The line falls towards the newest years mostly because those cars are younger.
+- The line rises towards the older years mostly because those cars are older.
   Only the distance to the average car compares two years fairly.
-- The page has no 16+ band any more; comparing models stays by age.
+- Cars whose years overlap are compared year by year. Cars without a common year
+  can only be compared through their average cars, so those lines are drawn too.
+- `ageBands` stay in the response for the overall comparison and the faults.

@@ -44,7 +44,7 @@ test("shows every value of a registration year when the chart is used with the k
   });
   await expect(chart).toBeVisible();
   await chart.focus();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
   const tooltip = page.locator(".failure-rate-tooltip");
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("First registered 2002–2004");
@@ -227,7 +227,7 @@ test("keeps the tooltip inside the chart on a narrow screen", async ({ page }) =
   });
   await expect(chart).toBeVisible();
   await chart.focus();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
   const tooltip = page.locator(".failure-rate-tooltip");
   await expect(tooltip).toBeVisible();
 
@@ -363,6 +363,7 @@ async function smallestDistanceBetweenYearLabels(page: Page): Promise<number> {
       return { left, right };
     }),
   );
-  const distances = boxes.slice(1).map((box, index) => box.left - boxes[index].right);
+  const leftToRight = boxes.toSorted((first, second) => first.left - second.left);
+  const distances = leftToRight.slice(1).map((box, index) => box.left - leftToRight[index].right);
   return Math.min(...distances);
 }

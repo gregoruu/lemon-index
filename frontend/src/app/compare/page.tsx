@@ -13,10 +13,10 @@ import {
   chosenCars,
   comparisonName,
   toCar,
-  toCompareModel,
   type Car,
   type CarChoice,
 } from "@/lib/compare";
+import { toHomeSearchModel } from "@/lib/homeSearch";
 import { strings } from "@/strings";
 
 type CompareRouteProps = PageProps<"/compare">;
@@ -37,7 +37,7 @@ export default async function CompareRoute({ searchParams }: CompareRouteProps) 
   const { cars } = await searchParams;
   const summaries = await readModelList();
   const foundCars = await readChosenCars(cars);
-  const models = summaries.map(toCompareModel);
+  const models = summaries.map(toHomeSearchModel);
   return <ComparePage models={models} cars={foundCars} />;
 }
 

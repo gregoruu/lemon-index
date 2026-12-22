@@ -12,6 +12,7 @@ export function YearAxis({ spans }: { spans: YearSpan[] }) {
     <XAxis
       dataKey="year"
       type="number"
+      reversed
       domain={yearDomain(spans)}
       ticks={yearTicks(spans, plotWidth)}
       interval={0}

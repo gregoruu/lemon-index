@@ -31,6 +31,7 @@ export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Ca
   );
   const highlightedSlot = slotToHighlight(slots, placedCars, hoveredKey ?? pinnedKey);
   const keys = chosenKeys(slots);
+  const shownKeys = placedCars.map(({ car }) => car.key).join();
   const empty = keys.length === 0;
 
   function togglePin(slot: number) {
@@ -76,15 +77,14 @@ export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Ca
         onChooseExample={choose}
       />
       <CompareChartCard
-        models={models}
         placedCars={placedCars}
         highlightedSlot={highlightedSlot}
         onPickLine={togglePin}
       />
       {placedCars.length > 0 && (
         <>
-          <CompareTable placedCars={placedCars} />
           <CompareFaults placedCars={placedCars} />
+          <CompareTable key={shownKeys} placedCars={placedCars} />
         </>
       )}
     </main>

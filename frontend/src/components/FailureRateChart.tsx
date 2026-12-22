@@ -11,9 +11,8 @@ import {
   YAxis,
   usePlotArea,
 } from "recharts";
-import { ActiveAgeBandListener } from "@/components/ActiveAgeBandListener";
+import { ActiveYearListener } from "@/components/ActiveYearListener";
 import {
-  GenerationHighlight,
   LoneYears,
   YearCursor,
   YearMarks,
@@ -31,14 +30,12 @@ type FailureRateChartProps = {
   registrationYears: RegistrationYearFailureRate[];
   modelName: string;
   generations: Generation[];
-  generation?: Generation;
 };
 
 export function FailureRateChart({
   registrationYears,
   modelName,
   generations,
-  generation,
 }: FailureRateChartProps) {
   const texts = strings.registrationYears;
   const narrow = useNarrowScreen();
@@ -55,7 +52,7 @@ export function FailureRateChart({
         responsive
         aria-label={texts.chartLabel(modelName)}
         data={years}
-        margin={{ top: 26, right: narrow ? 6 : 14, bottom: 20, left: 0 }}
+        margin={{ top: 26, right: narrow ? 6 : 24, bottom: 20, left: 0 }}
         style={{ width: "100%", height: "100%" }}
       >
         <CartesianGrid vertical={false} stroke="var(--color-chart-grid)" />
@@ -110,8 +107,7 @@ export function FailureRateChart({
         />
         <LoneYears spans={spans} />
         <YearMarks spans={spans} narrow={narrow} />
-        {generation && <GenerationHighlight generation={generation} />}
-        <ActiveAgeBandListener onChange={setActiveYear} />
+        <ActiveYearListener onChange={setActiveYear} />
       </ComposedChart>
       <p aria-live="polite" className="sr-only">
         {announcement}

@@ -539,12 +539,13 @@ const threeSeries: ModelFailureRates = {
 
 const threeSeriesE90: ModelFailureRates = {
   ...threeSeries,
+  registrationYears: corollaVersoYears.filter(({ fromYear }) => fromYear >= 2005),
   registrationYearTotal: threeSeriesE90Total,
   generation: e90,
 };
 
 const threeSeriesG20: ModelFailureRates = {
-  registrationYears: corollaVersoYears,
+  registrationYears: [],
   make: "BMW",
   model: "3 Series",
   years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
@@ -577,6 +578,8 @@ const outlander: ModelFailureRates = {
 
 const outlanderFourthGenerationRates: ModelFailureRates = {
   ...outlander,
+  registrationYears: [],
+  registrationYearTotal: undefined,
   generation: outlanderFourthGeneration,
 };
 
@@ -590,12 +593,14 @@ const qashqaiPlusTwo: ModelFailureRates = {
   make: "Nissan",
   model: "Qashqai+2",
   ageBands: [corollaFourteen],
+  registrationYears: corollaVersoYears.slice(0, 2),
 };
 const townAndCountry: ModelFailureRates = {
   ...corollaVerso,
   make: "Chrysler",
   model: "Town & Country",
   ageBands: [{ ...corollaSixteen, failureRate: 0.15 }],
+  registrationYears: corollaVersoYears.map((years) => ({ ...years, failureRate: 0.15 })),
 };
 const listedWithoutDetails: ModelFailureRates = { ...corollaVerso, make: "Volvo", model: "V70" };
 

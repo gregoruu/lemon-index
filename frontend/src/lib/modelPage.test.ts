@@ -1,10 +1,9 @@
 import { expect, test } from "vitest";
-import type { AgeBandFailureRate, Generation, ModelFailureRates } from "@/lib/api/models";
+import type { Generation, ModelFailureRates } from "@/lib/api/models";
 import {
   firstRegistered,
   generationPath,
   generationYears,
-  inspectionResults,
   inspectionYears,
   modelPath,
   otherPageGenerations,
@@ -25,19 +24,6 @@ const g20: Generation = {
   fromYear: 2019,
   source: "https://en.wikipedia.org/wiki/BMW_3_Series_(G20)",
 };
-
-function ageBand(ageBandLabel: string, vehicles: number): AgeBandFailureRate {
-  return {
-    ageBand: ageBandLabel,
-    vehicles,
-    failedVehicles: 10,
-    failureRate: 0.1,
-    lower: 0.08,
-    upper: 0.12,
-    averageFailureRate: 0.1,
-    comparison: "ABOUT_AVERAGE",
-  };
-}
 
 test("names the model by its make and model", () => {
   const threeSeries: ModelFailureRates = {
@@ -68,14 +54,6 @@ test("adds the generation code to the name of a generation", () => {
   const name = pageName(threeSeriesE90);
 
   expect(name).toBe("BMW 3 SERIES E90");
-});
-
-test("adds up the inspection results of every age band", () => {
-  const ageBands = [ageBand("8-9", 640), ageBand("10-11", 1360)];
-
-  const results = inspectionResults(ageBands);
-
-  expect(results).toBe(2000);
 });
 
 test("gives the first and the last inspection year", () => {

@@ -469,7 +469,7 @@ class FailureRateServiceTests {
 	}
 
 	@Test
-	void listsTheRegistrationYearsOfTheWholeModelOnAGenerationPage() {
+	void listsOnlyTheRegistrationYearsOfTheGeneration() {
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 100, 30);
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 20);
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2006, 100, 10);
@@ -477,7 +477,7 @@ class FailureRateServiceTests {
 		ModelFailureRates e90 = failureRateService.forGeneration("bmw", "3-series", "e90").orElseThrow();
 
 		assertThat(e90.registrationYears()).extracting(RegistrationYearFailureRate::fromYear)
-			.containsExactly(2004, 2005, 2006);
+			.containsExactly(2005, 2006);
 	}
 
 	@Test
@@ -512,7 +512,7 @@ class FailureRateServiceTests {
 
 		ModelFailureRates e90 = failureRateService.forGeneration("bmw", "3-series", "e90").orElseThrow();
 
-		assertThat(e90.registrationYears()).extracting(RegistrationYearFailureRate::fromYear).containsExactly(2004);
+		assertThat(e90.registrationYears()).isEmpty();
 		assertThat(e90.registrationYearTotal()).isNull();
 	}
 

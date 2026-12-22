@@ -1,7 +1,6 @@
 "use client";
 
-import { usePlotArea, useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts";
-import type { Generation } from "@/lib/api/models";
+import { useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts";
 import type { ChartYear } from "@/lib/failureRateChart";
 import { loneYears, type YearSpan } from "@/lib/registrationYears";
 
@@ -71,14 +70,14 @@ function LoneYear({ span }: { span: YearSpan }) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
   const x = xScale?.(span.to);
-  const yearEnd = xScale?.(span.to + 0.5);
+  const yearEdge = xScale?.(span.to + 0.5);
   const top = yScale?.(span.rate.upper);
   const bottom = yScale?.(span.rate.lower);
   const averageY = yScale?.(span.rate.averageFailureRate);
-  if (x === undefined || yearEnd === undefined || top === undefined || bottom === undefined) {
+  if (x === undefined || yearEdge === undefined || top === undefined || bottom === undefined) {
     return null;
   }
-  const halfWidth = Math.min(yearEnd - x, 24);
+  const halfWidth = Math.min(Math.abs(yearEdge - x), 24);
   return (
     <g className="lone-year">
       <rect
@@ -123,50 +122,5 @@ export function YearCursor({ points, payload }: YearCursorProps) {
       stroke="var(--color-chart-axis)"
       pointerEvents="none"
     />
-  );
-}
-
-export function GenerationHighlight({ generation }: { generation: Generation }) {
-  const xScale = useXAxisScale();
-  const plotArea = usePlotArea();
-  if (!xScale || !plotArea) {
-    return null;
-  }
-  const { fromYear, toYear } = generation;
-  const plotStart = plotArea.x;
-  const plotEnd = plotStart + plotArea.width;
-  const insidePlot = (x = plotEnd) => Math.min(Math.max(x, plotStart), plotEnd);
-  const start = insidePlot(xScale(fromYear - 0.5));
-  const end = insidePlot(toYear === undefined ? plotEnd : xScale(toYear + 0.5));
-  const markSpace = 6;
-  const height = plotArea.height + 2 * markSpace;
-  return (
-    <>
-      <rect
-        className="generation-years"
-        x={start}
-        y={plotArea.y}
-        width={end - start}
-        height={plotArea.height}
-        fill="var(--color-ink)"
-        fillOpacity={0.04}
-      />
-      <ZIndexLayer zIndex={500}>
-        <g className="other-years" fill="white" fillOpacity={0.75} pointerEvents="none">
-          <rect
-            x={plotStart}
-            y={plotArea.y - markSpace}
-            width={start - plotStart}
-            height={height}
-          />
-          <rect
-            x={end}
-            y={plotArea.y - markSpace}
-            width={plotEnd - end}
-            height={height}
-          />
-        </g>
-      </ZIndexLayer>
-    </>
   );
 }

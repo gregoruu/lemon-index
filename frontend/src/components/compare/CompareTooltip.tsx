@@ -1,7 +1,9 @@
 import type { TooltipContentProps } from "recharts";
 import { CarMark } from "@/components/compare/CarMark";
-import { ageBandOf, carName, intervalText, type CarAgeBand, type PlacedCar } from "@/lib/compare";
+import { carName, intervalText, spanAt, type PlacedCar } from "@/lib/compare";
+import { carsOfYear } from "@/lib/compareChart";
 import { formatPercent } from "@/lib/format";
+import type { YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
 type CompareTooltipProps = Partial<Pick<TooltipContentProps, "active" | "label">> & {
@@ -10,18 +12,19 @@ type CompareTooltipProps = Partial<Pick<TooltipContentProps, "active" | "label">
 };
 
 export function CompareTooltip({ placedCars, detailed, active, label }: CompareTooltipProps) {
-  if (!active || label === undefined || placedCars.length === 0) {
+  const year = Number(label);
+  const cars = carsOfYear(placedCars, year);
+  if (!active || cars.length === 0) {
     return null;
   }
-  const name = label.toString();
   return (
     <div className="compare-tooltip w-72 max-w-[calc(100vw-4rem)] rounded-xl border border-black/10 bg-white p-3 text-sm shadow-lg">
-      <p className="font-medium text-ink-secondary">{strings.failureRateChart.ageBand(name)}</p>
-      {placedCars.map((placedCar) => (
+      <p className="font-medium text-ink-secondary">{strings.registrationYears.firstRegistered(`${year}`)}</p>
+      {cars.map((placedCar) => (
         <TooltipCar
           key={placedCar.slot}
           placedCar={placedCar}
-          ageBand={ageBandOf(placedCar.car, name)}
+          span={spanAt(placedCar.car, year)}
           detailed={detailed}
         />
       ))}
@@ -31,12 +34,16 @@ export function CompareTooltip({ placedCars, detailed, active, label }: CompareT
 
 type TooltipCarProps = {
   placedCar: PlacedCar;
-  ageBand: CarAgeBand | undefined;
+  span: YearSpan | undefined;
   detailed: boolean;
 };
 
-function TooltipCar({ placedCar, ageBand, detailed }: TooltipCarProps) {
+function TooltipCar({ placedCar, span, detailed }: TooltipCarProps) {
   const { slot, car } = placedCar;
+  if (!span) {
+    return null;
+  }
+  const joined = span.from < span.to;
   return (
     <div className="mt-2 grid grid-cols-[16px_1fr_auto] items-baseline gap-x-2">
       <span className="self-center">
@@ -44,21 +51,24 @@ function TooltipCar({ placedCar, ageBand, detailed }: TooltipCarProps) {
       </span>
       <span className="truncate">{carName(car)}</span>
       <strong className="tabular-nums">
-        {ageBand ? formatPercent(ageBand.failureRate) : strings.compare.table.noRate}
+        {formatPercent(span.rate.failureRate)}
       </strong>
+      {joined && (
+        <span className="col-span-2 col-start-2 text-xs text-ink-secondary">{span.label}</span>
+      )}
       {detailed && (
         <span className="col-span-2 col-start-2 flex justify-between text-xs text-ink-secondary tabular-nums">
-          {ageBand ? <TooltipDetail ageBand={ageBand} /> : strings.compare.chart.tooFewResults}
+          <TooltipDetail span={span} />
         </span>
       )}
     </div>
   );
 }
 
-function TooltipDetail({ ageBand }: { ageBand: CarAgeBand }) {
+function TooltipDetail({ span }: { span: YearSpan }) {
   const texts = strings.compare.chart;
-  const interval = intervalText(ageBand);
-  const averageRate = formatPercent(ageBand.averageFailureRate);
+  const interval = intervalText(span.rate);
+  const averageRate = formatPercent(span.rate.averageFailureRate);
   return (
     <>
       <span>{texts.interval(interval)}</span>

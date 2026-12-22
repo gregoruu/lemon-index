@@ -17,6 +17,7 @@ export function GenerationSelect({
   onSwitch,
 }: GenerationSelectProps) {
   const { model, generation } = choice;
+  const newestFirst = model.generations.toReversed();
   const allYears = strings.generationTabs.allYears;
   const modelKey = carKey(model);
   const label = strings.compare.generationOf(position, modelName(model));
@@ -33,7 +34,7 @@ export function GenerationSelect({
         <option value={modelKey} disabled={otherKeys.includes(modelKey)}>
           {allYears}
         </option>
-        {model.generations.map((option) => {
+        {newestFirst.map((option) => {
           const key = carKey(model, option);
           return (
             <option key={key} value={key} disabled={otherKeys.includes(key)}>
