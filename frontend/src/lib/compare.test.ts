@@ -240,13 +240,13 @@ test("names a car with its generation", () => {
 test("keeps the previous car of a slot until the switched one has numbers", () => {
   const allYears = car("bmw/3-series");
   const slots = ["bmw/3-series/e90", null];
-  const placedCars = placeCars(slots, ["bmw/3-series", null], [allYears]);
+  const placedCars = placeCars(slots, [allYears, undefined], []);
 
   expect(placedCars).toEqual([{ slot: 0, car: allYears }]);
 });
 
 test("shows nothing in a cleared slot", () => {
-  const placedCars = placeCars([null], ["bmw/3-series"], [car("bmw/3-series")]);
+  const placedCars = placeCars([null], [car("bmw/3-series")], [car("bmw/3-series")]);
 
   expect(placedCars).toEqual([]);
 });

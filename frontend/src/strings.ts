@@ -195,7 +195,7 @@ export const strings = {
     addCar: "Add a car",
     examples: "For example",
     modelPage: "Model page",
-    generationOf: (name: string) => `Generation of the ${name}`,
+    generationOf: (position: number, name: string) => `Generation of car ${position}, ${name}`,
     modelPageOf: (name: string) => `of the ${name}`,
     remove: (name: string) => `Remove ${name}`,
     interval: (lower: string, upper: string) => `${lower}–${upper}`,

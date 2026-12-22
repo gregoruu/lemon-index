@@ -5,15 +5,21 @@ import { strings } from "@/strings";
 
 type GenerationSelectProps = {
   choice: CarChoice<CompareModel>;
+  position: number;
   otherKeys: string[];
   onSwitch: (key: string) => void;
 };
 
-export function GenerationSelect({ choice, otherKeys, onSwitch }: GenerationSelectProps) {
+export function GenerationSelect({
+  choice,
+  position,
+  otherKeys,
+  onSwitch,
+}: GenerationSelectProps) {
   const { model, generation } = choice;
   const allYears = strings.generationTabs.allYears;
   const modelKey = carKey(model);
-  const label = strings.compare.generationOf(modelName(model));
+  const label = strings.compare.generationOf(position, modelName(model));
   return (
     <span className="relative inline-flex items-center gap-1 rounded px-1 py-1 whitespace-nowrap text-ink-secondary hover:text-ink has-focus-visible:ring-2 has-focus-visible:ring-chart-model">
       <span aria-hidden="true">{generation?.code ?? allYears}</span>

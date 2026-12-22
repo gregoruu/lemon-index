@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { Curve, useXAxisScale, useYAxisScale } from "recharts";
 import { carColor, carMarkPath } from "@/lib/carMark";
-import { ageBandNames, type PlacedCar } from "@/lib/compare";
+import { ageBandNames, type Car, type PlacedCar } from "@/lib/compare";
 import { endLabelText, isLone, loneAgeBands, spreadApart, textWidth, type CompareRow } from "@/lib/compareChart";
 import { strings } from "@/strings";
 
@@ -129,9 +129,10 @@ export function CompareEndLabels({
 }: CompareEndLabelsProps) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
+  const chosenCars = placedCars.map(({ car }) => car);
   const labels = placedCars.flatMap((placedCar) => {
     const withAverage = placedCar.slot === averageSlot;
-    return endLabels(placedCar, withAverage, narrow);
+    return endLabels(placedCar, chosenCars, withAverage, narrow);
   });
   if (!xScale || !yScale) {
     return null;
@@ -162,14 +163,19 @@ export function CompareEndLabels({
   });
 }
 
-function endLabels({ slot, car }: PlacedCar, withAverage: boolean, narrow: boolean): EndLabel[] {
+function endLabels(
+  { slot, car }: PlacedCar,
+  chosenCars: Car[],
+  withAverage: boolean,
+  narrow: boolean,
+): EndLabel[] {
   const lastAgeBand = car.ageBands.at(-1);
   if (!lastAgeBand) {
     return [];
   }
   const { ageBand, failureRate, averageFailureRate } = lastAgeBand;
   const longest = narrow ? 9 : 17;
-  const text = endLabelText(car, longest);
+  const text = endLabelText(car, chosenCars, longest);
   const carLabel = { slot, text, ageBand, rate: failureRate };
   if (!withAverage) {
     return [carLabel];

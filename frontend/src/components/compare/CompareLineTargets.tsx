@@ -8,7 +8,7 @@ import { isLone, nearestLine, type CompareRow, type Point } from "@/lib/compareC
 type CompareLineTargetsProps = {
   rows: CompareRow[];
   placedCars: PlacedCar[];
-  onPick: (key: string) => void;
+  onPick: (slot: number) => void;
 };
 
 export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTargetsProps) {
@@ -28,12 +28,12 @@ export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTarg
     const click = { x: event.clientX - chart.left, y: event.clientY - chart.top };
     const paths = [...group.querySelectorAll("path")];
     const lines = paths.map((path) => ({
-      key: path.dataset.car ?? "",
+      slot: Number(path.dataset.slot),
       points: pointsAlong(path),
     }));
-    const key = nearestLine(lines, click);
-    if (key) {
-      onPick(key);
+    const slot = nearestLine(lines, click);
+    if (slot !== undefined) {
+      onPick(slot);
     }
   }
 
@@ -51,7 +51,7 @@ export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTarg
         pointerEvents="stroke"
         onClick={pickNearest}
       >
-        {placedCars.map(({ slot, car }) => {
+        {placedCars.map(({ slot }) => {
           const rates = rows.map((row) => row.cars[slot]?.failureRate ?? null);
           const points = rows.map((row, index) => {
             const rate = rates[index];
@@ -61,10 +61,10 @@ export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTarg
           });
           const lonePoints = points.filter((_, index) => isLone(rates, index));
           return (
-            <g key={car.key}>
-              <Curve type="monotone" points={points} data-car={car.key} />
+            <g key={slot}>
+              <Curve type="monotone" points={points} data-slot={slot} />
               {lonePoints.map(({ x, y }) => (
-                <path key={x} d={`M${x},${y}h0.01`} data-car={car.key} />
+                <path key={x} d={`M${x},${y}h0.01`} data-slot={slot} />
               ))}
             </g>
           );

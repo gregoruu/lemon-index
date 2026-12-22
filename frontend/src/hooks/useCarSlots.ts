@@ -1,30 +1,67 @@
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { chosenKeys, compareHref, slotsOf, type Car, type Slot } from "@/lib/compare";
+import { useEffect, useState } from "react";
+import {
+  carInSlot,
+  chosenKeys,
+  compareHref,
+  slotsOf,
+  type Car,
+  type Slot,
+} from "@/lib/compare";
 
 export type FocusTarget = number | "search" | undefined;
 
 export function useCarSlots(cars: Car[]) {
   const router = useRouter();
   const keysWithData = cars.map((car) => car.key);
+  const loadedHref = compareHref(keysWithData);
   const [slots, setSlots] = useState(() => slotsOf(keysWithData));
-  const [previousSlots, setPreviousSlots] = useState(slots);
+  const [previousCars, setPreviousCars] = useState<(Car | undefined)[]>([]);
   const [lastCars, setLastCars] = useState(cars);
+  const [requestedHref, setRequestedHref] = useState(loadedHref);
+  const [waitingHref, setWaitingHref] = useState<string>();
   const [focusTarget, setFocusTarget] = useState<FocusTarget>();
 
   if (cars !== lastCars) {
     setLastCars(cars);
-    if (hrefOf(slots) !== compareHref(keysWithData)) {
+    setRequestedHref(loadedHref);
+    const slotsOutdated = hrefOf(slots) !== loadedHref;
+    if (slotsOutdated && waitingHref === undefined) {
       setSlots(slotsOf(keysWithData));
       setFocusTarget(undefined);
     }
   }
 
-  function change(nextSlots: Slot[], nextFocusTarget: FocusTarget) {
-    setPreviousSlots(slots);
+  useEffect(() => {
+    if (waitingHref === undefined) {
+      return;
+    }
+    const quickStepsPause = 300;
+    const timer = setTimeout(() => {
+      setWaitingHref(undefined);
+      if (waitingHref !== requestedHref) {
+        setRequestedHref(waitingHref);
+        router.push(waitingHref, { scroll: false });
+      }
+    }, quickStepsPause);
+    return () => clearTimeout(timer);
+  }, [waitingHref, requestedHref, router]);
+
+  function changeSlots(nextSlots: Slot[], nextFocusTarget: FocusTarget) {
+    const nextPreviousCars = nextSlots.map((nextKey, slot) =>
+      nextKey === null ? undefined : carInSlot(slot, slots, previousCars, cars),
+    );
+    setPreviousCars(nextPreviousCars);
     setSlots(nextSlots);
     setFocusTarget(nextFocusTarget);
-    router.push(hrefOf(nextSlots), { scroll: false });
+  }
+
+  function change(nextSlots: Slot[], nextFocusTarget: FocusTarget) {
+    const href = hrefOf(nextSlots);
+    changeSlots(nextSlots, nextFocusTarget);
+    setWaitingHref(undefined);
+    setRequestedHref(href);
+    router.push(href, { scroll: false });
   }
 
   function add(key: string, keepSearching: boolean) {
@@ -35,7 +72,9 @@ export function useCarSlots(cars: Car[]) {
   }
 
   function replace(slot: number, key: string) {
-    change(slots.with(slot, key), undefined);
+    const nextSlots = slots.with(slot, key);
+    changeSlots(nextSlots, undefined);
+    setWaitingHref(hrefOf(nextSlots));
   }
 
   function clear(slot: number, keepFocus: boolean) {
@@ -47,7 +86,7 @@ export function useCarSlots(cars: Car[]) {
     change(slotsOf(keys), 0);
   }
 
-  return { slots, previousSlots, focusTarget, add, replace, clear, choose };
+  return { slots, previousCars, focusTarget, add, replace, clear, choose };
 }
 
 function hrefOf(slots: Slot[]): string {

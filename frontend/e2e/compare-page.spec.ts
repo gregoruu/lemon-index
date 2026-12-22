@@ -206,8 +206,8 @@ test("keeps the age labels apart on a narrow screen", async ({ page }) => {
   }
 });
 
-async function placeOnLine(page: Page, key: string) {
-  const line = page.locator(`.line-targets path[data-car="${key}"]`).last();
+async function placeOnLine(page: Page, slot: number) {
+  const line = page.locator(`.line-targets path[data-slot="${slot}"]`).last();
   await line.scrollIntoViewIfNeeded();
   return line.evaluate((element) => {
     const path = element as SVGPathElement;
@@ -223,13 +223,13 @@ test("highlights a car with a click near its line and again removes it", async (
   const chrysler = page.getByRole("button", { name: "Chrysler Town & Country", exact: true });
   await expect(page.locator(".line-targets")).toBeVisible();
 
-  const onCorolla = await placeOnLine(page, "toyota/corolla-verso");
+  const onCorolla = await placeOnLine(page, 0);
   await page.mouse.click(onCorolla.x, onCorolla.y - 8);
   await expect(corolla).toHaveAttribute("aria-pressed", "true");
   await page.mouse.click(onCorolla.x, onCorolla.y - 8);
   await expect(corolla).toHaveAttribute("aria-pressed", "false");
 
-  const onChrysler = await placeOnLine(page, "chrysler/town-country");
+  const onChrysler = await placeOnLine(page, 1);
   await page.mouse.click(onChrysler.x, onChrysler.y + 8);
   await expect(chrysler).toHaveAttribute("aria-pressed", "true");
   await expect(corolla).toHaveAttribute("aria-pressed", "false");
@@ -252,7 +252,7 @@ test("compares five cars on a phone and highlights one with a tap", async ({ bro
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBe(390);
 
-  const onChrysler = await placeOnLine(page, "chrysler/town-country");
+  const onChrysler = await placeOnLine(page, 4);
   await page.touchscreen.tap(onChrysler.x, onChrysler.y);
   const chrysler = page.getByRole("button", { name: "Chrysler Town & Country", exact: true });
   await expect(chrysler).toHaveAttribute("aria-pressed", "true");
@@ -288,8 +288,8 @@ test("adds a generation with the search and switches a card to another one", asy
   await expect(page).toHaveURL("/compare?cars=bmw/3-series,bmw/3-series/e90");
   await expect(page).toHaveTitle("BMW 3 Series, BMW 3 Series E90 | Lemon Index");
 
-  const generation = page.getByRole("combobox", { name: "Generation of the BMW 3 Series" });
-  await generation.first().selectOption({ label: "G20 2019–" });
+  const generation = page.getByRole("combobox", { name: "Generation of car 1, BMW 3 Series" });
+  await generation.selectOption({ label: "G20 2019–" });
 
   await expect(page).toHaveURL("/compare?cars=bmw/3-series/g20,bmw/3-series/e90");
   const carHeaders = page.getByRole("columnheader");
@@ -331,4 +331,18 @@ test("keeps the generation and the page link inside the card on every width", as
     const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(contentWidth).toBe(width);
   }
+});
+
+test("undoes quick switches of the generation with one step back", async ({ page }) => {
+  await page.goto("/compare?cars=bmw/3-series");
+  const generation = page.getByRole("combobox", { name: "Generation of car 1, BMW 3 Series" });
+
+  await generation.selectOption({ label: "E90 2005–2011" });
+  await generation.selectOption({ label: "G20 2019–" });
+  await expect(page).toHaveURL("/compare?cars=bmw/3-series/g20");
+
+  await page.goBack();
+
+  await expect(page).toHaveURL("/compare?cars=bmw/3-series");
+  await expect(generation).toHaveValue("bmw/3-series");
 });

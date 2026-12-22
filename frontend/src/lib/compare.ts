@@ -151,20 +151,29 @@ export function slotsOf(keys: string[]): Slot[] {
   return Array.from({ length: maxCars }, (_, slot) => keys[slot] ?? null);
 }
 
-export function placeCars(slots: Slot[], previousSlots: Slot[], cars: Car[]): PlacedCar[] {
-  const placedCars: PlacedCar[] = [];
-  slots.forEach((key, slot) => {
-    if (key === null) {
-      return;
-    }
-    const chosenCar = cars.find((candidate) => candidate.key === key);
-    const previousCar = cars.find((candidate) => candidate.key === previousSlots[slot]);
-    const car = chosenCar ?? previousCar;
-    if (car) {
-      placedCars.push({ slot, car });
-    }
+export function placeCars(
+  slots: Slot[],
+  previousCars: (Car | undefined)[],
+  cars: Car[],
+): PlacedCar[] {
+  return slots.flatMap((_, slot) => {
+    const car = carInSlot(slot, slots, previousCars, cars);
+    return car ? [{ slot, car }] : [];
   });
-  return placedCars;
+}
+
+export function carInSlot(
+  slot: number,
+  slots: Slot[],
+  previousCars: (Car | undefined)[],
+  cars: Car[],
+): Car | undefined {
+  const key = slots[slot];
+  if (key === null) {
+    return undefined;
+  }
+  const chosenCar = cars.find((candidate) => candidate.key === key);
+  return chosenCar ?? previousCars[slot];
 }
 
 export function carName(car: CarNames): string {

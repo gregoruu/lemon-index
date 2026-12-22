@@ -55,6 +55,7 @@ export function CarSlots({
             key={slot}
             slot={slot}
             choice={choice}
+            position={keys.indexOf(key) + 1}
             otherKeys={otherKeys}
             autoFocus={slot === focusTarget}
             pinned={pinned}

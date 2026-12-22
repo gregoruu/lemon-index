@@ -9,7 +9,7 @@ type CompareChartCardProps = {
   models: CompareModel[];
   placedCars: PlacedCar[];
   highlightedSlot: number | undefined;
-  onPickLine: (key: string) => void;
+  onPickLine: (slot: number) => void;
 };
 
 export function CompareChartCard({

@@ -9,6 +9,7 @@ import { strings } from "@/strings";
 type ChosenCarProps = {
   slot: number;
   choice: CarChoice<CompareModel>;
+  position: number;
   otherKeys: string[];
   autoFocus: boolean;
   pinned: boolean;
@@ -21,6 +22,7 @@ type ChosenCarProps = {
 export function ChosenCar({
   slot,
   choice,
+  position,
   otherKeys,
   autoFocus,
   pinned,
@@ -77,7 +79,12 @@ export function ChosenCar({
       </button>
       <div className="col-span-2 row-start-2 ml-9 flex items-center gap-1 text-sm">
         {model.generations.length > 0 && (
-          <GenerationSelect choice={choice} otherKeys={otherKeys} onSwitch={onSwitch} />
+          <GenerationSelect
+            choice={choice}
+            position={position}
+            otherKeys={otherKeys}
+            onSwitch={onSwitch}
+          />
         )}
         <Link
           href={href}

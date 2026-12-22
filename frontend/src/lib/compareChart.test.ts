@@ -113,11 +113,11 @@ test("keeps labels at the same height when a short one ends before the next", ()
 });
 
 test("picks the nearer of two close lines", () => {
-  const passat = { key: "volkswagen/passat", points: [{ x: 100, y: 50 }, { x: 103, y: 50 }] };
-  const avensis = { key: "toyota/avensis", points: [{ x: 100, y: 60 }, { x: 103, y: 60 }] };
+  const passat = { slot: 0, points: [{ x: 100, y: 50 }, { x: 103, y: 50 }] };
+  const avensis = { slot: 2, points: [{ x: 100, y: 60 }, { x: 103, y: 60 }] };
 
-  expect(nearestLine([passat, avensis], { x: 102, y: 54 })).toBe("volkswagen/passat");
-  expect(nearestLine([passat, avensis], { x: 102, y: 56 })).toBe("toyota/avensis");
+  expect(nearestLine([passat, avensis], { x: 102, y: 54 })).toBe(0);
+  expect(nearestLine([passat, avensis], { x: 102, y: 56 })).toBe(2);
 });
 
 test("picks nothing without lines", () => {
@@ -155,17 +155,46 @@ test("announces nothing without an active age", () => {
 test("labels a generation with its model where it fits", () => {
   const e90 = { make: "BMW", model: "3 Series", generationCode: "E90" };
 
-  expect(endLabelText(e90, 17)).toBe("3 Series E90");
+  expect(endLabelText(e90, [e90], 17)).toBe("3 Series E90");
 });
 
 test("labels a generation with its code where the model does not fit", () => {
   const e90 = { make: "BMW", model: "3 Series", generationCode: "E90" };
 
-  expect(endLabelText(e90, 9)).toBe("E90");
+  expect(endLabelText(e90, [e90], 9)).toBe("E90");
 });
 
 test("shortens a long model but not the code of its generation", () => {
   const evoque = { make: "Land Rover", model: "Range Rover Evoque", generationCode: "L551" };
 
-  expect(endLabelText(evoque, 17)).toBe("Range Rover… L551");
+  expect(endLabelText(evoque, [evoque], 17)).toBe("Range Rover… L551");
+});
+
+test("labels a short model with its code instead of its make", () => {
+  const audi = { make: "Audi", model: "A4", generationCode: "B8" };
+
+  expect(endLabelText(audi, [audi], 9)).toBe("A4 B8");
+});
+
+test("drops the word gen from the label", () => {
+  const xc60 = { make: "Volvo", model: "XC60", generationCode: "1st gen" };
+  const xc90 = { make: "Volvo", model: "XC90", generationCode: "1st gen" };
+
+  expect(endLabelText(xc60, [xc60, xc90], 9)).toBe("XC60 1st");
+  expect(endLabelText(xc90, [xc60, xc90], 9)).toBe("XC90 1st");
+});
+
+test("keeps the models apart when two cars share a code", () => {
+  const mondeo = { make: "Ford", model: "Mondeo", generationCode: "Mk4" };
+  const fiesta = { make: "Ford", model: "Fiesta", generationCode: "Mk4" };
+
+  expect(endLabelText(mondeo, [mondeo, fiesta], 9)).toBe("Mond… Mk4");
+  expect(endLabelText(fiesta, [mondeo, fiesta], 9)).toBe("Fies… Mk4");
+});
+
+test("uses the bare code when only one car has it", () => {
+  const mondeo = { make: "Ford", model: "Mondeo", generationCode: "Mk4" };
+  const golf = { make: "Volkswagen", model: "Golf", generationCode: "Mk5" };
+
+  expect(endLabelText(mondeo, [mondeo, golf], 9)).toBe("Mk4");
 });
