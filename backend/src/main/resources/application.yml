@@ -22,6 +22,8 @@ automatic-import:
   first-year: 2019
   connect-timeout: 10s
   read-timeout: 60s
+  cron: 0 0 4 10 * *
+  retry-delay: 1h
 
 springdoc:
   writer-with-default-pretty-printer: true
