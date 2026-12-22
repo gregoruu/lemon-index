@@ -44,6 +44,8 @@ export const strings = {
       `Failure rate of the ${name} by first registration year, compared with the average car of the same year`,
     axis: "First registration year",
     firstRegistered: (years: string) => `First registered ${years}`,
+    firstRegisteredInGroup: (year: number, years: string) =>
+      `First registered ${year}, in ${years}`,
     andOlder: (year: number) => `${year} and older`,
     upTo: (year: number) => `≤${year}`,
     interval: "95% interval",
@@ -266,7 +268,7 @@ export const strings = {
     sampleSize: {
       heading: "Small samples",
       minimum:
-        "A rate is shown only when it has at least 100 inspection results. With 20 results, a single car would move the rate by 5 percentage points. A registration year with fewer results is joined with neighbouring years until there are 100, but never across generations. Ages with too few results are left out.",
+        "A rate is shown only when it has at least 100 inspection results. With 20 results, a single car would move the rate by 5 percentage points. A registration year with fewer results is joined with neighbouring years until there are 100, but never across generations. A generation, or the years before the first listed one, with fewer than 100 results in total is left out, and so are ages with too few results.",
       interval:
         "Each failure rate has a 95% confidence interval (Wilson score). It shows how far the rate could be off by chance. At the same rate, fewer results give a wider interval.",
       comparison:
