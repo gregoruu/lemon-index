@@ -1,12 +1,13 @@
 package ee.lemonindex.statistics;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -68,9 +69,22 @@ public class ModelListService {
 	}
 
 	private String makeName(List<FamilySpelling> spellings) {
-		Comparator<FamilySpelling> byVehicles = Comparator.comparingLong(FamilySpelling::vehicles);
-		FamilySpelling mostCommon = Collections.max(spellings, byVehicles);
-		return modelFamilies.makeDisplayName(mostCommon.make());
+		SortedMap<String, Long> vehiclesByMake = vehiclesByMake(spellings);
+		String mostCommonMake = vehiclesByMake.firstKey();
+		for (String make : vehiclesByMake.keySet()) {
+			if (vehiclesByMake.get(make) > vehiclesByMake.get(mostCommonMake)) {
+				mostCommonMake = make;
+			}
+		}
+		return modelFamilies.makeDisplayName(mostCommonMake);
+	}
+
+	private static SortedMap<String, Long> vehiclesByMake(List<FamilySpelling> spellings) {
+		SortedMap<String, Long> vehiclesByMake = new TreeMap<>();
+		for (FamilySpelling spelling : spellings) {
+			vehiclesByMake.merge(spelling.make(), spelling.vehicles(), Long::sum);
+		}
+		return vehiclesByMake;
 	}
 
 	private List<MakeModel> makeModels(List<FamilySpelling> spellings,

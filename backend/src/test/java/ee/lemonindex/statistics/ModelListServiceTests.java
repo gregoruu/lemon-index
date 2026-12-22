@@ -218,6 +218,27 @@ class ModelListServiceTests {
 		assertThat(landRover.models()).extracting(MakeModel::modelSlug).containsExactly("freelander", "discovery");
 	}
 
+	@Test
+	void addsUpTheVehiclesOfAMakeSpellingAcrossModels() {
+		insert("LAND-ROVER", "FREELANDER", lastYear, 8, 120, 10);
+		insert("LAND-ROVER", "DEFENDER", lastYear, 8, 120, 10);
+		insert("LAND ROVER", "DISCOVERY", lastYear, 8, 200, 40);
+
+		MakeModels landRover = modelListService.forMake("land-rover").orElseThrow();
+
+		assertThat(landRover.make()).isEqualTo("Land-Rover");
+	}
+
+	@Test
+	void namesTheMakeAfterTheFirstSpellingWhenTwoAreEquallyCommon() {
+		insert("LAND-ROVER", "FREELANDER", lastYear, 8, 200, 10);
+		insert("LAND ROVER", "DISCOVERY", lastYear, 8, 200, 40);
+
+		MakeModels landRover = modelListService.forMake("land-rover").orElseThrow();
+
+		assertThat(landRover.make()).isEqualTo("Land Rover");
+	}
+
 	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {
 		String family = modelFamilies.familyOf(make, model);
 		String canonicalMake = modelFamilies.canonicalMake(make);
