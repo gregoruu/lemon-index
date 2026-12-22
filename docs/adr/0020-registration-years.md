@@ -13,6 +13,8 @@ registration year of a rare model has too few inspections for a rate.
   end join the last group. Years of two generations are never joined. A
   generation, or the years before the first one, with fewer than 100 results in
   total is left out.
+- The page shows an oldest group of more than ten years as "1983 and older", but
+  only outside the listed generations; inside one it shows the real years.
 - The average car of a group is weighted by the model's own inspection years and
   ages, as in ADR 0013.
 - A generation response lists the years of the whole model too, so its page can

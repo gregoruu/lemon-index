@@ -8,8 +8,22 @@ export type YearSpan = {
   rate: RegistrationYearFailureRate;
 };
 
-export function yearSpans(registrationYears: RegistrationYearFailureRate[]): YearSpan[] {
-  return registrationYears.map((rate, index) => yearSpan(rate, index === 0));
+export function yearSpans(
+  registrationYears: RegistrationYearFailureRate[],
+  generations: Generation[],
+): YearSpan[] {
+  return registrationYears.map((rate, index) => {
+    const oldest = index === 0 && isOutsideGenerations(rate, generations);
+    return yearSpan(rate, oldest);
+  });
+}
+
+function isOutsideGenerations(
+  rate: RegistrationYearFailureRate,
+  generations: Generation[],
+): boolean {
+  const [firstGeneration] = generations;
+  return !firstGeneration || rate.toYear < firstGeneration.fromYear;
 }
 
 function yearSpan(rate: RegistrationYearFailureRate, oldest: boolean): YearSpan {
@@ -34,7 +48,10 @@ export function isOpenEnded(span: YearSpan): boolean {
   return span.from > span.rate.fromYear;
 }
 
-export function spansOfGeneration(spans: YearSpan[], generation: Generation | undefined): YearSpan[] {
+export function spansOfGeneration(
+  spans: YearSpan[],
+  generation: Generation | undefined,
+): YearSpan[] {
   if (!generation) {
     return spans;
   }
@@ -74,6 +91,9 @@ export function yearTicks(spans: YearSpan[], plotWidth: number): number[] {
   const firstTick = Math.ceil(firstYear / step) * step;
   for (let year = firstTick; year <= lastYear; year += step) {
     ticks.push(year);
+  }
+  if (ticks.length === 0) {
+    return [oldest.from];
   }
   return ticks;
 }

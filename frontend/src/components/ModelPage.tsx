@@ -14,8 +14,8 @@ type ModelPageProps = {
 };
 
 export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps) {
-  const { registrationYears, generation, faultGroups } = failureRates;
-  const spans = yearSpans(registrationYears);
+  const { registrationYears, generations, generation, faultGroups } = failureRates;
+  const spans = yearSpans(registrationYears, generations);
   const shownSpans = spansOfGeneration(spans, generation);
   const hasYears = shownSpans.length > 0;
   return (

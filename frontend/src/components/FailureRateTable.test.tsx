@@ -60,7 +60,7 @@ test("shows the column headers", () => {
 });
 
 test("shows one row per registration year, the newest first", () => {
-  const spans = yearSpans([twentyOhFour, twentyOhFive, sixToEight]);
+  const spans = yearSpans([twentyOhFour, twentyOhFive, sixToEight], []);
 
   render(<FailureRateTable spans={spans} />);
 
@@ -70,7 +70,7 @@ test("shows one row per registration year, the newest first", () => {
 });
 
 test("shows the rate, interval, average, results and comparison of a year", () => {
-  const spans = yearSpans([sixToEight]);
+  const spans = yearSpans([sixToEight], []);
 
   render(<FailureRateTable spans={spans} />);
 
@@ -80,7 +80,7 @@ test("shows the rate, interval, average, results and comparison of a year", () =
 });
 
 test("names a year that is worse than the average car", () => {
-  const spans = yearSpans([{ ...twentyOhFour, comparison: "WORSE" }]);
+  const spans = yearSpans([{ ...twentyOhFour, comparison: "WORSE" }], []);
 
   render(<FailureRateTable spans={spans} />);
 

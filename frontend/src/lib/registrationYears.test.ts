@@ -48,19 +48,19 @@ function singleYears(fromYear: number, toYear: number): RegistrationYearFailureR
 }
 
 test("labels a single year with the year", () => {
-  const [span] = yearSpans([rate(2008, 2008)]);
+  const [span] = yearSpans([rate(2008, 2008)], []);
 
   expect(span.label).toBe("2008");
 });
 
 test("labels joined years with the first and the last one", () => {
-  const [span] = yearSpans([rate(2006, 2008)]);
+  const [span] = yearSpans([rate(2006, 2008)], []);
 
   expect(span.label).toBe("2006–2008");
 });
 
 test("draws a long oldest group as three years with an open end", () => {
-  const [span] = yearSpans([rate(1937, 1983), rate(1984, 1985)]);
+  const [span] = yearSpans([rate(1937, 1983), rate(1984, 1985)], []);
 
   expect(span.label).toBe("1983 and older");
   expect(span.from).toBe(1981);
@@ -68,8 +68,23 @@ test("draws a long oldest group as three years with an open end", () => {
   expect(isOpenEnded(span)).toBe(true);
 });
 
+test("draws a long group of the first generation over all of its years", () => {
+  const [span] = yearSpans([rate(2005, 2016), rate(2019, 2021)], [e90, g20]);
+
+  expect(span.label).toBe("2005–2016");
+  expect(span.from).toBe(2005);
+  expect(isOpenEnded(span)).toBe(false);
+});
+
+test("draws a long group before the first generation with an open end", () => {
+  const [span] = yearSpans([rate(1937, 1983), rate(2005, 2005)], [e90, g20]);
+
+  expect(span.label).toBe("1983 and older");
+  expect(span.from).toBe(1981);
+});
+
 test("draws a short oldest group over all of its years", () => {
-  const [span] = yearSpans([rate(1990, 1999)]);
+  const [span] = yearSpans([rate(1990, 1999)], []);
 
   expect(span.label).toBe("1990–1999");
   expect(span.from).toBe(1990);
@@ -77,7 +92,7 @@ test("draws a short oldest group over all of its years", () => {
 });
 
 test("draws a long newer group over all of its years", () => {
-  const spans = yearSpans([rate(1990, 1994), rate(1995, 2019)]);
+  const spans = yearSpans([rate(1990, 1994), rate(1995, 2019)], []);
 
   const newest = spans[1];
   expect(newest.label).toBe("1995–2019");
@@ -85,7 +100,7 @@ test("draws a long newer group over all of its years", () => {
 });
 
 test("keeps every year on the model page", () => {
-  const spans = yearSpans(singleYears(2003, 2007));
+  const spans = yearSpans(singleYears(2003, 2007), []);
 
   const shown = spansOfGeneration(spans, undefined);
 
@@ -93,7 +108,7 @@ test("keeps every year on the model page", () => {
 });
 
 test("keeps only the years of a generation", () => {
-  const spans = yearSpans(singleYears(2003, 2013));
+  const spans = yearSpans(singleYears(2003, 2013), []);
 
   const shown = spansOfGeneration(spans, e90);
 
@@ -102,7 +117,7 @@ test("keeps only the years of a generation", () => {
 });
 
 test("keeps every year from the start of the newest generation", () => {
-  const spans = yearSpans(singleYears(2017, 2021));
+  const spans = yearSpans(singleYears(2017, 2021), []);
 
   const shown = spansOfGeneration(spans, g20);
 
@@ -111,7 +126,7 @@ test("keeps every year from the start of the newest generation", () => {
 });
 
 test("leaves a little space around the first and the last year", () => {
-  const spans = yearSpans(singleYears(2005, 2014));
+  const spans = yearSpans(singleYears(2005, 2014), []);
 
   const domain = yearDomain(spans);
 
@@ -119,7 +134,7 @@ test("leaves a little space around the first and the last year", () => {
 });
 
 test("makes the axis at least six years wide", () => {
-  const spans = yearSpans([rate(2010, 2010)]);
+  const spans = yearSpans([rate(2010, 2010)], []);
 
   const [first, last] = yearDomain(spans);
 
@@ -127,7 +142,7 @@ test("makes the axis at least six years wide", () => {
 });
 
 test("marks every year when there is space", () => {
-  const spans = yearSpans(singleYears(2005, 2010));
+  const spans = yearSpans(singleYears(2005, 2010), []);
 
   const ticks = yearTicks(spans, 285);
 
@@ -135,7 +150,7 @@ test("marks every year when there is space", () => {
 });
 
 test("marks fewer years when the plot is narrower", () => {
-  const spans = yearSpans(singleYears(1986, 2021));
+  const spans = yearSpans(singleYears(1986, 2021), []);
 
   const wide = yearTicks(spans, 1040);
   const narrow = yearTicks(spans, 285);
@@ -145,7 +160,7 @@ test("marks fewer years when the plot is narrower", () => {
 });
 
 test("leaves at least 40 pixels between two marked years", () => {
-  const spans = yearSpans(singleYears(1986, 2021));
+  const spans = yearSpans(singleYears(1986, 2021), []);
   const plotWidth = 540;
 
   const ticks = yearTicks(spans, plotWidth);
@@ -155,8 +170,16 @@ test("leaves at least 40 pixels between two marked years", () => {
   expect(distance).toBeGreaterThanOrEqual(40);
 });
 
+test("marks a lone odd year on a narrow plot", () => {
+  const spans = yearSpans([rate(2019, 2019)], []);
+
+  const ticks = yearTicks(spans, 215);
+
+  expect(ticks).toEqual([2019]);
+});
+
 test("leaves out a last year whose label would be cut off", () => {
-  const spans = yearSpans(singleYears(1980, 2020));
+  const spans = yearSpans(singleYears(1980, 2020), []);
 
   const ticks = yearTicks(spans, 215);
 
@@ -164,7 +187,7 @@ test("leaves out a last year whose label would be cut off", () => {
 });
 
 test("marks the open end and leaves space for its label", () => {
-  const spans = yearSpans([rate(1937, 1983), ...singleYears(1984, 2021)]);
+  const spans = yearSpans([rate(1937, 1983), ...singleYears(1984, 2021)], []);
 
   const ticks = yearTicks(spans, 1040);
 
@@ -172,7 +195,7 @@ test("marks the open end and leaves space for its label", () => {
 });
 
 test("marks the open end only once when a year is wide", () => {
-  const spans = yearSpans([rate(1998, 2016), ...singleYears(2017, 2020)]);
+  const spans = yearSpans([rate(1998, 2016), ...singleYears(2017, 2020)], []);
 
   const ticks = yearTicks(spans, 650);
 
@@ -180,20 +203,23 @@ test("marks the open end only once when a year is wide", () => {
 });
 
 test("shortens the label of the open end on a narrow plot", () => {
-  const [oldest] = yearSpans([rate(1937, 1983)]);
+  const [oldest] = yearSpans([rate(1937, 1983)], []);
 
   expect(oldestTickText(oldest, 1040)).toBe("1983 and older");
   expect(oldestTickText(oldest, 285)).toBe("≤1983");
 });
 
 test("has no label for the open end when every year is drawn", () => {
-  const [oldest] = yearSpans([rate(1984, 1985)]);
+  const [oldest] = yearSpans([rate(1984, 1985)], []);
 
   expect(oldestTickText(oldest, 1040)).toBeUndefined();
 });
 
 test("finds the years that stand alone between gaps", () => {
-  const spans = yearSpans([rate(2000, 2001), rate(2004, 2004), rate(2012, 2012), rate(2013, 2013)]);
+  const spans = yearSpans(
+    [rate(2000, 2001), rate(2004, 2004), rate(2012, 2012), rate(2013, 2013)],
+    [],
+  );
 
   const lone = loneYears(spans);
 

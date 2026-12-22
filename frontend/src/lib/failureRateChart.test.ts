@@ -40,7 +40,7 @@ const sixToEight: RegistrationYearFailureRate = {
 };
 
 test("makes one point per year, also for the years that are joined", () => {
-  const spans = yearSpans([twentyOhFive, sixToEight]);
+  const spans = yearSpans([twentyOhFive, sixToEight], []);
 
   const points = chartYears(spans);
 
@@ -49,7 +49,7 @@ test("makes one point per year, also for the years that are joined", () => {
 });
 
 test("gives every joined year the rate, the interval and the average of its group", () => {
-  const spans = yearSpans([sixToEight]);
+  const spans = yearSpans([sixToEight], []);
 
   const points = chartYears(spans);
 
@@ -62,7 +62,7 @@ test("gives every joined year the rate, the interval and the average of its grou
 });
 
 test("writes the tooltip texts of a point", () => {
-  const spans = yearSpans([sixToEight]);
+  const spans = yearSpans([sixToEight], []);
 
   const [point] = chartYears(spans);
 
@@ -79,7 +79,7 @@ test("writes the tooltip texts of a point", () => {
 });
 
 test("names each joined year in its own announcement", () => {
-  const spans = yearSpans([sixToEight]);
+  const spans = yearSpans([sixToEight], []);
 
   const points = chartYears(spans);
 
@@ -89,7 +89,7 @@ test("names each joined year in its own announcement", () => {
 
 test("leaves the years without a result empty", () => {
   const twentyTen = { ...twentyOhFour, fromYear: 2010, toYear: 2010 };
-  const spans = yearSpans([sixToEight, twentyTen]);
+  const spans = yearSpans([sixToEight, twentyTen], []);
 
   const points = chartYears(spans);
 

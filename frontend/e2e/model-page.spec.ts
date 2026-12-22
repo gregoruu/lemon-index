@@ -272,6 +272,14 @@ test("fits a narrow screen without scrolling sideways", async ({ page }) => {
   expect(contentWidth).toBe(320);
 });
 
+test("names the only registration year on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/models/tesla/model-3");
+
+  const labels = page.locator(".year-tick");
+  await expect(labels).toHaveText(["2019"]);
+});
+
 test("shows nothing between the years without a result", async ({ page }) => {
   await page.goto("/models/volvo/v40");
 

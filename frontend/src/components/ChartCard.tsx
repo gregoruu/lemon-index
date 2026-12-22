@@ -34,6 +34,7 @@ export function ChartCard({ failureRates, makeSlug, modelSlug }: ChartCardProps)
             <FailureRateChart
               registrationYears={registrationYears}
               modelName={modelName}
+              generations={generations}
               generation={generation}
             />
           ) : (

@@ -617,6 +617,16 @@ const volvoV40: ModelFailureRates = {
   generations: [],
 };
 
+const teslaModelThree: ModelFailureRates = {
+  make: "Tesla",
+  model: "Model 3",
+  years: [2024, 2025],
+  ageBands: [],
+  registrationYears: [yearRate(2019, 2019)],
+  registrationYearTotal: yearRate(2019, 2019),
+  generations: [],
+};
+
 const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/mitsubishi/outlander", outlander],
   ["/api/models/mitsubishi/outlander/4th-gen", outlanderFourthGenerationRates],
@@ -633,6 +643,7 @@ const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/toyota/corolla-verso", corollaVerso],
   ["/api/models/saab/9-3", saabNineThree],
   ["/api/models/volvo/v40", volvoV40],
+  ["/api/models/tesla/model-3", teslaModelThree],
 ]);
 
 const toyota: MakeModels = {

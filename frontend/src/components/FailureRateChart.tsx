@@ -30,13 +30,19 @@ import { strings } from "@/strings";
 type FailureRateChartProps = {
   registrationYears: RegistrationYearFailureRate[];
   modelName: string;
+  generations: Generation[];
   generation?: Generation;
 };
 
-export function FailureRateChart({ registrationYears, modelName, generation }: FailureRateChartProps) {
+export function FailureRateChart({
+  registrationYears,
+  modelName,
+  generations,
+  generation,
+}: FailureRateChartProps) {
   const texts = strings.registrationYears;
   const narrow = useNarrowScreen();
-  const spans = yearSpans(registrationYears);
+  const spans = yearSpans(registrationYears, generations);
   const years = chartYears(spans);
   const ticks = percentTicks(registrationYears);
   const highestTick = ticks[ticks.length - 1];

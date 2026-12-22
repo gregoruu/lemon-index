@@ -259,7 +259,7 @@ export const strings = {
     },
     age: {
       heading: "Age and the average car",
-      age: "Age is the inspection year minus the year the car was first registered in any country. A car first registered in 2015 and inspected in 2024 is 9 years old. Cars younger than 4 are not shown. The model page shows the years cars were first registered; the comparison and the make pages show ages in pairs from 4–5 to 14–15, then 16+.",
+      age: "Age is the inspection year minus the year the car was first registered in any country. A car first registered in 2015 and inspected in 2024 is 9 years old. Cars younger than 4 are not shown. The model page shows the years cars were first registered. The compare page shows ages in pairs from 4–5 to 14–15, then 16+. The make page uses the same ages only to calculate the overall figure of each model.",
       sameAge:
         "Older cars fail more often. In 2019–2025 the Volkswagen Passat failed 2.2% of the time at 4–5 years and 27.7% at 16+. Each result is therefore compared with the average car of the same age, not with all cars. On the model page the line falls towards the newest years mostly because those cars are younger, so the distance to the average car says more than the height of the line.",
       averageCar:
