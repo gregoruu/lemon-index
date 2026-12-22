@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { Fact } from "@/components/Fact";
 import { DotBackground } from "@/components/ui/DotBackground";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
 import { formatCount } from "@/lib/format";
@@ -11,9 +12,15 @@ import {
 } from "@/lib/modelPage";
 import { strings } from "@/strings";
 
-export function ModelPageHeader({ failureRates }: { failureRates: ModelFailureRates }) {
+type ModelPageHeaderProps = {
+  failureRates: ModelFailureRates;
+  makeSlug: string;
+};
+
+export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps) {
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
+  const makeHref = `/models/${makeSlug}`;
   const otherPages = otherPageGenerations(failureRates);
   const results = inspectionResults(failureRates.ageBands);
   const resultsText = formatCount(results);
@@ -22,7 +29,7 @@ export function ModelPageHeader({ failureRates }: { failureRates: ModelFailureRa
   return (
     <DotBackground className="-mx-4 px-4 pt-1">
       <header className="space-y-3">
-        <Breadcrumb make={make} />
+        <Breadcrumb make={make} makeHref={makeHref} />
         <div className="grid">
           <h1 className="text-4xl font-semibold tracking-tight [grid-area:1/1]">
             <Title failureRates={failureRates} generation={generation} />
@@ -85,25 +92,4 @@ function Title({ failureRates, generation }: PageTextProps) {
 function Description({ failureRates, generation }: PageTextProps) {
   const name = nameOf(failureRates, generation);
   return <>{strings.modelPage.description(name)}</>;
-}
-
-function Breadcrumb({ make }: { make: string }) {
-  return (
-    <nav aria-label={strings.modelPage.breadcrumb} className="text-sm text-ink-secondary">
-      <Link href="/" className="no-underline hover:text-ink">
-        {strings.modelPage.models}
-      </Link>
-      <span className="px-2 text-neutral-300">/</span>
-      <span>{make}</span>
-    </nav>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-ink-secondary">{label}</dt>
-      <dd className="mt-0.5 text-base font-medium tabular-nums">{value}</dd>
-    </div>
-  );
 }

@@ -143,13 +143,35 @@ export const strings = {
   chartCard: {
     generationSource: "Generation years from Wikipedia",
   },
+  breadcrumb: {
+    label: "Breadcrumb",
+    models: "Models",
+  },
+  makePage: {
+    title: (make: string) => `${make} reliability`,
+    description: (make: string) =>
+      `How often each ${make} model fails its periodic inspection, compared with the average car of the same age.`,
+    models: "Models",
+    inspectionResults: "Inspection results",
+    model: "Model",
+    failed: "Failed",
+    versusAverageCar: "vs average car",
+    versus: (averageFailureRate: string) => `vs ${averageFailureRate}`,
+    averageCar: "Average car",
+    results: "Results",
+    lessOften: "Less often",
+    moreOften: "More often",
+    times: (ratio: number) => `${ratio}×`,
+    ratio: (ratio: string, lower: string, upper: string) =>
+      `${ratio} times the failures of the average car, 95% confidence interval ${lower} to ${upper}`,
+    legend:
+      "Failures against the average car of the same age, with the 95% confidence interval",
+  },
   modelPage: {
     reliability: "reliability",
     allNumbers: "All numbers",
     noAgeBands:
       "No age group has at least 100 inspection results yet, so there are no results to show.",
-    breadcrumb: "Breadcrumb",
-    models: "Models",
     description: (name: string) =>
       `How often the ${name} fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.`,
     inspectionResults: "Inspection results",
@@ -276,6 +298,10 @@ export const strings = {
         },
       ],
     },
+  },
+  makeNotFound: {
+    heading: "Make not found",
+    homeLink: "Back to the home page",
   },
   modelNotFound: {
     heading: "Model not found",

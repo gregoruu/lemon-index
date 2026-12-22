@@ -8,6 +8,8 @@ export type FaultGroup = components["schemas"]["FaultGroup"];
 export type FaultSubgroup = components["schemas"]["FaultSubgroup"];
 export type Generation = components["schemas"]["Generation"];
 export type ModelSummary = components["schemas"]["ModelSummary"];
+export type MakeModels = components["schemas"]["MakeModels"];
+export type MakeModel = components["schemas"]["MakeModel"];
 export type AgeBandRate = components["schemas"]["AgeBandRate"];
 
 export async function getModelList(): Promise<ModelSummary[]> {
@@ -17,6 +19,14 @@ export async function getModelList(): Promise<ModelSummary[]> {
     throw new Error(`Reading the model list failed with status ${response.status}`);
   }
   return data;
+}
+
+export async function getMakeModels(makeSlug: string): Promise<MakeModels | null> {
+  const client = createApiClient();
+  const { data, response } = await client.GET("/api/makes/{makeSlug}", {
+    params: { path: { makeSlug } },
+  });
+  return foundOrNull(data, response);
 }
 
 export async function getModelFailureRates(
@@ -45,10 +55,7 @@ export async function getGenerationFailureRates(
   return foundOrNull(data, response);
 }
 
-function foundOrNull(
-  data: ModelFailureRates | undefined,
-  response: Response,
-): ModelFailureRates | null {
+function foundOrNull<Found>(data: Found | undefined, response: Response): Found | null {
   if (response.status === 404) {
     return null;
   }

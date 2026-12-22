@@ -50,24 +50,24 @@ function factValue(label: string) {
   return term.nextElementSibling?.textContent;
 }
 
-test("leads back to the models and names the make", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+test("leads back to the models and the make", () => {
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" />);
 
-  const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
   const models = screen.getByRole("link", { name: "Models" });
   expect(models.getAttribute("href")).toBe("/");
-  expect(breadcrumb.textContent).toContain("BMW");
+  const make = screen.getByRole("link", { name: "BMW" });
+  expect(make.getAttribute("href")).toBe("/models/bmw");
 });
 
 test("names the model in the heading", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" />);
 
   const heading = screen.getByRole("heading", { level: 1 });
   expect(heading.textContent).toBe("BMW 3 SERIES");
 });
 
 test("adds the generation code to the heading of a generation", () => {
-  render(<ModelPageHeader failureRates={threeSeriesE90} />);
+  render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" />);
 
   const heading = screen.getByRole("heading", { level: 1 });
   const code = screen.getByText("E90");
@@ -76,7 +76,7 @@ test("adds the generation code to the heading of a generation", () => {
 });
 
 test("describes what the page shows", () => {
-  render(<ModelPageHeader failureRates={threeSeriesE90} />);
+  render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" />);
 
   const description = screen.getByText(
     "How often the BMW 3 SERIES E90 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
@@ -85,42 +85,42 @@ test("describes what the page shows", () => {
 });
 
 test("gives the number of inspection results", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" />);
 
   const results = factValue("Inspection results");
   expect(results).toBe("6,159");
 });
 
 test("gives the first and the last inspection year", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" />);
 
   const years = factValue("Inspection years");
   expect(years).toBe("2019–2025");
 });
 
 test("says all years are first registered on the model page", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" />);
 
   const registered = factValue("First registered");
   expect(registered).toBe("all years");
 });
 
 test("gives the first registration years of a generation", () => {
-  render(<ModelPageHeader failureRates={threeSeriesE90} />);
+  render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" />);
 
   const registered = factValue("First registered");
   expect(registered).toBe("2005–2011");
 });
 
 test("gives the start year of the newest generation", () => {
-  render(<ModelPageHeader failureRates={threeSeriesG20} />);
+  render(<ModelPageHeader failureRates={threeSeriesG20} makeSlug="bmw" />);
 
   const registered = factValue("First registered");
   expect(registered).toBe("from 2019");
 });
 
 test("reserves the space of the longest title among the other pages of the model", () => {
-  const { container } = render(<ModelPageHeader failureRates={threeSeries} />);
+  const { container } = render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" />);
 
   const reserved = container.querySelectorAll('[aria-hidden="true"].invisible');
   const reservedTexts = Array.from(reserved, (element) => element.textContent);
