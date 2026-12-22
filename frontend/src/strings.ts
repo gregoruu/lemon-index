@@ -11,10 +11,11 @@ export const strings = {
   home: {
     description:
       "How often does your car fail the periodic inspection compared with the average car of the same age?",
-    searchLabel: "Search for a car model",
-    open: "Open the model",
-    results: "Models",
+    searchLabel: "Search for a make, model or generation",
+    open: "Open the result",
+    results: "Search results",
     inspectionResults: " inspection results",
+    modelCount: (count: number) => (count === 1 ? "1 model" : `${count} models`),
     noMatch: (query: string) => `No model with enough inspections matches “${query}”.`,
   },
   failureRateTable: {

@@ -1,23 +1,30 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ModelSearchResults } from "@/components/ModelSearchResults";
+import { HomeSearchOption } from "@/components/HomeSearchOption";
 import { SearchPlaceholder } from "@/components/SearchPlaceholder";
-import { useModelSearch } from "@/hooks/useModelSearch";
-import { formatCount } from "@/lib/format";
-import { modelHref, modelName, type SearchModel } from "@/lib/modelSearch";
+import { SearchResults } from "@/components/SearchResults";
+import { useSearchList } from "@/hooks/useSearchList";
+import {
+  resultHref,
+  searchHome,
+  type HomeSearchModel,
+  type HomeSearchResult,
+} from "@/lib/homeSearch";
+import { highestRate, modelName } from "@/lib/modelSearch";
 import { strings } from "@/strings";
 
-export function ModelSearch({ models }: { models: SearchModel[] }) {
+export function ModelSearch({ models }: { models: HomeSearchModel[] }) {
   const router = useRouter();
-  const search = useModelSearch({ models, limit: 8, onPick: openModel });
-  const { inputRef, inputProps, query, activeModel, pickActive } = search;
+  const search = useSearchList({ find: (query) => searchHome(models, query, 8), onPick: openResult });
+  const { inputRef, inputProps, query, results, activeResult, pickActive } = search;
+  const modelsShown = results.flatMap((result) => (result.kind === "model" ? [result.model] : []));
+  const highest = highestRate(modelsShown);
   const placeholderNames = models.slice(0, 8).map(modelName);
   const showPlaceholder = query.length === 0 && placeholderNames.length > 0;
 
-  function openModel(model: SearchModel) {
-    const href = modelHref(model);
+  function openResult(result: HomeSearchResult) {
+    const href = resultHref(result);
     router.push(href);
   }
 
@@ -36,28 +43,16 @@ export function ModelSearch({ models }: { models: SearchModel[] }) {
           aria-label={strings.home.open}
           onMouseDown={(event) => event.preventDefault()}
           onClick={pickActive}
-          disabled={!activeModel}
+          disabled={!activeResult}
           className="absolute top-1/2 right-2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-neutral-900 text-white transition disabled:bg-neutral-200"
         >
           <ArrowIcon />
         </button>
       </div>
-      <ModelSearchResults
+      <SearchResults
         search={search}
-        renderOption={(model, content) => (
-          <Link
-            href={modelHref(model)}
-            prefetch={false}
-            tabIndex={-1}
-            className="flex items-center gap-4 px-4 py-2.5 no-underline"
-          >
-            {content}
-            <span className="hidden w-44 text-right text-sm whitespace-nowrap text-ink-secondary tabular-nums sm:inline">
-              {formatCount(model.inspectionResults)}
-              {strings.home.inspectionResults}
-            </span>
-          </Link>
-        )}
+        resultKey={resultHref}
+        renderOption={(result) => <HomeSearchOption result={result} highest={highest} />}
       />
     </div>
   );
