@@ -81,11 +81,30 @@ test("finds the age bands without a neighbour", () => {
 });
 
 test("moves overlapping labels apart evenly", () => {
-  expect(spreadApart([100, 100], 15)).toEqual([92.5, 107.5]);
+  const label = { x: 200, y: 100, width: 60 };
+
+  expect(spreadApart([label, label], 15)).toEqual([92.5, 107.5]);
 });
 
 test("keeps labels that are already apart", () => {
-  expect(spreadApart([200, 100], 15)).toEqual([200, 100]);
+  const lower = { x: 200, y: 200, width: 60 };
+  const upper = { x: 200, y: 100, width: 60 };
+
+  expect(spreadApart([lower, upper], 15)).toEqual([200, 100]);
+});
+
+test("moves a label away from a long label of the age before", () => {
+  const twelveToThirteen = { x: 180, y: 100, width: 70 };
+  const fourteenToFifteen = { x: 202, y: 105, width: 70 };
+
+  expect(spreadApart([twelveToThirteen, fourteenToFifteen], 15)).toEqual([95, 110]);
+});
+
+test("keeps labels at the same height when a short one ends before the next", () => {
+  const twelveToThirteen = { x: 180, y: 100, width: 20 };
+  const fourteenToFifteen = { x: 202, y: 105, width: 70 };
+
+  expect(spreadApart([twelveToThirteen, fourteenToFifteen], 15)).toEqual([100, 105]);
 });
 
 test("shortens a long label", () => {

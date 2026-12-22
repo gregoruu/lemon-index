@@ -16,6 +16,7 @@ import { ActiveAgeBandListener } from "@/components/ActiveAgeBandListener";
 import {
   CompareEndLabels,
   EveryModelLines,
+  LoneAverages,
   LoneIntervals,
 } from "@/components/compare/CompareChartLayers";
 import { CompareTooltip } from "@/components/compare/CompareTooltip";
@@ -157,6 +158,7 @@ export function CompareChart({
         {placedCars.map(({ slot }) => (
           <LoneIntervals key={slot} rows={rows} slot={slot} />
         ))}
+        {averageSlot !== undefined && <LoneAverages rows={rows} slot={averageSlot} />}
         <CompareEndLabels
           placedCars={placedCars}
           highlightedSlot={highlightedSlot}

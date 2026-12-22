@@ -86,22 +86,42 @@ function carAnnouncement({ car }: PlacedCar, name: string): string {
   return texts.announcedCar(modelName(car), failureRate, interval, averageRate);
 }
 
-export function spreadApart(positions: number[], gap: number): number[] {
-  const spread = [...positions];
-  const topToBottom = positions.map((_, index) => index);
-  topToBottom.sort((left, right) => positions[left] - positions[right]);
+export type LabelBox = {
+  x: number;
+  y: number;
+  width: number;
+};
+
+export function spreadApart(labels: LabelBox[], gap: number): number[] {
+  const positions = labels.map((label) => label.y);
+  const topToBottom = labels.map((_, index) => index);
+  topToBottom.sort((left, right) => labels[left].y - labels[right].y);
+  const crossingPairs = topToBottom.flatMap((above, order) => {
+    const lower = topToBottom.slice(order + 1);
+    const crossing = lower.filter((below) => shareWidth(labels[above], labels[below]));
+    return crossing.map((below) => ({ above, below }));
+  });
   for (let round = 0; round < 20; round++) {
-    for (let index = 1; index < topToBottom.length; index++) {
-      const above = topToBottom[index - 1];
-      const below = topToBottom[index];
-      const overlap = gap - (spread[below] - spread[above]);
+    for (const { above, below } of crossingPairs) {
+      const overlap = gap - (positions[below] - positions[above]);
       if (overlap > 0) {
-        spread[above] -= overlap / 2;
-        spread[below] += overlap / 2;
+        positions[above] -= overlap / 2;
+        positions[below] += overlap / 2;
       }
     }
   }
-  return spread;
+  return positions;
+}
+
+function shareWidth(first: LabelBox, second: LabelBox): boolean {
+  const firstEnd = first.x + first.width;
+  const secondEnd = second.x + second.width;
+  return first.x < secondEnd && second.x < firstEnd;
+}
+
+export function textWidth(text: string, fontSize: number): number {
+  const widestAverageCharacter = 0.65;
+  return text.length * fontSize * widestAverageCharacter;
 }
 
 export function shortened(text: string, longest: number): string {

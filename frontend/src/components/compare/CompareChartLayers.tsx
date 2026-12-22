@@ -4,7 +4,7 @@ import { memo } from "react";
 import { Curve, useXAxisScale, useYAxisScale } from "recharts";
 import { carColor, carMarkPath } from "@/lib/carMark";
 import { ageBandNames, shortName, type PlacedCar } from "@/lib/compare";
-import { isLone, loneAgeBands, shortened, spreadApart, type CompareRow } from "@/lib/compareChart";
+import { isLone, loneAgeBands, shortened, spreadApart, textWidth, type CompareRow } from "@/lib/compareChart";
 import { strings } from "@/strings";
 
 export const EveryModelLines = memo(function EveryModelLines({
@@ -81,6 +81,32 @@ export function LoneIntervals({ rows, slot }: { rows: CompareRow[]; slot: number
   });
 }
 
+export function LoneAverages({ rows, slot }: { rows: CompareRow[]; slot: number }) {
+  const xScale = useXAxisScale();
+  const yScale = useYAxisScale();
+  const markerWidth = 32;
+  return loneAgeBands(rows, slot).map((row) => {
+    const averageRate = row.cars[slot]?.averageFailureRate;
+    const x = xScale?.(row.ageBand, { position: "middle" });
+    const y = yScale?.(averageRate);
+    if (x === undefined || y === undefined) {
+      return null;
+    }
+    return (
+      <line
+        key={row.ageBand}
+        className="lone-average"
+        x1={x - markerWidth / 2}
+        x2={x + markerWidth / 2}
+        y1={y}
+        y2={y}
+        stroke="var(--color-chart-average)"
+        strokeWidth={2}
+      />
+    );
+  });
+}
+
 type CompareEndLabelsProps = {
   placedCars: PlacedCar[];
   highlightedSlot: number | undefined;
@@ -101,19 +127,36 @@ export function CompareEndLabels({
   averageSlot,
   narrow,
 }: CompareEndLabelsProps) {
+  const xScale = useXAxisScale();
+  const yScale = useYAxisScale();
   const labels = placedCars.flatMap((placedCar) => {
     const withAverage = placedCar.slot === averageSlot;
     return endLabels(placedCar, withAverage, narrow);
   });
-  return ageBandNames.map((name) => {
-    const labelsAtAge = labels.filter((label) => label.ageBand === name);
+  if (!xScale || !yScale) {
+    return null;
+  }
+  const lineSpace = narrow ? 9 : 13;
+  const markSpace = narrow ? 10 : 13;
+  const fontSize = narrow ? 11 : 13;
+  const boxes = labels.map((label) => {
+    const lineEnd = xScale(label.ageBand, { position: "middle" }) ?? 0;
+    const textSpace = textWidth(label.text, fontSize);
+    const width = label.slot === undefined ? textSpace : markSpace + textSpace;
+    return { x: lineEnd + lineSpace, y: yScale(label.rate) ?? 0, width };
+  });
+  const positions = spreadApart(boxes, 15);
+  return labels.map((label, index) => {
+    const faded = highlightedSlot !== undefined && label.slot !== highlightedSlot;
     return (
-      <EndLabelStack
-        key={name}
-        labels={labelsAtAge}
-        ageBand={name}
-        highlightedSlot={highlightedSlot}
-        narrow={narrow}
+      <EndLabelText
+        key={label.slot ?? "average"}
+        label={label}
+        x={boxes[index].x}
+        y={positions[index]}
+        markSpace={markSpace}
+        fontSize={fontSize}
+        faded={faded}
       />
     );
   });
@@ -125,7 +168,9 @@ function endLabels({ slot, car }: PlacedCar, withAverage: boolean, narrow: boole
     return [];
   }
   const { ageBand, failureRate, averageFailureRate } = lastAgeBand;
-  const carLabel = { slot, text: shortName(car), ageBand, rate: failureRate };
+  const longest = narrow ? 9 : 17;
+  const text = shortened(shortName(car), longest);
+  const carLabel = { slot, text, ageBand, rate: failureRate };
   if (!withAverage) {
     return [carLabel];
   }
@@ -135,52 +180,19 @@ function endLabels({ slot, car }: PlacedCar, withAverage: boolean, narrow: boole
   return [carLabel, { text: averageText, ageBand, rate: averageFailureRate }];
 }
 
-type EndLabelStackProps = {
-  labels: EndLabel[];
-  ageBand: string;
-  highlightedSlot: number | undefined;
-  narrow: boolean;
-};
-
-function EndLabelStack({ labels, ageBand, highlightedSlot, narrow }: EndLabelStackProps) {
-  const xScale = useXAxisScale();
-  const yScale = useYAxisScale();
-  const x = xScale?.(ageBand, { position: "middle" });
-  if (x === undefined || !yScale) {
-    return null;
-  }
-  const linePositions = labels.map((label) => yScale(label.rate) ?? 0);
-  const labelPositions = spreadApart(linePositions, 15);
-  const labelX = x + (narrow ? 9 : 13);
-  return labels.map((label, index) => {
-    const faded = highlightedSlot !== undefined && label.slot !== highlightedSlot;
-    return (
-      <EndLabelText
-        key={label.slot ?? "average"}
-        label={label}
-        x={labelX}
-        y={labelPositions[index]}
-        faded={faded}
-        narrow={narrow}
-      />
-    );
-  });
-}
-
 type EndLabelTextProps = {
   label: EndLabel;
   x: number;
   y: number;
+  markSpace: number;
+  fontSize: number;
   faded: boolean;
-  narrow: boolean;
 };
 
-function EndLabelText({ label, x, y, faded, narrow }: EndLabelTextProps) {
+function EndLabelText({ label, x, y, markSpace, fontSize, faded }: EndLabelTextProps) {
   const { slot } = label;
   const isCar = slot !== undefined;
-  const longest = narrow ? 9 : 17;
-  const markRadius = narrow ? 2.8 : 3.6;
-  const markSpace = narrow ? 10 : 13;
+  const markRadius = markSpace * 0.28;
   const textX = isCar ? x + markSpace : x;
   const strong = isCar && !faded;
   return (
@@ -196,14 +208,14 @@ function EndLabelText({ label, x, y, faded, narrow }: EndLabelTextProps) {
         x={textX}
         y={y}
         dy="0.32em"
-        fontSize={narrow ? 11 : 13}
+        fontSize={fontSize}
         stroke="white"
         strokeWidth={4}
         strokeLinejoin="round"
         paintOrder="stroke"
         className={strong ? "fill-ink font-semibold" : "fill-ink-secondary"}
       >
-        {shortened(label.text, longest)}
+        {label.text}
       </text>
     </g>
   );

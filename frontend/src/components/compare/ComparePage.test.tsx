@@ -176,6 +176,24 @@ test("shows the average line of the only car", () => {
   expect(container.querySelectorAll(".average-line")).toHaveLength(1);
 });
 
+test("marks the average of a car with one age band", () => {
+  const { container } = render(<ComparePage models={models} cars={[passat]} />);
+
+  const averages = container.querySelectorAll(".lone-average");
+  expect(averages).toHaveLength(1);
+  const left = Number(averages[0].getAttribute("x1"));
+  const right = Number(averages[0].getAttribute("x2"));
+  expect(right - left).toBe(32);
+});
+
+test("marks no separate average on a continuous average line", () => {
+  const [youngest] = passat.ageBands;
+  const twoAgeBands: Car = { ...passat, ageBands: [youngest, { ...youngest, ageBand: "6-7" }] };
+  const { container } = render(<ComparePage models={models} cars={[twoAgeBands]} />);
+
+  expect(container.querySelectorAll(".lone-average")).toHaveLength(0);
+});
+
 test("shows no average line for several cars until one is pinned", () => {
   const { container } = render(<ComparePage models={models} cars={[passat, avensis]} />);
   expect(container.querySelectorAll(".average-line")).toHaveLength(0);
