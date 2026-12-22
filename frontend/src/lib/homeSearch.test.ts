@@ -166,3 +166,15 @@ test("finds nothing for an empty query", () => {
 test("finds nothing for an unknown name", () => {
   expect(hrefsFound("xyz")).toEqual([]);
 });
+
+test("finds a generation by its number after the model", () => {
+  expect(hrefsFound("golf 5")).toEqual(["/models/volkswagen/golf/mk5"]);
+});
+
+test("finds a numbered generation written as an ordinal", () => {
+  expect(hrefsFound("xc90 2")).toEqual(["/models/volvo/xc90/2nd-gen"]);
+});
+
+test("lists no generations for a number alone", () => {
+  expect(hrefsFound("5")).toEqual(["/models/bmw/5-series"]);
+});

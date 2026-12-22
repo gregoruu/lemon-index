@@ -133,8 +133,17 @@ function canNameAGenerationOf(model: HomeSearchModel, split: QuerySplit): boolea
 }
 
 function isFullCode(model: HomeSearchModel, split: QuerySplit, code: string): boolean {
+  if (split.typedCode === generationNumber(code)) {
+    return namesTheModel(model, split);
+  }
   const hasDigit = /\d/.test(code);
   return split.typedCode === code && (hasDigit || namesTheModel(model, split));
+}
+
+function generationNumber(code: string): string | undefined {
+  const numberedCode = /^mk(\d+)$|^(\d+)(?:st|nd|rd|th)gen$/;
+  const match = numberedCode.exec(code);
+  return match?.[1] ?? match?.[2];
 }
 
 function isPartialCode(split: QuerySplit, code: string): boolean {
