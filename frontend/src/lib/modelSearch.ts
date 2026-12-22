@@ -1,15 +1,22 @@
 import type { ModelSummary } from "@/lib/api/models";
+import { roundRate } from "@/lib/format";
 
 export type SparklinePoint = {
   failureRate: number;
   averageFailureRate: number;
 };
 
-export type SearchModel = {
+export type ModelNames = {
   make: string;
   model: string;
+};
+
+export type ModelAddress = {
   makeSlug: string;
   modelSlug: string;
+};
+
+export type SearchModel = ModelNames & ModelAddress & {
   inspectionResults: number;
   ageBands: SparklinePoint[];
 };
@@ -25,7 +32,7 @@ export function toSearchModels(summaries: ModelSummary[]): SearchModel[] {
   return summaries.map(toSearchModel);
 }
 
-function toSearchModel(summary: ModelSummary): SearchModel {
+export function toSearchModel(summary: ModelSummary): SearchModel {
   const ageBands = summary.ageBands.map((ageBand) => ({
     failureRate: roundRate(ageBand.failureRate),
     averageFailureRate: roundRate(ageBand.averageFailureRate),
@@ -40,15 +47,11 @@ function toSearchModel(summary: ModelSummary): SearchModel {
   };
 }
 
-function roundRate(rate: number): number {
-  return Math.round(rate * 1000) / 1000;
-}
-
-export function modelHref(model: SearchModel): string {
+export function modelHref(model: ModelAddress): string {
   return `/models/${model.makeSlug}/${model.modelSlug}`;
 }
 
-export function modelName(model: SearchModel): string {
+export function modelName(model: ModelNames): string {
   return `${model.make} ${model.model}`;
 }
 

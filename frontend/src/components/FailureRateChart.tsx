@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Area,
   CartesianGrid,
@@ -11,7 +11,6 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  useActiveTooltipLabel,
   usePlotArea,
   useXAxisScale,
   useYAxisScale,
@@ -27,6 +26,7 @@ import {
 } from "@/lib/failureRateChart";
 import { formatWholePercent } from "@/lib/format";
 import { strings } from "@/strings";
+import { ActiveAgeBandListener } from "./ActiveAgeBandListener";
 import { FailureRateTooltip } from "./FailureRateTooltip";
 
 type FailureRateChartProps = {
@@ -146,15 +146,6 @@ function announcementFor(points: ChartPoint[], activeAgeBand: string | undefined
     return "";
   }
   return activePoint.tooltip.announcement;
-}
-
-function ActiveAgeBandListener({ onChange }: { onChange: (ageBand: string | undefined) => void }) {
-  const activeLabel = useActiveTooltipLabel();
-  const activeAgeBand = activeLabel?.toString();
-  useEffect(() => {
-    onChange(activeAgeBand);
-  }, [activeAgeBand, onChange]);
-  return null;
 }
 
 function AgeBandTooltip({ name }: { name: string }) {
