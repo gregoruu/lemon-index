@@ -33,7 +33,7 @@ type CompareChartProps = {
   placedCars: PlacedCar[];
   highlightedSlot: number | undefined;
   averageSlot: number | undefined;
-  onPickLine: (key: string) => void;
+  onPickLine: (slot: number) => void;
 };
 
 export function CompareChart({

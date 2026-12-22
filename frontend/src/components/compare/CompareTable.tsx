@@ -5,13 +5,13 @@ import { ElevatedCard } from "@/components/ElevatedCard";
 import {
   ageBandNames,
   ageBandOf,
+  carName,
   intervalText,
   type CarAgeBand,
   type PlacedCar,
 } from "@/lib/compare";
 import { formatCount, formatPercent } from "@/lib/format";
 import { inspectionResults } from "@/lib/modelPage";
-import { modelName } from "@/lib/modelSearch";
 import { strings } from "@/strings";
 
 export function CompareTable({ placedCars }: { placedCars: PlacedCar[] }) {
@@ -75,7 +75,7 @@ export function CompareTable({ placedCars }: { placedCars: PlacedCar[] }) {
 
 function CarHeader({ placedCar }: { placedCar: PlacedCar }) {
   const { slot, car } = placedCar;
-  const results = formatCount(inspectionResults(car.ageBands));
+  const results = inspectionResults(car.ageBands);
   return (
     <th scope="col" className="py-2 pl-2 text-left text-xs font-semibold sm:text-sm">
       <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
@@ -84,12 +84,14 @@ function CarHeader({ placedCar }: { placedCar: PlacedCar }) {
           href={`/models/${car.key}`}
           className="min-w-0 break-words decoration-neutral-300 underline-offset-4 hover:decoration-ink"
         >
-          {modelName(car)}
+          {carName(car)}
         </Link>
       </span>{" "}
-      <span className="block pt-0.5 text-xs font-normal text-ink-secondary">
-        {strings.compare.table.totalResults(results)}
-      </span>
+      {results > 0 && (
+        <span className="block pt-0.5 text-xs font-normal text-ink-secondary">
+          {strings.compare.table.totalResults(formatCount(results))}
+        </span>
+      )}
     </th>
   );
 }

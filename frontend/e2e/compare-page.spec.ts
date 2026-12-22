@@ -206,8 +206,8 @@ test("keeps the age labels apart on a narrow screen", async ({ page }) => {
   }
 });
 
-async function placeOnLine(page: Page, key: string) {
-  const line = page.locator(`.line-targets path[data-car="${key}"]`).last();
+async function placeOnLine(page: Page, slot: number) {
+  const line = page.locator(`.line-targets path[data-slot="${slot}"]`).last();
   await line.scrollIntoViewIfNeeded();
   return line.evaluate((element) => {
     const path = element as SVGPathElement;
@@ -223,13 +223,13 @@ test("highlights a car with a click near its line and again removes it", async (
   const chrysler = page.getByRole("button", { name: "Chrysler Town & Country", exact: true });
   await expect(page.locator(".line-targets")).toBeVisible();
 
-  const onCorolla = await placeOnLine(page, "toyota/corolla-verso");
+  const onCorolla = await placeOnLine(page, 0);
   await page.mouse.click(onCorolla.x, onCorolla.y - 8);
   await expect(corolla).toHaveAttribute("aria-pressed", "true");
   await page.mouse.click(onCorolla.x, onCorolla.y - 8);
   await expect(corolla).toHaveAttribute("aria-pressed", "false");
 
-  const onChrysler = await placeOnLine(page, "chrysler/town-country");
+  const onChrysler = await placeOnLine(page, 1);
   await page.mouse.click(onChrysler.x, onChrysler.y + 8);
   await expect(chrysler).toHaveAttribute("aria-pressed", "true");
   await expect(corolla).toHaveAttribute("aria-pressed", "false");
@@ -252,7 +252,7 @@ test("compares five cars on a phone and highlights one with a tap", async ({ bro
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBe(390);
 
-  const onChrysler = await placeOnLine(page, "chrysler/town-country");
+  const onChrysler = await placeOnLine(page, 4);
   await page.touchscreen.tap(onChrysler.x, onChrysler.y);
   const chrysler = page.getByRole("button", { name: "Chrysler Town & Country", exact: true });
   await expect(chrysler).toHaveAttribute("aria-pressed", "true");
@@ -275,4 +275,74 @@ test("fits the whole chart with three cars on the first screen", async ({ page }
   await expect(confidenceKey).toBeInViewport({ ratio: 1 });
   const card = page.locator("section").filter({ has: page.getByRole("application") });
   await expect(card).toBeInViewport({ ratio: 1 });
+});
+
+test("adds a generation with the search and switches a card to another one", async ({ page }) => {
+  await page.goto("/compare?cars=bmw/3-series");
+
+  const search = page.getByRole("combobox", { name: "Add a car" });
+  await search.fill("e90");
+  const results = page.getByRole("listbox", { name: "Search results" });
+  await expect(results.getByRole("option")).toHaveText("BMW 3 Series E902005–2011");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/compare?cars=bmw/3-series,bmw/3-series/e90");
+  await expect(page).toHaveTitle("BMW 3 Series, BMW 3 Series E90 | Lemon Index");
+
+  const generation = page.getByRole("combobox", { name: "Generation of car 1, BMW 3 Series" });
+  await generation.selectOption({ label: "G20 2019–" });
+
+  await expect(page).toHaveURL("/compare?cars=bmw/3-series/g20,bmw/3-series/e90");
+  const carHeaders = page.getByRole("columnheader");
+  await expect(carHeaders).toContainText(["Age", "BMW 3 Series G20", "BMW 3 Series E90"]);
+});
+
+test("opens a generation without results", async ({ page }) => {
+  const response = await page.goto("/compare?cars=bmw/3-series/g20,bmw/3-series/e99");
+
+  const status = response?.status();
+  expect(status).toBe(200);
+  await expect(page).toHaveTitle("BMW 3 Series G20 | Lemon Index");
+  await expect(page.getByRole("application")).toBeVisible();
+  await expect(page.getByText("– fewer than 100 inspection results")).toBeVisible();
+});
+
+test("opens the comparison of a generation from its page and leads back", async ({ page }) => {
+  await page.goto("/models/bmw/3-series/e90");
+
+  await page.getByRole("main").getByRole("link", { name: "Compare" }).click();
+  await expect(page).toHaveURL("/compare?cars=bmw/3-series/e90");
+  await page.getByRole("link", { name: "Model page of the BMW 3 Series E90" }).click();
+
+  await expect(page).toHaveURL("/models/bmw/3-series/e90");
+});
+
+test("keeps the generation and the page link inside the card on every width", async ({ page }) => {
+  await page.goto("/compare?cars=bmw/3-series,mitsubishi/outlander,audi/a4");
+  const link = page.getByRole("link", { name: "Model page of the BMW 3 Series" });
+  const removeButton = page.getByRole("button", { name: "Remove BMW 3 Series" });
+
+  for (const width of [320, 640, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const linkBox = await link.boundingBox();
+    const removeBox = await removeButton.boundingBox();
+    const linkRight = (linkBox?.x ?? 0) + (linkBox?.width ?? 0);
+    const removeRight = (removeBox?.x ?? 0) + (removeBox?.width ?? 0);
+    expect(linkRight).toBeLessThanOrEqual(removeRight);
+    const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(contentWidth).toBe(width);
+  }
+});
+
+test("undoes quick switches of the generation with one step back", async ({ page }) => {
+  await page.goto("/compare?cars=bmw/3-series");
+  const generation = page.getByRole("combobox", { name: "Generation of car 1, BMW 3 Series" });
+
+  await generation.selectOption({ label: "E90 2005–2011" });
+  await generation.selectOption({ label: "G20 2019–" });
+  await expect(page).toHaveURL("/compare?cars=bmw/3-series/g20");
+
+  await page.goBack();
+
+  await expect(page).toHaveURL("/compare?cars=bmw/3-series");
+  await expect(generation).toHaveValue("bmw/3-series");
 });

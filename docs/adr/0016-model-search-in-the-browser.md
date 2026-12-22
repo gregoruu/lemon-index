@@ -12,7 +12,7 @@ families have an age band to show, and the list changes only with an import.
 - The search ignores accents and capitals and matches the start of each word.
 - The order is makes, models with every word typed in full, generations with the
   full code, then other models and generation codes that are only partly typed.
-- The comparison uses the same model search without makes and generations.
+- The comparison uses the same search without makes.
 
 ## Consequences
 - Typing makes no requests, and answers cannot arrive out of order.

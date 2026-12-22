@@ -140,8 +140,15 @@ test("links to all models of the make", () => {
   expect(allModels.getAttribute("href")).toBe("/models/bmw");
 });
 
-test("links to the comparison of the model", () => {
+test("links to the comparison of the generation", () => {
   render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" modelSlug="3-series" />);
+
+  const compare = screen.getByRole("link", { name: "Compare" });
+  expect(compare.getAttribute("href")).toBe("/compare?cars=bmw/3-series/e90");
+});
+
+test("links to the comparison of the model", () => {
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
   const compare = screen.getByRole("link", { name: "Compare" });
   expect(compare.getAttribute("href")).toBe("/compare?cars=bmw/3-series");

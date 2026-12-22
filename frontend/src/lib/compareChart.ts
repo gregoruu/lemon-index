@@ -1,14 +1,16 @@
 import {
   ageBandNames,
   ageBandOf,
+  carName,
   intervalText,
   maxCars,
+  shortName,
+  type CarNames,
   type CompareModel,
   type PlacedCar,
 } from "@/lib/compare";
 import { ticksUpTo } from "@/lib/failureRateChart";
 import { formatPercent } from "@/lib/format";
-import { modelName } from "@/lib/modelSearch";
 import { strings } from "@/strings";
 
 export type CompareRow = {
@@ -79,12 +81,12 @@ function carAnnouncement({ car }: PlacedCar, name: string): string {
   const texts = strings.compare.chart;
   const ageBand = ageBandOf(car, name);
   if (!ageBand) {
-    return texts.announcedGap(modelName(car));
+    return texts.announcedGap(carName(car));
   }
   const failureRate = formatPercent(ageBand.failureRate);
   const interval = intervalText(ageBand);
   const averageRate = formatPercent(ageBand.averageFailureRate);
-  return texts.announcedCar(modelName(car), failureRate, interval, averageRate);
+  return texts.announcedCar(carName(car), failureRate, interval, averageRate);
 }
 
 export type Point = {
@@ -93,23 +95,23 @@ export type Point = {
 };
 
 type Line = {
-  key: string;
+  slot: number;
   points: Point[];
 };
 
-export function nearestLine(lines: Line[], click: Point): string | undefined {
-  let nearestKey: string | undefined;
+export function nearestLine(lines: Line[], click: Point): number | undefined {
+  let nearestSlot: number | undefined;
   let nearestDistance = Infinity;
-  for (const { key, points } of lines) {
+  for (const { slot, points } of lines) {
     for (const point of points) {
       const distance = Math.hypot(point.x - click.x, point.y - click.y);
       if (distance < nearestDistance) {
         nearestDistance = distance;
-        nearestKey = key;
+        nearestSlot = slot;
       }
     }
   }
-  return nearestKey;
+  return nearestSlot;
 }
 
 export type LabelBox = {
@@ -148,6 +150,28 @@ function shareWidth(first: LabelBox, second: LabelBox): boolean {
 export function textWidth(text: string, fontSize: number): number {
   const widestAverageCharacter = 0.65;
   return text.length * fontSize * widestAverageCharacter;
+}
+
+export function endLabelText(car: CarNames, chosenCars: CarNames[], longest: number): string {
+  const code = shortCode(car);
+  if (code === undefined) {
+    return shortened(shortName(car), longest);
+  }
+  const modelSpace = longest - code.length - 1;
+  const modelWithCode = `${shortened(car.model, modelSpace)} ${code}`;
+  const modelRecognisable = car.model.length <= modelSpace || modelSpace >= 8;
+  if (modelRecognisable) {
+    return modelWithCode;
+  }
+  const sameCodeCars = chosenCars.filter((chosenCar) => shortCode(chosenCar) === code);
+  if (sameCodeCars.length <= 1) {
+    return shortened(code, longest);
+  }
+  return modelSpace >= 4 ? modelWithCode : shortened(car.model, longest);
+}
+
+function shortCode(car: CarNames): string | undefined {
+  return car.generationCode?.replace(/ gen$/, "");
 }
 
 export function shortened(text: string, longest: number): string {

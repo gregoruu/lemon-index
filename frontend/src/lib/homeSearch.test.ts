@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { GenerationSummary } from "@/lib/api/models";
-import { resultHref, searchHome, type HomeSearchModel } from "./homeSearch";
+import { resultHref, searchCars, searchHome, type HomeSearchModel } from "./homeSearch";
 
 function model(
   make: string,
@@ -221,4 +221,16 @@ test("lists no half-typed codes when the query names a model", () => {
 
   const hrefs = results.map(resultHref);
   expect(hrefs).toEqual(["/models/subaru/xv"]);
+});
+
+test("searches for a car without makes", () => {
+  const hrefs = searchCars(models, "bmw").map(resultHref);
+
+  expect(hrefs).toEqual(["/models/bmw/3-series", "/models/bmw/5-series"]);
+});
+
+test("searches for a car by the code of its generation", () => {
+  const hrefs = searchCars(models, "golf 5").map(resultHref);
+
+  expect(hrefs).toEqual(["/models/volkswagen/golf/mk5"]);
 });
