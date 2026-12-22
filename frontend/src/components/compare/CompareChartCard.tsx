@@ -44,7 +44,8 @@ function ChartKey({ averageShown }: { averageShown: boolean }) {
   return (
     <div className="flex min-h-10 flex-wrap items-center gap-x-6 gap-y-1 pt-2 pl-2 text-xs text-ink-secondary">
       <KeyItem text={strings.compare.chart.everyModel}>
-        <path d="M0 6H24" stroke="var(--color-ink)" strokeOpacity="0.25" />
+        <path d="M0 6H15" stroke="var(--color-ink)" strokeOpacity="0.25" />
+        <circle cx="21" cy="6" r="1.5" fill="var(--color-ink)" fillOpacity="0.4" />
       </KeyItem>
       <KeyItem text={texts.confidenceInterval}>
         <rect y="1" width="24" height="10" rx="2" fill="var(--color-chart-average)" fillOpacity="0.25" />

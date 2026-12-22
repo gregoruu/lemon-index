@@ -64,7 +64,8 @@ export function CompareChart({
         <XAxis
           dataKey="ageBand"
           scale="band"
-          interval={0}
+          interval="equidistantPreserveStart"
+          minTickGap={4}
           stroke="var(--color-chart-axis)"
           tick={axisTick}
           tickLine={false}

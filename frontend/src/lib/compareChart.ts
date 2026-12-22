@@ -55,11 +55,14 @@ export function compareTicks(models: CompareModel[], placedCars: PlacedCar[]): n
 }
 
 export function loneAgeBands(rows: CompareRow[], slot: number): CompareRow[] {
-  return rows.filter((row, index) => {
-    const before = rows[index - 1]?.cars[slot];
-    const after = rows[index + 1]?.cars[slot];
-    return row.cars[slot] !== undefined && !before && !after;
-  });
+  const rates = rows.map((row) => row.cars[slot]?.failureRate ?? null);
+  return rows.filter((_, index) => isLone(rates, index));
+}
+
+export function isLone(rates: (number | null)[], index: number): boolean {
+  const before = rates[index - 1] ?? null;
+  const after = rates[index + 1] ?? null;
+  return rates[index] !== null && before === null && after === null;
 }
 
 export function compareAnnouncement(placedCars: PlacedCar[], name: string | undefined): string {

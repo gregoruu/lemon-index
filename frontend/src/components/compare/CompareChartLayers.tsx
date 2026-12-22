@@ -4,7 +4,7 @@ import { memo } from "react";
 import { Curve, useXAxisScale, useYAxisScale } from "recharts";
 import { carColor, carMarkPath } from "@/lib/carMark";
 import { ageBandNames, shortName, type PlacedCar } from "@/lib/compare";
-import { loneAgeBands, shortened, spreadApart, type CompareRow } from "@/lib/compareChart";
+import { isLone, loneAgeBands, shortened, spreadApart, type CompareRow } from "@/lib/compareChart";
 import { strings } from "@/strings";
 
 export const EveryModelLines = memo(function EveryModelLines({
@@ -25,11 +25,33 @@ export const EveryModelLines = memo(function EveryModelLines({
           x: xPositions[index],
           y: failureRate === null ? null : (yScale(failureRate) ?? null),
         }));
-        return <Curve key={lineIndex} type="monotone" points={points} fill="none" />;
+        const lonePoints = points.filter((_, index) => isLone(line, index));
+        return (
+          <g key={lineIndex}>
+            {lonePoints.length < bandCount(line) && (
+              <Curve type="monotone" points={points} fill="none" />
+            )}
+            {lonePoints.map(({ x, y }) => (
+              <circle
+                key={x}
+                cx={x ?? undefined}
+                cy={y ?? undefined}
+                r={1.5}
+                stroke="none"
+                fill="var(--color-ink)"
+                fillOpacity={0.15}
+              />
+            ))}
+          </g>
+        );
       })}
     </g>
   );
 });
+
+function bandCount(line: (number | null)[]): number {
+  return line.filter((failureRate) => failureRate !== null).length;
+}
 
 export function LoneIntervals({ rows, slot }: { rows: CompareRow[]; slot: number }) {
   const xScale = useXAxisScale();
