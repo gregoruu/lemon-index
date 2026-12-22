@@ -27,7 +27,8 @@ export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTarg
     }
     const click = { x: event.clientX - chart.left, y: event.clientY - chart.top };
     const paths = [...group.querySelectorAll("path")];
-    const lines = paths.map((path) => ({
+    const drawnPaths = paths.filter((path) => path.getAttribute("d"));
+    const lines = drawnPaths.map((path) => ({
       slot: Number(path.dataset.slot),
       points: pointsAlong(path),
     }));

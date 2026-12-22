@@ -266,3 +266,11 @@ test("gives a car the code of its generation", () => {
   expect(threeSeriesE90.generationCode).toBe("E90");
   expect(threeSeriesE90.faultGroups).toEqual([]);
 });
+
+test("does not repeat the numbers of a car that is chosen again in another slot", () => {
+  const allYears = car("bmw/3-series");
+  const slots = ["bmw/3-series/e90", "bmw/3-series"];
+  const placedCars = placeCars(slots, [allYears, undefined], [allYears]);
+
+  expect(placedCars).toEqual([{ slot: 1, car: allYears }]);
+});

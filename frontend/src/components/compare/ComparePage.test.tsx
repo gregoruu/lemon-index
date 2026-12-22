@@ -559,6 +559,52 @@ test("keeps the old numbers when a car is added right after a switch", () => {
   });
 });
 
+test("shows a switched card as loading when its old car is added again", () => {
+  render(<ComparePage models={[threeSeries]} cars={[allYears]} />);
+
+  switchFirstCar("bmw/3-series/e90");
+  const search = screen.getByRole("combobox", { name: "Add a car" });
+  fireEvent.focus(search);
+  fireEvent.change(search, { target: { value: "3 series" } });
+  fireEvent.keyDown(search, { key: "Enter" });
+
+  const switched = screen.getByRole("button", { name: "BMW 3 Series E90" }).parentElement;
+  const added = screen.getByRole("button", { name: "BMW 3 Series" }).parentElement;
+  expect(switched?.getAttribute("aria-busy")).toBe("true");
+  expect(added?.getAttribute("aria-busy")).toBe("false");
+  expect(tableCars()).toEqual(["BMW 3 Series"]);
+});
+
+test("cancels a waiting switch when the user goes back", () => {
+  vi.useFakeTimers();
+  const { rerender } = render(
+    <ComparePage models={[...models, threeSeries]} cars={[allYears]} />,
+  );
+
+  switchFirstCar("bmw/3-series/e90");
+  fireEvent.popState(window);
+  act(() => vi.advanceTimersByTime(300));
+  expect(push).not.toHaveBeenCalled();
+
+  rerender(<ComparePage models={[...models, threeSeries]} cars={[passat]} />);
+  expect(screen.getByRole("button", { name: "Volkswagen Passat" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "BMW 3 Series E90" })).toBeNull();
+});
+
+test("cancels a waiting switch when data of another address arrives", () => {
+  vi.useFakeTimers();
+  const { rerender } = render(
+    <ComparePage models={[...models, threeSeries]} cars={[allYears]} />,
+  );
+
+  switchFirstCar("bmw/3-series/e90");
+  rerender(<ComparePage models={[...models, threeSeries]} cars={[passat]} />);
+  act(() => vi.advanceTimersByTime(300));
+
+  expect(push).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Volkswagen Passat" })).toBeTruthy();
+});
+
 test("does not navigate after the page is left", () => {
   vi.useFakeTimers();
   const { unmount } = render(<ComparePage models={[threeSeries]} cars={[allYears]} />);

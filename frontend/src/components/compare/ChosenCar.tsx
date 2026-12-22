@@ -12,6 +12,7 @@ type ChosenCarProps = {
   position: number;
   otherKeys: string[];
   autoFocus: boolean;
+  loading: boolean;
   pinned: boolean;
   onTogglePin: () => void;
   onHover: (hovered: boolean) => void;
@@ -25,6 +26,7 @@ export function ChosenCar({
   position,
   otherKeys,
   autoFocus,
+  loading,
   pinned,
   onTogglePin,
   onHover,
@@ -44,6 +46,7 @@ export function ChosenCar({
 
   return (
     <div
+      aria-busy={loading}
       onPointerEnter={(event) => hover(event, true)}
       onPointerLeave={(event) => hover(event, false)}
       className={cn(
@@ -58,7 +61,9 @@ export function ChosenCar({
         onClick={onTogglePin}
         className="flex h-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl pl-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-chart-model"
       >
-        <CarMark slot={slot} />
+        <span className={cn(loading && "motion-safe:animate-pulse")}>
+          <CarMark slot={slot} />
+        </span>
         <span className="min-w-0 truncate leading-tight">
           <span className="text-ink-secondary sm:block sm:truncate sm:text-xs">{model.make}</span>{" "}
           <span className="font-semibold sm:block sm:truncate">

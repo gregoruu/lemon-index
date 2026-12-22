@@ -173,7 +173,12 @@ export function carInSlot(
     return undefined;
   }
   const chosenCar = cars.find((candidate) => candidate.key === key);
-  return chosenCar ?? previousCars[slot];
+  if (chosenCar) {
+    return chosenCar;
+  }
+  const previousCar = previousCars[slot];
+  const shownInAnotherSlot = previousCar !== undefined && slots.includes(previousCar.key);
+  return shownInAnotherSlot ? undefined : previousCar;
 }
 
 export function carName(car: CarNames): string {

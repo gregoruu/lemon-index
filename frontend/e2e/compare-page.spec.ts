@@ -333,16 +333,58 @@ test("keeps the generation and the page link inside the card on every width", as
   }
 });
 
+async function pauseClock(page: Page) {
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 1000);
+}
+
 test("undoes quick switches of the generation with one step back", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/compare?cars=bmw/3-series");
+  await expect(page.locator(".line-targets, .car-point").first()).toBeVisible();
+  await pauseClock(page);
   const generation = page.getByRole("combobox", { name: "Generation of car 1, BMW 3 Series" });
 
   await generation.selectOption({ label: "E90 2005–2011" });
+  await page.clock.runFor(200);
   await generation.selectOption({ label: "G20 2019–" });
+  await page.clock.runFor(299);
+  await expect(page).toHaveURL("/compare?cars=bmw/3-series");
+  await page.clock.resume();
   await expect(page).toHaveURL("/compare?cars=bmw/3-series/g20");
 
   await page.goBack();
 
   await expect(page).toHaveURL("/compare?cars=bmw/3-series");
   await expect(generation).toHaveValue("bmw/3-series");
+});
+
+test("forgets a switch when the user goes back right after it", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/compare?cars=audi/a4");
+  const search = page.getByRole("combobox", { name: "Add a car" });
+  await search.fill("bmw 3 series");
+  await search.press("Enter");
+  await expect(page).toHaveURL("/compare?cars=audi/a4,bmw/3-series");
+  await pauseClock(page);
+
+  const generation = page.getByRole("combobox", { name: "Generation of car 2, BMW 3 Series" });
+  await generation.selectOption({ label: "E90 2005–2011" });
+  await page.goBack();
+  await page.clock.runFor(1000);
+  await page.clock.resume();
+
+  await expect(page).toHaveURL("/compare?cars=audi/a4");
+  await expect(generation).toHaveCount(0);
+  await expect(page.getByRole("columnheader")).toContainText(["Age", "Audi A4"]);
+});
+
+test("highlights a car by its line beside a generation without results", async ({ page }) => {
+  await page.goto("/compare?cars=bmw/3-series/g20,toyota/corolla-verso");
+
+  const onCorolla = await placeOnLine(page, 1);
+  await page.mouse.click(onCorolla.x, onCorolla.y);
+
+  const corolla = page.getByRole("button", { name: "Toyota Corolla Verso", exact: true });
+  await expect(corolla).toHaveAttribute("aria-pressed", "true");
 });
