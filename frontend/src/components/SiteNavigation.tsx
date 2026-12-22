@@ -14,7 +14,7 @@ export function SiteNavigation() {
         <NavigationLink href="/" className="text-lg font-semibold whitespace-nowrap tracking-tight text-ink sm:text-xl">
           {strings.title}
         </NavigationLink>
-        <div className="flex gap-6">
+        <div className="flex gap-4 sm:gap-6">
           <PageLink href="/compare">{texts.compare}</PageLink>
           <PageLink href="/methodology">{texts.methodology}</PageLink>
         </div>
