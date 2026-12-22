@@ -51,23 +51,55 @@ export function yearDomain(spans: YearSpan[]): [number, number] {
   return [first - margin, last + margin];
 }
 
-export function yearTicks(spans: YearSpan[], mostTicks: number): number[] {
+export function loneYears(spans: YearSpan[]): YearSpan[] {
+  return spans.filter((span, index) => {
+    const singleYear = span.from === span.to;
+    const follows = spans[index - 1]?.to === span.from - 1;
+    const isFollowed = spans[index + 1]?.from === span.to + 1;
+    return singleYear && !follows && !isFollowed;
+  });
+}
+
+export function yearTicks(spans: YearSpan[], plotWidth: number): number[] {
+  const [domainStart, domainEnd] = yearDomain(spans);
+  const yearWidth = plotWidth / (domainEnd - domainStart);
   const oldest = spans[0];
-  const last = spans[spans.length - 1].to;
-  const yearCount = last - oldest.from + 1;
-  const step = tickStep(yearCount, mostTicks);
-  const openEnded = isOpenEnded(oldest);
-  const spaceForLabel = (yearCount * 1.5) / mostTicks;
-  const firstYear = openEnded ? oldest.to + spaceForLabel : oldest.from;
-  const ticks = openEnded ? [oldest.from + 1] : [];
+  const newest = spans[spans.length - 1];
+  const step = tickStep(yearWidth);
+  const oldestText = oldestTickText(oldest, plotWidth);
+  const ticks = oldestText ? [middleYear(oldest)] : [];
+  const firstYear = oldestText ? yearAfterText(oldest, oldestText, yearWidth) : oldest.from;
+  const spaceAtTheEnd = 8;
+  const lastYear = newest.to + 0.5 - spaceAtTheEnd / yearWidth;
   const firstTick = Math.ceil(firstYear / step) * step;
-  for (let year = firstTick; year <= last; year += step) {
+  for (let year = firstTick; year <= lastYear; year += step) {
     ticks.push(year);
   }
   return ticks;
 }
 
-function tickStep(yearCount: number, mostTicks: number): number {
+export function oldestTickText(oldest: YearSpan, plotWidth: number): string | undefined {
+  if (!isOpenEnded(oldest)) {
+    return undefined;
+  }
+  const spaceIsTight = plotWidth < 600;
+  return spaceIsTight ? strings.registrationYears.upTo(oldest.to) : oldest.label;
+}
+
+function middleYear(span: YearSpan): number {
+  return (span.from + span.to) / 2;
+}
+
+function yearAfterText(oldest: YearSpan, oldestText: string, yearWidth: number): number {
+  const characterWidth = 7;
+  const halfText = (oldestText.length * characterWidth) / 2;
+  const halfYearAndGap = 24;
+  const textEnd = middleYear(oldest) + (halfText + halfYearAndGap) / yearWidth;
+  return Math.max(textEnd, oldest.to + 1);
+}
+
+function tickStep(yearWidth: number): number {
+  const spacePerTick = 40;
   const steps = [1, 2, 5, 10, 20];
-  return steps.find((step) => yearCount / step <= mostTicks) ?? 20;
+  return steps.find((step) => step * yearWidth >= spacePerTick) ?? 50;
 }

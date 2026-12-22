@@ -8,19 +8,23 @@ import {
   Label,
   Line,
   Tooltip,
-  XAxis,
   YAxis,
   usePlotArea,
 } from "recharts";
 import { ActiveAgeBandListener } from "@/components/ActiveAgeBandListener";
-import { LoneYear, GenerationHighlight, YearMarks } from "@/components/FailureRateChartLayers";
+import {
+  GenerationHighlight,
+  LoneYears,
+  YearCursor,
+  YearMarks,
+} from "@/components/FailureRateChartLayers";
 import { FailureRateTooltip } from "@/components/FailureRateTooltip";
-import { YearTick } from "@/components/YearTick";
+import { YearAxis } from "@/components/YearAxis";
 import { useNarrowScreen } from "@/hooks/useNarrowScreen";
 import type { Generation, RegistrationYearFailureRate } from "@/lib/api/models";
-import { chartPoints, percentTicks, type ChartPoint } from "@/lib/failureRateChart";
+import { chartYears, percentTicks, type ChartYear } from "@/lib/failureRateChart";
 import { formatWholePercent } from "@/lib/format";
-import { yearDomain, yearSpans, yearTicks } from "@/lib/registrationYears";
+import { yearSpans } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
 type FailureRateChartProps = {
@@ -33,39 +37,23 @@ export function FailureRateChart({ registrationYears, modelName, generation }: F
   const texts = strings.registrationYears;
   const narrow = useNarrowScreen();
   const spans = yearSpans(registrationYears);
-  const points = chartPoints(spans);
+  const years = chartYears(spans);
   const ticks = percentTicks(registrationYears);
   const highestTick = ticks[ticks.length - 1];
   const axisTick = { fill: "var(--color-ink-secondary)", fontSize: 12 };
   const [activeYear, setActiveYear] = useState<string>();
-  const announcement = announcementFor(points, activeYear);
+  const announcement = announcementFor(years, activeYear);
   return (
     <>
       <ComposedChart
         responsive
         aria-label={texts.chartLabel(modelName)}
-        data={points}
+        data={years}
         margin={{ top: 26, right: narrow ? 6 : 14, bottom: 20, left: 0 }}
         style={{ width: "100%", height: "100%" }}
       >
         <CartesianGrid vertical={false} stroke="var(--color-chart-grid)" />
-        <XAxis
-          dataKey="year"
-          type="number"
-          domain={yearDomain(spans)}
-          ticks={yearTicks(spans, narrow ? 6 : 22)}
-          interval={0}
-          stroke="var(--color-chart-axis)"
-          tick={<YearTick oldest={spans[0]} narrow={narrow} />}
-          tickLine={false}
-        >
-          <Label
-            value={texts.axis}
-            position="bottom"
-            fill="var(--color-ink-secondary)"
-            fontSize={12}
-          />
-        </XAxis>
+        <YearAxis spans={spans} />
         <YAxis
           width={42}
           domain={[0, highestTick]}
@@ -114,7 +102,7 @@ export function FailureRateChart({ registrationYears, modelName, generation }: F
           activeDot={{ r: 6, fill: "var(--color-chart-model)", stroke: "white", strokeWidth: 2 }}
           isAnimationActive={false}
         />
-        <LoneYear spans={spans} />
+        <LoneYears spans={spans} />
         <YearMarks spans={spans} narrow={narrow} />
         {generation && <GenerationHighlight generation={generation} />}
         <ActiveAgeBandListener onChange={setActiveYear} />
@@ -126,12 +114,9 @@ export function FailureRateChart({ registrationYears, modelName, generation }: F
   );
 }
 
-function announcementFor(points: ChartPoint[], activeYear: string | undefined): string {
-  const activePoint = points.find((point) => `${point.year}` === activeYear);
-  if (!activePoint) {
-    return "";
-  }
-  return activePoint.tooltip.announcement;
+function announcementFor(years: ChartYear[], activeYear: string | undefined): string {
+  const active = years.find(({ year }) => `${year}` === activeYear);
+  return active?.tooltip?.announcement ?? "";
 }
 
 function YearTooltip({ modelName }: { modelName: string }) {
@@ -143,7 +128,7 @@ function YearTooltip({ modelName }: { modelName: string }) {
   return (
     <Tooltip
       content={<FailureRateTooltip name={modelName} />}
-      cursor={{ stroke: "var(--color-chart-axis)" }}
+      cursor={<YearCursor />}
       position={position}
       isAnimationActive={false}
     />

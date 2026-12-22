@@ -2,7 +2,8 @@
 
 import { usePlotArea, useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts";
 import type { Generation } from "@/lib/api/models";
-import type { YearSpan } from "@/lib/registrationYears";
+import type { ChartYear } from "@/lib/failureRateChart";
+import { loneYears, type YearSpan } from "@/lib/registrationYears";
 
 type YearMarksProps = {
   spans: YearSpan[];
@@ -12,7 +13,8 @@ type YearMarksProps = {
 export function YearMarks({ spans, narrow }: YearMarksProps) {
   const crowded = spans.length > 16;
   const radius = crowded ? 3 : 4.5;
-  const showDots = !(crowded && narrow);
+  const showEveryDot = !(crowded && narrow);
+  const lone = loneYears(spans);
   return (
     <ZIndexLayer zIndex={450}>
       {spans.map((span) => {
@@ -20,7 +22,8 @@ export function YearMarks({ spans, narrow }: YearMarksProps) {
         if (joined) {
           return <JoinedYearsMark key={span.to} span={span} />;
         }
-        return showDots && <YearDot key={span.to} span={span} radius={radius} />;
+        const showDot = showEveryDot || lone.includes(span);
+        return showDot && <YearDot key={span.to} span={span} radius={radius} />;
       })}
     </ZIndexLayer>
   );
@@ -60,21 +63,24 @@ function JoinedYearsMark({ span }: { span: YearSpan }) {
   );
 }
 
-export function LoneYear({ spans }: { spans: YearSpan[] }) {
-  const [span] = spans;
+export function LoneYears({ spans }: { spans: YearSpan[] }) {
+  return loneYears(spans).map((span) => <LoneYear key={span.to} span={span} />);
+}
+
+function LoneYear({ span }: { span: YearSpan }) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
   const x = xScale?.(span.to);
+  const yearEnd = xScale?.(span.to + 0.5);
   const top = yScale?.(span.rate.upper);
   const bottom = yScale?.(span.rate.lower);
   const averageY = yScale?.(span.rate.averageFailureRate);
-  const lone = spans.length === 1 && span.from === span.to;
-  if (!lone || x === undefined || top === undefined || bottom === undefined) {
+  if (x === undefined || yearEnd === undefined || top === undefined || bottom === undefined) {
     return null;
   }
-  const halfWidth = 24;
+  const halfWidth = Math.min(yearEnd - x, 24);
   return (
-    <>
+    <g className="lone-year">
       <rect
         className="lone-interval"
         x={x - halfWidth}
@@ -92,7 +98,31 @@ export function LoneYear({ spans }: { spans: YearSpan[] }) {
         stroke="var(--color-chart-average)"
         strokeWidth={2}
       />
-    </>
+    </g>
+  );
+}
+
+type YearCursorProps = {
+  points?: { x: number; y: number }[];
+  payload?: { payload?: ChartYear }[];
+};
+
+export function YearCursor({ points, payload }: YearCursorProps) {
+  const activeYear = payload?.[0]?.payload;
+  if (!points || !activeYear?.tooltip) {
+    return null;
+  }
+  const [top, bottom] = points;
+  return (
+    <line
+      className="year-cursor"
+      x1={top.x}
+      x2={bottom.x}
+      y1={top.y}
+      y2={bottom.y}
+      stroke="var(--color-chart-axis)"
+      pointerEvents="none"
+    />
   );
 }
 
@@ -102,11 +132,12 @@ export function GenerationHighlight({ generation }: { generation: Generation }) 
   if (!xScale || !plotArea) {
     return null;
   }
-  const { fromYear, toYear = Infinity } = generation;
-  const plotEnd = plotArea.x + plotArea.width;
-  const start = Math.min(xScale(fromYear - 0.5) ?? plotEnd, plotEnd);
-  const lastYearEnd = Number.isFinite(toYear) ? xScale(toYear + 0.5) : undefined;
-  const end = Math.max(lastYearEnd ?? plotEnd, start);
+  const { fromYear, toYear } = generation;
+  const plotStart = plotArea.x;
+  const plotEnd = plotStart + plotArea.width;
+  const insidePlot = (x = plotEnd) => Math.min(Math.max(x, plotStart), plotEnd);
+  const start = insidePlot(xScale(fromYear - 0.5));
+  const end = insidePlot(toYear === undefined ? plotEnd : xScale(toYear + 0.5));
   const markSpace = 6;
   const height = plotArea.height + 2 * markSpace;
   return (
@@ -123,15 +154,15 @@ export function GenerationHighlight({ generation }: { generation: Generation }) 
       <ZIndexLayer zIndex={500}>
         <g className="other-years" fill="white" fillOpacity={0.75} pointerEvents="none">
           <rect
-            x={plotArea.x}
+            x={plotStart}
             y={plotArea.y - markSpace}
-            width={Math.max(0, start - plotArea.x)}
+            width={start - plotStart}
             height={height}
           />
           <rect
             x={end}
             y={plotArea.y - markSpace}
-            width={Math.max(0, plotEnd - end)}
+            width={plotEnd - end}
             height={height}
           />
         </g>

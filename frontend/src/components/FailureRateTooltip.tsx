@@ -1,18 +1,17 @@
-import type { ChartPoint } from "@/lib/failureRateChart";
+import type { ChartYear } from "@/lib/failureRateChart";
 import { strings } from "@/strings";
 
 type FailureRateTooltipProps = {
   name: string;
   active?: boolean;
-  payload?: ReadonlyArray<{ payload?: ChartPoint }>;
+  payload?: ReadonlyArray<{ payload?: ChartYear }>;
 };
 
 export function FailureRateTooltip({ name, active, payload }: FailureRateTooltipProps) {
-  const point = payload?.[0]?.payload;
-  if (!active || !point) {
+  const texts = payload?.[0]?.payload?.tooltip;
+  if (!active || !texts) {
     return null;
   }
-  const texts = point.tooltip;
   return (
     <div className="failure-rate-tooltip w-72 max-w-[calc(100vw-4rem)] space-y-1 rounded-lg border border-black/10 bg-white p-3 text-sm text-ink shadow-lg">
       <p className="font-medium text-ink-secondary">{texts.years}</p>

@@ -2,6 +2,8 @@ import { expect, test } from "vitest";
 import type { Generation, RegistrationYearFailureRate } from "@/lib/api/models";
 import {
   isOpenEnded,
+  loneYears,
+  oldestTickText,
   spansOfGeneration,
   yearDomain,
   yearSpans,
@@ -125,25 +127,76 @@ test("makes the axis at least six years wide", () => {
 });
 
 test("marks every year when there is space", () => {
-  const spans = yearSpans(singleYears(2005, 2009));
+  const spans = yearSpans(singleYears(2005, 2010));
 
-  const ticks = yearTicks(spans, 8);
+  const ticks = yearTicks(spans, 285);
 
-  expect(ticks).toEqual([2005, 2006, 2007, 2008, 2009]);
+  expect(ticks).toEqual([2005, 2006, 2007, 2008, 2009, 2010]);
 });
 
-test("marks only some of the years when there are many", () => {
+test("marks fewer years when the plot is narrower", () => {
   const spans = yearSpans(singleYears(1986, 2021));
 
-  const ticks = yearTicks(spans, 8);
+  const wide = yearTicks(spans, 1040);
+  const narrow = yearTicks(spans, 285);
 
-  expect(ticks).toEqual([1990, 1995, 2000, 2005, 2010, 2015, 2020]);
+  expect(wide.slice(0, 3)).toEqual([1986, 1988, 1990]);
+  expect(narrow).toEqual([1990, 2000, 2010, 2020]);
+});
+
+test("leaves at least 40 pixels between two marked years", () => {
+  const spans = yearSpans(singleYears(1986, 2021));
+  const plotWidth = 540;
+
+  const ticks = yearTicks(spans, plotWidth);
+
+  const yearWidth = plotWidth / 36;
+  const distance = (ticks[1] - ticks[0]) * yearWidth;
+  expect(distance).toBeGreaterThanOrEqual(40);
+});
+
+test("leaves out a last year whose label would be cut off", () => {
+  const spans = yearSpans(singleYears(1980, 2020));
+
+  const ticks = yearTicks(spans, 215);
+
+  expect(ticks).toEqual([1980, 1990, 2000, 2010]);
 });
 
 test("marks the open end and leaves space for its label", () => {
   const spans = yearSpans([rate(1937, 1983), ...singleYears(1984, 2021)]);
 
-  const ticks = yearTicks(spans, 22);
+  const ticks = yearTicks(spans, 1040);
 
   expect(ticks.slice(0, 3)).toEqual([1982, 1986, 1988]);
+});
+
+test("marks the open end only once when a year is wide", () => {
+  const spans = yearSpans([rate(1998, 2016), ...singleYears(2017, 2020)]);
+
+  const ticks = yearTicks(spans, 650);
+
+  expect(ticks).toEqual([2015, 2017, 2018, 2019, 2020]);
+});
+
+test("shortens the label of the open end on a narrow plot", () => {
+  const [oldest] = yearSpans([rate(1937, 1983)]);
+
+  expect(oldestTickText(oldest, 1040)).toBe("1983 and older");
+  expect(oldestTickText(oldest, 285)).toBe("≤1983");
+});
+
+test("has no label for the open end when every year is drawn", () => {
+  const [oldest] = yearSpans([rate(1984, 1985)]);
+
+  expect(oldestTickText(oldest, 1040)).toBeUndefined();
+});
+
+test("finds the years that stand alone between gaps", () => {
+  const spans = yearSpans([rate(2000, 2001), rate(2004, 2004), rate(2012, 2012), rate(2013, 2013)]);
+
+  const lone = loneYears(spans);
+
+  const labels = lone.map((span) => span.label);
+  expect(labels).toEqual(["2004"]);
 });

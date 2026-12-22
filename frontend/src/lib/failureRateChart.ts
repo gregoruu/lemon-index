@@ -21,16 +21,35 @@ export type ChartPoint = {
   tooltip: TooltipTexts;
 };
 
-export function chartPoints(spans: YearSpan[]): ChartPoint[] {
-  return spans.flatMap(pointsOfSpan);
+export type YearWithoutResults = {
+  year: number;
+  tooltip?: undefined;
+};
+
+export type ChartYear = ChartPoint | YearWithoutResults;
+
+export function chartYears(spans: YearSpan[]): ChartYear[] {
+  return spans.flatMap((span, index) => {
+    const previous = spans[index - 1];
+    const gap = previous ? yearsBetween(previous, span) : [];
+    return [...gap, ...pointsOfSpan(span)];
+  });
+}
+
+function yearsBetween(previous: YearSpan, next: YearSpan): YearWithoutResults[] {
+  const years: YearWithoutResults[] = [];
+  for (let year = previous.to + 1; year < next.from; year++) {
+    years.push({ year });
+  }
+  return years;
 }
 
 function pointsOfSpan(span: YearSpan): ChartPoint[] {
   const { rate } = span;
   const confidenceInterval: [number, number] = [rate.lower, rate.upper];
-  const tooltip = tooltipTexts(span);
   const points: ChartPoint[] = [];
   for (let year = span.from; year <= span.to; year++) {
+    const tooltip = tooltipTexts(span, year);
     points.push({
       year,
       failureRate: rate.failureRate,
@@ -42,7 +61,8 @@ function pointsOfSpan(span: YearSpan): ChartPoint[] {
   return points;
 }
 
-function tooltipTexts({ label, rate }: YearSpan): TooltipTexts {
+function tooltipTexts(span: YearSpan, year: number): TooltipTexts {
+  const { label, rate } = span;
   const texts = strings.registrationYears;
   const years = texts.firstRegistered(label);
   const failureRate = formatPercent(rate.failureRate);
@@ -52,7 +72,7 @@ function tooltipTexts({ label, rate }: YearSpan): TooltipTexts {
   const vehicles = texts.inspectionResults(vehicleCount);
   const comparison = strings.comparison[rate.comparison];
   const announcement = texts.announcement(
-    years,
+    announcedYears(span, year),
     failureRate,
     confidenceInterval,
     averageFailureRate,
@@ -68,6 +88,14 @@ function tooltipTexts({ label, rate }: YearSpan): TooltipTexts {
     comparison,
     announcement,
   };
+}
+
+function announcedYears({ from, to, label }: YearSpan, year: number): string {
+  const texts = strings.registrationYears;
+  if (from === to) {
+    return texts.firstRegistered(label);
+  }
+  return texts.firstRegisteredInGroup(year, label);
 }
 
 export function intervalText(rate: RegistrationYearFailureRate): string {

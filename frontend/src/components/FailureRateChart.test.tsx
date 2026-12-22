@@ -167,6 +167,96 @@ test("steps nothing back on the model page", () => {
   expect(otherYears).toBeNull();
 });
 
+test("keeps the band inside the plot for a generation older than the first drawn year", () => {
+  const oldGeneration: Generation = { ...e90, fromYear: 1990 };
+
+  const { container } = render(
+    <FailureRateChart
+      registrationYears={registrationYears}
+      modelName="BMW 3 Series"
+      generation={oldGeneration}
+    />,
+  );
+
+  const generationYears = container.querySelector(".generation-years");
+  const [before] = container.querySelectorAll(".other-years rect");
+  const plotStart = Number(before.getAttribute("x"));
+  const bandStart = Number(generationYears?.getAttribute("x"));
+  expect(bandStart).toBe(plotStart);
+});
+
+test("fades only the plot for a generation that ends before the first drawn year", () => {
+  const oldGeneration: Generation = { ...e90, fromYear: 1990, toYear: 1995 };
+
+  const { container } = render(
+    <FailureRateChart
+      registrationYears={registrationYears}
+      modelName="BMW 3 Series"
+      generation={oldGeneration}
+    />,
+  );
+
+  const generationYears = container.querySelector(".generation-years");
+  const [before, after] = container.querySelectorAll(".other-years rect");
+  expect(generationYears?.getAttribute("width")).toBe("0");
+  expect(before.getAttribute("width")).toBe("0");
+  expect(after.getAttribute("x")).toBe(before.getAttribute("x"));
+});
+
+test("breaks the lines and the interval at years without a result", () => {
+  const twentyTen = { ...twentyOhFour, fromYear: 2010, toYear: 2010 };
+  const twentyEleven = { ...twentyOhFour, fromYear: 2011, toYear: 2011 };
+
+  const { container } = render(
+    <FailureRateChart
+      registrationYears={[...registrationYears, twentyTen, twentyEleven]}
+      modelName="BMW 3 Series"
+    />,
+  );
+
+  const modelLine = container.querySelector(".model-line path")?.getAttribute("d");
+  const averageLine = container.querySelector(".average-line path")?.getAttribute("d");
+  const band = container.querySelector(".confidence-band path")?.getAttribute("d");
+  expect(modelLine?.match(/M/g)).toHaveLength(2);
+  expect(averageLine?.match(/M/g)).toHaveLength(2);
+  expect(band?.match(/Z/g)).toHaveLength(2);
+});
+
+test("draws a year that stands alone after a gap", () => {
+  const twentyTen = { ...twentyOhFour, fromYear: 2010, toYear: 2010 };
+
+  const { container } = render(
+    <FailureRateChart registrationYears={[...registrationYears, twentyTen]} modelName="BMW 3 Series" />,
+  );
+
+  const loneYears = container.querySelectorAll(".lone-year");
+  expect(loneYears).toHaveLength(1);
+});
+
+test("shows and announces nothing in a year without a result", () => {
+  const twentyTen = { ...twentyOhFour, fromYear: 2010, toYear: 2010 };
+  const { container } = render(
+    <FailureRateChart registrationYears={[sixToEight, twentyTen]} modelName="BMW 3 Series" />,
+  );
+  const chart = screen.getByRole("application");
+
+  act(() => {
+    chart.focus();
+  });
+  fireEvent.keyDown(chart, { key: "ArrowRight" });
+  fireEvent.keyDown(chart, { key: "ArrowRight" });
+  const cursorInTheLastYear = container.querySelector(".year-cursor");
+  fireEvent.keyDown(chart, { key: "ArrowRight" });
+
+  const liveRegion = container.querySelector('[aria-live="polite"]');
+  const cursorInTheGap = container.querySelector(".year-cursor");
+  const tooltip = container.querySelector(".failure-rate-tooltip");
+  expect(cursorInTheLastYear).not.toBeNull();
+  expect(liveRegion?.textContent).toBe("");
+  expect(cursorInTheGap).toBeNull();
+  expect(tooltip).toBeNull();
+});
+
 test("draws the interval of a lone year", () => {
   const { container } = render(
     <FailureRateChart registrationYears={[twentyOhFive]} modelName="BMW 3 Series" />,

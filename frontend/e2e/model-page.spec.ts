@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("leads with the description and the chart, with all numbers below", async ({ page }) => {
   const response = await page.goto("/models/toyota/corolla-verso");
@@ -55,7 +55,7 @@ test("shows every value of a registration year when the chart is used with the k
   await expect(tooltip).toContainText("About average");
   const announcement = page.locator('[aria-live="polite"]');
   await expect(announcement).toHaveText(
-    "First registered 2002–2004: 25.0% failed, 95% confidence interval: 22.9%–27.3%. Average car: 27.2%. 1,480 inspection results. About average.",
+    "First registered 2003, in 2002–2004: 25.0% failed, 95% confidence interval: 22.9%–27.3%. Average car: 27.2%. 1,480 inspection results. About average.",
   );
 });
 
@@ -271,3 +271,90 @@ test("fits a narrow screen without scrolling sideways", async ({ page }) => {
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBe(320);
 });
+
+test("shows nothing between the years without a result", async ({ page }) => {
+  await page.goto("/models/volvo/v40");
+
+  const dots = page.locator(".year-dot");
+  const lastBeforeTheGap = await dots.nth(18).boundingBox();
+  const firstAfterTheGap = await dots.nth(19).boundingBox();
+  const left = lastBeforeTheGap?.x ?? 0;
+  const right = firstAfterTheGap?.x ?? 0;
+  const y = lastBeforeTheGap?.y ?? 0;
+  const tooltip = page.locator(".failure-rate-tooltip");
+  await page.mouse.move(left, y);
+  await expect(tooltip).toContainText("First registered 2004");
+
+  await page.mouse.move((left + right) / 2, y);
+
+  await expect(tooltip).toHaveCount(0);
+  const cursor = page.locator(".year-cursor");
+  await expect(cursor).toHaveCount(0);
+});
+
+test("keeps the year labels apart at 320 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 390 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 640 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 700 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 768 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 1280 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+async function smallestDistanceBetweenYearLabels(page: Page): Promise<number> {
+  const labels = page.locator(".year-tick");
+  await expect(labels.first()).toBeVisible();
+  const boxes = await labels.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left, right };
+    }),
+  );
+  const distances = boxes.slice(1).map((box, index) => box.left - boxes[index].right);
+  return Math.min(...distances);
+}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { RegistrationYearFailureRate } from "@/lib/api/models";
-import { chartPoints, percentTicks, ticksUpTo } from "./failureRateChart";
+import { chartYears, percentTicks, ticksUpTo } from "./failureRateChart";
 import { yearSpans } from "./registrationYears";
 
 const twentyOhFour: RegistrationYearFailureRate = {
@@ -42,7 +42,7 @@ const sixToEight: RegistrationYearFailureRate = {
 test("makes one point per year, also for the years that are joined", () => {
   const spans = yearSpans([twentyOhFive, sixToEight]);
 
-  const points = chartPoints(spans);
+  const points = chartYears(spans);
 
   const years = points.map((point) => point.year);
   expect(years).toEqual([2005, 2006, 2007, 2008]);
@@ -51,18 +51,20 @@ test("makes one point per year, also for the years that are joined", () => {
 test("gives every joined year the rate, the interval and the average of its group", () => {
   const spans = yearSpans([sixToEight]);
 
-  const points = chartPoints(spans);
+  const points = chartYears(spans);
 
   const lastPoint = points[2];
-  expect(lastPoint.failureRate).toBe(0.1579);
-  expect(lastPoint.confidenceInterval).toEqual([0.1472, 0.1691]);
-  expect(lastPoint.averageFailureRate).toBe(0.202);
+  expect(lastPoint).toMatchObject({
+    failureRate: 0.1579,
+    confidenceInterval: [0.1472, 0.1691],
+    averageFailureRate: 0.202,
+  });
 });
 
 test("writes the tooltip texts of a point", () => {
   const spans = yearSpans([sixToEight]);
 
-  const [point] = chartPoints(spans);
+  const [point] = chartYears(spans);
 
   expect(point.tooltip).toEqual({
     years: "First registered 2006–2008",
@@ -72,8 +74,28 @@ test("writes the tooltip texts of a point", () => {
     vehicles: "4,263 inspection results",
     comparison: "Better than average",
     announcement:
-      "First registered 2006–2008: 15.8% failed, 95% confidence interval: 14.7%–16.9%. Average car: 20.2%. 4,263 inspection results. Better than average.",
+      "First registered 2006, in 2006–2008: 15.8% failed, 95% confidence interval: 14.7%–16.9%. Average car: 20.2%. 4,263 inspection results. Better than average.",
   });
+});
+
+test("names each joined year in its own announcement", () => {
+  const spans = yearSpans([sixToEight]);
+
+  const points = chartYears(spans);
+
+  const announcement = points[1].tooltip?.announcement;
+  expect(announcement).toContain("First registered 2007, in 2006–2008: 15.8% failed");
+});
+
+test("leaves the years without a result empty", () => {
+  const twentyTen = { ...twentyOhFour, fromYear: 2010, toYear: 2010 };
+  const spans = yearSpans([sixToEight, twentyTen]);
+
+  const points = chartYears(spans);
+
+  const years = points.map((point) => point.year);
+  expect(years).toEqual([2006, 2007, 2008, 2009, 2010]);
+  expect(points[3]).toEqual({ year: 2009 });
 });
 
 test("ends the percent axis above the highest upper bound", () => {

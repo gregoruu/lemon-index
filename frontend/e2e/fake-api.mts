@@ -599,6 +599,24 @@ const townAndCountry: ModelFailureRates = {
 };
 const listedWithoutDetails: ModelFailureRates = { ...corollaVerso, make: "Volvo", model: "V70" };
 
+function yearRate(fromYear: number, toYear: number): RegistrationYearFailureRate {
+  return { ...corollaVersoTotal, fromYear, toYear };
+}
+
+const yearsWithAGap = Array.from({ length: 36 }, (_, index) => 1986 + index)
+  .filter((year) => year < 2005 || year > 2011)
+  .map((year) => yearRate(year, year));
+
+const volvoV40: ModelFailureRates = {
+  make: "Volvo",
+  model: "V40",
+  years: [2024, 2025],
+  ageBands: [],
+  registrationYears: [yearRate(1955, 1985), ...yearsWithAGap],
+  registrationYearTotal: yearRate(1955, 2021),
+  generations: [],
+};
+
 const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/mitsubishi/outlander", outlander],
   ["/api/models/mitsubishi/outlander/4th-gen", outlanderFourthGenerationRates],
@@ -614,6 +632,7 @@ const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/nissan/qashqai", qashqai],
   ["/api/models/toyota/corolla-verso", corollaVerso],
   ["/api/models/saab/9-3", saabNineThree],
+  ["/api/models/volvo/v40", volvoV40],
 ]);
 
 const toyota: MakeModels = {
