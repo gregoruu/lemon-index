@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { CompareChart } from "@/components/compare/CompareChart";
-import { ExampleComparisons } from "@/components/compare/ExampleComparisons";
 import { ElevatedCard } from "@/components/ElevatedCard";
 import type { CompareModel, PlacedCar } from "@/lib/compare";
 import { cn } from "@/lib/utils";
@@ -10,29 +9,27 @@ type CompareChartCardProps = {
   models: CompareModel[];
   placedCars: PlacedCar[];
   highlightedSlot: number | undefined;
-  empty: boolean;
-  onChooseExample: (keys: string[]) => void;
+  onPickLine: (key: string) => void;
 };
 
 export function CompareChartCard({
   models,
   placedCars,
   highlightedSlot,
-  empty,
-  onChooseExample,
+  onPickLine,
 }: CompareChartCardProps) {
   const onlySlot = placedCars.length === 1 ? placedCars[0].slot : undefined;
   const averageSlot = highlightedSlot ?? onlySlot;
   return (
     <ElevatedCard className="p-3 sm:p-6 sm:pb-4">
-      <div className="relative h-[clamp(380px,100svh_-_400px,600px)]">
+      <div className="h-[clamp(360px,100svh_-_380px,600px)]">
         <CompareChart
           models={models}
           placedCars={placedCars}
           highlightedSlot={highlightedSlot}
           averageSlot={averageSlot}
+          onPickLine={onPickLine}
         />
-        {empty && <ExampleComparisons models={models} onChoose={onChooseExample} />}
       </div>
       <ChartKey averageShown={averageSlot !== undefined} />
     </ElevatedCard>

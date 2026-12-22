@@ -19,6 +19,7 @@ import {
   LoneAverages,
   LoneIntervals,
 } from "@/components/compare/CompareChartLayers";
+import { CompareLineTargets } from "@/components/compare/CompareLineTargets";
 import { CompareTooltip } from "@/components/compare/CompareTooltip";
 import { useNarrowScreen } from "@/hooks/useNarrowScreen";
 import { carColor, carMarkPath } from "@/lib/carMark";
@@ -32,6 +33,7 @@ type CompareChartProps = {
   placedCars: PlacedCar[];
   highlightedSlot: number | undefined;
   averageSlot: number | undefined;
+  onPickLine: (key: string) => void;
 };
 
 export function CompareChart({
@@ -39,6 +41,7 @@ export function CompareChart({
   placedCars,
   highlightedSlot,
   averageSlot,
+  onPickLine,
 }: CompareChartProps) {
   const narrow = useNarrowScreen();
   const rows = useMemo(() => compareRows(placedCars), [placedCars]);
@@ -51,6 +54,7 @@ export function CompareChart({
     (left, right) => Number(left.slot === highlightedSlot) - Number(right.slot === highlightedSlot),
   );
   const axisTick = { fill: "var(--color-ink-secondary)", fontSize: narrow ? 11 : 12 };
+  const tooltipDetailed = !narrow && placedCars.length <= 3;
   const tooltipPosition = narrow ? { x: 0, y: 0 } : { y: 0 };
   return (
     <>
@@ -98,7 +102,7 @@ export function CompareChart({
         </YAxis>
         <EveryModelLines lines={lines} />
         <Tooltip
-          content={<CompareTooltip placedCars={placedCars} />}
+          content={<CompareTooltip placedCars={placedCars} detailed={tooltipDetailed} />}
           cursor={{ stroke: "var(--color-chart-axis)" }}
           position={tooltipPosition}
           isAnimationActive={false}
@@ -165,6 +169,9 @@ export function CompareChart({
           averageSlot={averageSlot}
           narrow={narrow}
         />
+        {placedCars.length > 1 && (
+          <CompareLineTargets rows={rows} placedCars={placedCars} onPick={onPickLine} />
+        )}
         <ActiveAgeBandListener onChange={setActiveAgeBand} />
       </ComposedChart>
       <p aria-live="polite" className="sr-only">

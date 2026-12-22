@@ -22,7 +22,7 @@ export function otherPageGenerations(failureRates: ModelFailureRates): (Generati
   return pages.filter((page) => page?.slug !== generation?.slug);
 }
 
-export function inspectionResults(ageBands: AgeBandFailureRate[]): number {
+export function inspectionResults(ageBands: Pick<AgeBandFailureRate, "vehicles">[]): number {
   let results = 0;
   for (const ageBand of ageBands) {
     results += ageBand.vehicles;

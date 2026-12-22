@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("compares cars picked with the search and keeps them in the address", async ({ page }) => {
   await page.goto("/");
@@ -7,7 +7,7 @@ test("compares cars picked with the search and keeps them in the address", async
 
   await expect(page).toHaveURL("/compare");
   await expect(page).toHaveTitle("Compare cars | Lemon Index");
-  const search = page.getByRole("combobox", { name: "Add a car" }).first();
+  const search = page.getByRole("combobox", { name: "Add a car" });
   await search.fill("corolla");
   await search.press("Enter");
   await expect(page).toHaveURL("/compare?cars=toyota/corolla-verso");
@@ -134,15 +134,15 @@ test("shows the last choice when two cars are removed in a row", async ({ page }
   const carHeaders = page.getByRole("columnheader");
   await expect(page).toHaveURL("/compare?cars=lada/niva");
   await expect(page).toHaveTitle("Lada Niva | Lemon Index");
-  await expect(carHeaders).toHaveText(["Age", "Lada Niva"]);
+  await expect(carHeaders).toContainText(["Age", "Lada Niva"]);
 
   await page.goBack();
   await expect(page).toHaveURL("/compare?cars=toyota/corolla-verso,lada/niva,audi/a4");
-  await expect(carHeaders).toHaveText(["Age", "Toyota Corolla Verso", "Lada Niva", "Audi A4"]);
+  await expect(carHeaders).toContainText(["Age", "Toyota Corolla Verso", "Lada Niva", "Audi A4"]);
 
   await page.goForward();
   await expect(page).toHaveURL("/compare?cars=lada/niva");
-  await expect(carHeaders).toHaveText(["Age", "Lada Niva"]);
+  await expect(carHeaders).toContainText(["Age", "Lada Niva"]);
 });
 
 test("leaves a listed car without details out of the title and the page", async ({ page }) => {
@@ -175,7 +175,7 @@ test("keeps the end labels of neighbouring ages apart on a narrow screen", async
 test("empties the places when the navigation replaces a pending choice", async ({ page }) => {
   await page.route(/\/compare\?cars=/, () => {});
   await page.goto("/compare");
-  const search = page.getByRole("combobox", { name: "Add a car" }).first();
+  const search = page.getByRole("combobox", { name: "Add a car" });
   await search.fill("niva");
   await search.press("Enter");
   const removeButton = page.getByRole("button", { name: "Remove Lada Niva" });
@@ -204,4 +204,75 @@ test("keeps the age labels apart on a narrow screen", async ({ page }) => {
     const gap = boxes[index].left - boxes[index - 1].right;
     expect(gap).toBeGreaterThanOrEqual(4);
   }
+});
+
+async function placeOnLine(page: Page, key: string) {
+  const line = page.locator(`.line-targets path[data-car="${key}"]`).last();
+  await line.scrollIntoViewIfNeeded();
+  return line.evaluate((element) => {
+    const path = element as SVGPathElement;
+    const middle = path.getPointAtLength(path.getTotalLength() / 2);
+    const chart = path.ownerSVGElement?.getBoundingClientRect();
+    return { x: (chart?.left ?? 0) + middle.x, y: (chart?.top ?? 0) + middle.y };
+  });
+}
+
+test("highlights a car with a click near its line and again removes it", async ({ page }) => {
+  await page.goto("/compare?cars=toyota/corolla-verso,chrysler/town-country");
+  const corolla = page.getByRole("button", { name: "Toyota Corolla Verso", exact: true });
+  const chrysler = page.getByRole("button", { name: "Chrysler Town & Country", exact: true });
+  await expect(page.locator(".line-targets")).toBeVisible();
+
+  const onCorolla = await placeOnLine(page, "toyota/corolla-verso");
+  await page.mouse.click(onCorolla.x, onCorolla.y - 8);
+  await expect(corolla).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.click(onCorolla.x, onCorolla.y - 8);
+  await expect(corolla).toHaveAttribute("aria-pressed", "false");
+
+  const onChrysler = await placeOnLine(page, "chrysler/town-country");
+  await page.mouse.click(onChrysler.x, onChrysler.y + 8);
+  await expect(chrysler).toHaveAttribute("aria-pressed", "true");
+  await expect(corolla).toHaveAttribute("aria-pressed", "false");
+});
+
+test("compares five cars on a phone and highlights one with a tap", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto(
+    "/compare?cars=toyota/corolla-verso,lada/niva,audi/a4,bmw/3-series,chrysler/town-country,mitsubishi/outlander",
+  );
+
+  const removeButtons = page.getByRole("button", { name: /^Remove/ });
+  await expect(removeButtons).toHaveCount(5);
+  await expect(page.getByRole("combobox", { name: "Add a car" })).toHaveCount(0);
+  const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(contentWidth).toBe(390);
+
+  const onChrysler = await placeOnLine(page, "chrysler/town-country");
+  await page.touchscreen.tap(onChrysler.x, onChrysler.y);
+  const chrysler = page.getByRole("button", { name: "Chrysler Town & Country", exact: true });
+  await expect(chrysler).toHaveAttribute("aria-pressed", "true");
+  await context.close();
+});
+
+test("opens the page of a car from its card", async ({ page }) => {
+  await page.goto("/compare?cars=toyota/corolla-verso,lada/niva");
+
+  await page.getByRole("link", { name: "Model page of the Lada Niva" }).click();
+
+  await expect(page).toHaveURL("/models/lada/niva");
+});
+
+test("fits the whole chart with three cars on the first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/compare?cars=toyota/corolla-verso,lada/niva,audi/a4");
+
+  const confidenceKey = page.getByText("95% confidence interval", { exact: true }).first();
+  await expect(confidenceKey).toBeInViewport({ ratio: 1 });
+  const card = page.locator("section").filter({ has: page.getByRole("application") });
+  await expect(card).toBeInViewport({ ratio: 1 });
 });

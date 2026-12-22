@@ -8,6 +8,7 @@ import { CompareTable } from "@/components/compare/CompareTable";
 import { CopyLinkButton } from "@/components/compare/CopyLinkButton";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { useCarSlots } from "@/hooks/useCarSlots";
+import { useNarrowScreen } from "@/hooks/useNarrowScreen";
 import {
   chosenKeys,
   compareHref,
@@ -19,16 +20,22 @@ import {
 import { strings } from "@/strings";
 
 export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Car[] }) {
-  const { slots, slotToFocus, put, clear, choose } = useCarSlots(cars);
+  const { slots, focusTarget, add, clear, choose } = useCarSlots(cars);
+  const narrow = useNarrowScreen();
   const [pinnedKey, setPinnedKey] = useState<string>();
   const [hoveredKey, setHoveredKey] = useState<string>();
   const placedCars = useMemo(() => placeCars(slots, cars), [slots, cars]);
   const highlightedSlot = slotToHighlight(placedCars, hoveredKey ?? pinnedKey);
   const keys = chosenKeys(slots);
   const empty = keys.length === 0;
+
+  function togglePin(key: string) {
+    setPinnedKey(key === pinnedKey ? undefined : key);
+  }
+
   return (
-    <main className="space-y-5">
-      <DotBackground className="-mx-4 px-4 pt-6 pb-1">
+    <main className="space-y-4">
+      <DotBackground className="-mx-4 px-4 pt-2 pb-1">
         <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div>
             <h1 className="text-4xl font-semibold tracking-tight">{strings.compare.title}</h1>
@@ -42,19 +49,19 @@ export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Ca
       <CarSlots
         slots={slots}
         models={models}
-        slotToFocus={slotToFocus}
+        focusTarget={focusTarget}
         pinnedKey={pinnedKey}
         onPin={setPinnedKey}
         onHover={setHoveredKey}
-        onAdd={put}
+        onAdd={(key) => add(key, !narrow)}
         onRemove={clear}
+        onChooseExample={choose}
       />
       <CompareChartCard
         models={models}
         placedCars={placedCars}
         highlightedSlot={highlightedSlot}
-        empty={empty}
-        onChooseExample={choose}
+        onPickLine={togglePin}
       />
       {placedCars.length > 0 && (
         <>

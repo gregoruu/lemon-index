@@ -3,15 +3,17 @@
 import { ModelSearchResults } from "@/components/ModelSearchResults";
 import { useModelSearch } from "@/hooks/useModelSearch";
 import type { SearchModel } from "@/lib/modelSearch";
+import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
 
 type CarSearchProps = {
   models: SearchModel[];
   onPick: (model: SearchModel) => void;
   autoFocus: boolean;
+  resultsClassName: string;
 };
 
-export function CarSearch({ models, onPick, autoFocus }: CarSearchProps) {
+export function CarSearch({ models, onPick, autoFocus, resultsClassName }: CarSearchProps) {
   const search = useModelSearch({ models, limit: 7, onPick });
   const { inputRef, inputProps } = search;
   return (
@@ -28,7 +30,7 @@ export function CarSearch({ models, onPick, autoFocus }: CarSearchProps) {
       <ModelSearchResults
         search={search}
         onOptionClick={onPick}
-        className="z-40 min-w-64"
+        className={cn("z-40", resultsClassName)}
         renderOption={(model, content) => (
           <span className="flex items-center gap-3 px-3 py-2">{content}</span>
         )}
