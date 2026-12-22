@@ -20,7 +20,7 @@ const e90Total: RegistrationYearFailureRate = {
 };
 
 test("shows the rate, the average car, the interval and the inspection results", () => {
-  render(<FailureRateSummary name="BMW 3 Series E90" total={e90Total} />);
+  render(<FailureRateSummary modelName="BMW 3 Series" generationCode="E90" total={e90Total} />);
 
   const terms = screen.getAllByRole("term");
   const values = screen.getAllByRole("definition");
@@ -36,7 +36,13 @@ test("shows the rate, the average car, the interval and the inspection results",
 });
 
 test("says when a generation has too few results", () => {
-  render(<FailureRateSummary name="Mercedes-Benz C-Class W206" total={undefined} />);
+  render(
+    <FailureRateSummary
+      modelName="Mercedes-Benz C-Class"
+      generationCode="W206"
+      total={undefined}
+    />,
+  );
 
   const message = screen.getByText(
     "Fewer than 100 inspection results for the Mercedes-Benz C-Class W206",
