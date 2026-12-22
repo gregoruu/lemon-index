@@ -1,73 +1,75 @@
 "use client";
 
-import { memo } from "react";
-import { Curve, useXAxisScale, useYAxisScale } from "recharts";
+import { usePlotArea, useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts";
 import { carColor, carMarkPath } from "@/lib/carMark";
-import { ageBandNames, shortName, type PlacedCar } from "@/lib/compare";
-import { isLone, loneAgeBands, shortened, spreadApart, textWidth, type CompareRow } from "@/lib/compareChart";
+import type { Car, PlacedCar } from "@/lib/compare";
+import { clearOfLines, endLabelText, spreadApart, textWidth, type Point } from "@/lib/compareChart";
+import { loneYears, middleYear, type YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
-export const EveryModelLines = memo(function EveryModelLines({
-  lines,
-}: {
-  lines: (number | null)[][];
-}) {
+type CarYearMarksProps = {
+  slot: number;
+  spans: YearSpan[];
+  opacity: number;
+};
+
+export function CarYearMarks({ slot, spans, opacity }: CarYearMarksProps) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
-  if (!xScale || !yScale) {
+  const plotArea = usePlotArea();
+  if (!xScale || !yScale || !plotArea) {
     return null;
   }
-  const xPositions = ageBandNames.map((name) => xScale(name, { position: "middle" }) ?? null);
+  const yearWidth = Math.abs((xScale(1) ?? 0) - (xScale(0) ?? 0));
+  const radius = markRadius(yearWidth);
+  const lone = loneYears(spans);
   return (
-    <g aria-hidden="true" className="every-model" stroke="var(--color-ink)" strokeOpacity={0.055}>
-      {lines.map((line, lineIndex) => {
-        const points = line.map((failureRate, index) => ({
-          x: xPositions[index],
-          y: failureRate === null ? null : (yScale(failureRate) ?? null),
-        }));
-        const lonePoints = points.filter((_, index) => isLone(line, index));
-        return (
-          <g key={lineIndex}>
-            {lonePoints.length < bandCount(line) && (
-              <Curve type="monotone" points={points} fill="none" />
-            )}
-            {lonePoints.map(({ x, y }) => (
-              <circle
-                key={x}
-                cx={x ?? undefined}
-                cy={y ?? undefined}
-                r={1.5}
-                stroke="none"
-                fill="var(--color-ink)"
-                fillOpacity={0.15}
+    <ZIndexLayer zIndex={450}>
+      <g opacity={opacity}>
+        {spans.map((span) => {
+          const y = yScale(span.rate.failureRate);
+          const tooDense = yearWidth < 9 && !lone.includes(span);
+          return (
+            !tooDense && (
+              <path
+                key={span.to}
+                className="car-point"
+                d={carMarkPath(slot, radius)}
+                transform={`translate(${xScale(middleYear(span))},${y})`}
+                fill={carColor(slot)}
+                stroke="white"
+                strokeWidth={2}
+                paintOrder="stroke"
               />
-            ))}
-          </g>
-        );
-      })}
-    </g>
+            )
+          );
+        })}
+      </g>
+    </ZIndexLayer>
   );
-});
-
-function bandCount(line: (number | null)[]): number {
-  return line.filter((failureRate) => failureRate !== null).length;
 }
 
-export function LoneIntervals({ rows, slot }: { rows: CompareRow[]; slot: number }) {
+function markRadius(yearWidth: number): number {
+  const smallest = 3.5;
+  const largest = 6;
+  return Math.min(Math.max(yearWidth / 7, smallest), largest);
+}
+
+export function LoneIntervals({ slot, spans }: { slot: number; spans: YearSpan[] }) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
   const markerWidth = 16;
-  return loneAgeBands(rows, slot).map((row) => {
-    const [lower, upper] = row.cars[slot]?.confidenceInterval ?? [];
-    const x = xScale?.(row.ageBand, { position: "middle" });
-    const top = yScale?.(upper);
-    const bottom = yScale?.(lower);
+  return loneYears(spans).map((span) => {
+    const { to, rate } = span;
+    const x = xScale?.(middleYear(span));
+    const top = yScale?.(rate.upper);
+    const bottom = yScale?.(rate.lower);
     if (x === undefined || top === undefined || bottom === undefined) {
       return null;
     }
     return (
       <rect
-        key={row.ageBand}
+        key={to}
         className="lone-interval"
         x={x - markerWidth / 2}
         y={top}
@@ -81,20 +83,20 @@ export function LoneIntervals({ rows, slot }: { rows: CompareRow[]; slot: number
   });
 }
 
-export function LoneAverages({ rows, slot }: { rows: CompareRow[]; slot: number }) {
+export function LoneAverages({ spans }: { spans: YearSpan[] }) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
   const markerWidth = 32;
-  return loneAgeBands(rows, slot).map((row) => {
-    const averageRate = row.cars[slot]?.averageFailureRate;
-    const x = xScale?.(row.ageBand, { position: "middle" });
-    const y = yScale?.(averageRate);
+  return loneYears(spans).map((span) => {
+    const { to, rate } = span;
+    const x = xScale?.(middleYear(span));
+    const y = yScale?.(rate.averageFailureRate);
     if (x === undefined || y === undefined) {
       return null;
     }
     return (
       <line
-        key={row.ageBand}
+        key={to}
         className="lone-average"
         x1={x - markerWidth / 2}
         x2={x + markerWidth / 2}
@@ -116,7 +118,7 @@ type CompareEndLabelsProps = {
 
 type EndLabel = {
   text: string;
-  ageBand: string;
+  year: number;
   rate: number;
   slot?: number;
 };
@@ -129,9 +131,10 @@ export function CompareEndLabels({
 }: CompareEndLabelsProps) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
+  const chosenCars = placedCars.map(({ car }) => car);
   const labels = placedCars.flatMap((placedCar) => {
     const withAverage = placedCar.slot === averageSlot;
-    return endLabels(placedCar, withAverage, narrow);
+    return endLabels(placedCar, chosenCars, withAverage, narrow);
   });
   if (!xScale || !yScale) {
     return null;
@@ -140,10 +143,13 @@ export function CompareEndLabels({
   const markSpace = narrow ? 10 : 13;
   const fontSize = narrow ? 11 : 13;
   const boxes = labels.map((label) => {
-    const lineEnd = xScale(label.ageBand, { position: "middle" }) ?? 0;
+    const lineEnd = xScale(label.year) ?? 0;
     const textSpace = textWidth(label.text, fontSize);
     const width = label.slot === undefined ? textSpace : markSpace + textSpace;
-    return { x: lineEnd + lineSpace, y: yScale(label.rate) ?? 0, width };
+    const box = { x: lineEnd + lineSpace, y: yScale(label.rate) ?? 0, width };
+    const otherCars = placedCars.filter(({ slot }) => slot !== label.slot);
+    const otherLines = otherCars.flatMap(({ car }) => pointsOfLine(car, xScale, yScale));
+    return label.slot === undefined ? box : clearOfLines(box, otherLines);
   });
   const positions = spreadApart(boxes, 15);
   return labels.map((label, index) => {
@@ -162,22 +168,45 @@ export function CompareEndLabels({
   });
 }
 
-function endLabels({ slot, car }: PlacedCar, withAverage: boolean, narrow: boolean): EndLabel[] {
-  const lastAgeBand = car.ageBands.at(-1);
-  if (!lastAgeBand) {
+type Scale = (value: number) => number | undefined;
+
+function pointsOfLine(car: Car, xScale: Scale, yScale: Scale): Point[] {
+  const corners = car.spans.map((span) => ({
+    x: xScale(middleYear(span)) ?? 0,
+    y: yScale(span.rate.failureRate) ?? 0,
+  }));
+  return corners.flatMap((corner, index) => {
+    const next = corners[index + 1] ?? corner;
+    const quarters = [0, 0.25, 0.5, 0.75];
+    return quarters.map((part) => ({
+      x: corner.x + (next.x - corner.x) * part,
+      y: corner.y + (next.y - corner.y) * part,
+    }));
+  });
+}
+
+function endLabels(
+  { slot, car }: PlacedCar,
+  chosenCars: Car[],
+  withAverage: boolean,
+  narrow: boolean,
+): EndLabel[] {
+  const oldest = car.spans.at(0);
+  if (!oldest) {
     return [];
   }
-  const { ageBand, failureRate, averageFailureRate } = lastAgeBand;
+  const { rate } = oldest;
+  const year = middleYear(oldest);
   const longest = narrow ? 9 : 17;
-  const text = shortened(shortName(car), longest);
-  const carLabel = { slot, text, ageBand, rate: failureRate };
+  const text = endLabelText(car, chosenCars, longest);
+  const carLabel = { slot, text, year, rate: rate.failureRate };
   if (!withAverage) {
     return [carLabel];
   }
   const averageText = narrow
     ? strings.compare.chart.averageCarNarrow
     : strings.failureRateChart.averageCarShort;
-  return [carLabel, { text: averageText, ageBand, rate: averageFailureRate }];
+  return [carLabel, { text: averageText, year, rate: rate.averageFailureRate }];
 }
 
 type EndLabelTextProps = {

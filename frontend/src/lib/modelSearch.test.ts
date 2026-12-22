@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { ModelSummary } from "@/lib/api/models";
-import { modelHref, searchModels, toSearchModel, type SearchModel } from "./modelSearch";
+import { matchModels, modelHref, toSearchModel, type SearchModel } from "./modelSearch";
+import { queryWordsOf } from "./searchWords";
 
 function model(make: string, name: string, makeSlug: string, modelSlug: string): SearchModel {
   return { make, model: name, makeSlug, modelSlug, inspectionResults: 1000, ageBands: [] };
@@ -15,8 +16,13 @@ const cClass = model("Mercedes-Benz", "C-Class", "mercedes-benz", "c-class");
 const golfPlus = model("Volkswagen", "Golf Plus", "volkswagen", "golf-plus");
 const models = [passat, golf, octavia, threeSeries, eClass, cClass, golfPlus];
 
+function search(searched: SearchModel[], query: string): SearchModel[] {
+  const { wholeWordMatches, partialMatches } = matchModels(searched, queryWordsOf(query));
+  return [...wholeWordMatches, ...partialMatches];
+}
+
 function namesFound(query: string): string[] {
-  const found = searchModels(models, query, 8);
+  const found = search(models, query);
   return found.map((foundModel) => foundModel.model);
 }
 
@@ -50,7 +56,7 @@ test("matches three or more letters inside a name", () => {
 
 test("lists models whose model name matches before models whose make matches", () => {
   const golfMake = model("Golf Motors", "Roadster", "golf-motors", "roadster");
-  const found = searchModels([golfMake, golf], "golf", 8);
+  const found = search([golfMake, golf], "golf");
 
   const names = found.map((foundModel) => foundModel.model);
   expect(names).toEqual(["Golf", "Roadster"]);
@@ -58,7 +64,7 @@ test("lists models whose model name matches before models whose make matches", (
 
 test("lists a model named exactly as typed before partial matches", () => {
   const claClass = model("Mercedes-Benz", "CLA-Class", "mercedes-benz", "cla-class");
-  const found = searchModels([eClass, cClass, claClass], "mercedes cla-class", 8);
+  const found = search([eClass, cClass, claClass], "mercedes cla-class");
 
   const names = found.map((foundModel) => foundModel.model);
   expect(names).toEqual(["CLA-Class", "E-Class", "C-Class"]);
@@ -66,12 +72,6 @@ test("lists a model named exactly as typed before partial matches", () => {
 
 test("keeps the given order within each group", () => {
   expect(namesFound("golf")).toEqual(["Golf", "Golf Plus"]);
-});
-
-test("returns at most the limit", () => {
-  const found = searchModels(models, "volkswagen", 2);
-
-  expect(found).toHaveLength(2);
 });
 
 test("finds nothing for an empty query", () => {

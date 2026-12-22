@@ -1,23 +1,20 @@
 "use client";
 
 import { useRef, type MouseEvent } from "react";
-import { Curve, useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts";
+import { Curve, ZIndexLayer } from "recharts";
+import { useCurvePoints } from "@/components/compare/CompareLines";
 import type { PlacedCar } from "@/lib/compare";
-import { isLone, nearestLine, type CompareRow, type Point } from "@/lib/compareChart";
+import { nearestLine, type Point } from "@/lib/compareChart";
+import { loneYears } from "@/lib/registrationYears";
 
 type CompareLineTargetsProps = {
-  rows: CompareRow[];
   placedCars: PlacedCar[];
-  onPick: (key: string) => void;
+  onPick: (slot: number) => void;
 };
 
-export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTargetsProps) {
+export function CompareLineTargets({ placedCars, onPick }: CompareLineTargetsProps) {
   const groupRef = useRef<SVGGElement>(null);
-  const xScale = useXAxisScale();
-  const yScale = useYAxisScale();
-  if (!xScale || !yScale) {
-    return null;
-  }
+  const curvePoints = useCurvePoints();
 
   function pickNearest(event: MouseEvent) {
     const group = groupRef.current;
@@ -27,13 +24,14 @@ export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTarg
     }
     const click = { x: event.clientX - chart.left, y: event.clientY - chart.top };
     const paths = [...group.querySelectorAll("path")];
-    const lines = paths.map((path) => ({
-      key: path.dataset.car ?? "",
+    const drawnPaths = paths.filter((path) => path.getAttribute("d"));
+    const lines = drawnPaths.map((path) => ({
+      slot: Number(path.dataset.slot),
       points: pointsAlong(path),
     }));
-    const key = nearestLine(lines, click);
-    if (key) {
-      onPick(key);
+    const slot = nearestLine(lines, click);
+    if (slot !== undefined) {
+      onPick(slot);
     }
   }
 
@@ -52,19 +50,14 @@ export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTarg
         onClick={pickNearest}
       >
         {placedCars.map(({ slot, car }) => {
-          const rates = rows.map((row) => row.cars[slot]?.failureRate ?? null);
-          const points = rows.map((row, index) => {
-            const rate = rates[index];
-            const x = xScale(row.ageBand, { position: "middle" }) ?? null;
-            const y = rate === null ? null : (yScale(rate) ?? null);
-            return { x, y };
-          });
-          const lonePoints = points.filter((_, index) => isLone(rates, index));
+          const points = curvePoints(car.spans, (point) => point.failureRate);
+          const lonePoints = curvePoints(loneYears(car.spans), (point) => point.failureRate);
+          const drawnLonePoints = lonePoints.filter(({ y }) => y !== null);
           return (
-            <g key={car.key}>
-              <Curve type="monotone" points={points} data-car={car.key} />
-              {lonePoints.map(({ x, y }) => (
-                <path key={x} d={`M${x},${y}h0.01`} data-car={car.key} />
+            <g key={slot}>
+              <Curve type="monotone" layout="horizontal" points={points} data-slot={slot} />
+              {drawnLonePoints.map(({ x, y }) => (
+                <path key={x} d={`M${x},${y}h0.01`} data-slot={slot} />
               ))}
             </g>
           );

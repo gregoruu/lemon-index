@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("leads with the description and the chart, with all numbers below", async ({ page }) => {
   const response = await page.goto("/models/toyota/corolla-verso");
@@ -9,7 +9,7 @@ test("leads with the description and the chart, with all numbers below", async (
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("Toyota Corolla Verso");
   const description = page.getByText(
-    "How often the Toyota Corolla Verso fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
+    "How often the Toyota Corolla Verso fails its periodic inspection, compared with the average car first registered in the same year.",
     { exact: true },
   );
   await expect(description).toBeVisible();
@@ -17,39 +17,42 @@ test("leads with the description and the chart, with all numbers below", async (
   await expect(verdict).toHaveCount(0);
   const chart = page.getByRole("application");
   await expect(chart).toBeVisible();
-  const modelPoints = page.locator(".model-point");
-  await expect(modelPoints).toHaveCount(2);
-  const sixteenPlus = page.getByRole("row").filter({ hasText: "16+" });
-  await expect(sixteenPlus).toContainText("21.2%");
-  await expect(sixteenPlus).toContainText("Better than average");
+  const dots = page.locator(".year-dot");
+  await expect(dots).toHaveCount(3);
+  const values = page.getByRole("definition");
+  await expect(values).toContainText(["20.9%", "25.6%", "19.6%–22.2%", "3,708"]);
+  const rows = page.getByRole("rowheader");
+  await expect(rows).toHaveText(["2006", "2005", "2002–2004"]);
+  const newestYear = page.getByRole("row").filter({ hasText: "2006" });
+  await expect(newestYear).toContainText("14.0%");
+  await expect(newestYear).toContainText("Better than average");
   const source = page.getByRole("link", {
     name: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
   });
   await expect(source).toBeVisible();
 });
 
-test("shows every value of an age band when the chart is used with the keyboard", async ({
+test("shows every value of a registration year when the chart is used with the keyboard", async ({
   page,
 }) => {
   await page.goto("/models/toyota/corolla-verso");
 
   const chart = page.getByRole("application", {
-    name: "Failure rate of the Toyota Corolla Verso by car age, compared with the average car of the same age",
+    name: "Failure rate of the Toyota Corolla Verso by first registration year, compared with the average car of the same year",
   });
   await expect(chart).toBeVisible();
   await chart.focus();
-  await page.keyboard.press("ArrowRight");
   const tooltip = page.locator(".failure-rate-tooltip");
   await expect(tooltip).toBeVisible();
-  await expect(tooltip).toContainText("16+ years old");
-  await expect(tooltip).toContainText("21.2% Toyota Corolla Verso");
-  await expect(tooltip).toContainText("95% confidence interval: 19.9%–22.5%");
-  await expect(tooltip).toContainText("25.4% Average car");
-  await expect(tooltip).toContainText("3,539 inspection results");
-  await expect(tooltip).toContainText("Better than average");
+  await expect(tooltip).toContainText("First registered 2002–2004");
+  await expect(tooltip).toContainText("25.0% Toyota Corolla Verso");
+  await expect(tooltip).toContainText("95% confidence interval: 22.9%–27.3%");
+  await expect(tooltip).toContainText("27.2% Average car");
+  await expect(tooltip).toContainText("1,480 inspection results");
+  await expect(tooltip).toContainText("About average");
   const announcement = page.locator('[aria-live="polite"]');
   await expect(announcement).toHaveText(
-    "16+ years old: 21.2% failed, 95% confidence interval: 19.9%–22.5%. Average car: 25.4%. 3,539 inspection results. Better than average.",
+    "First registered 2002–2004: 25.0% failed, 95% confidence interval: 22.9%–27.3%. Average car: 27.2%. 1,480 inspection results. About average.",
   );
 });
 
@@ -158,17 +161,17 @@ test("closes the card on a click outside it", async ({ page }) => {
   await expect(card).toHaveCount(0);
 });
 
-test("shows a message instead of the results when no age band has enough cars", async ({ page }) => {
+test("shows a message instead of the results when the model has too few cars", async ({ page }) => {
   const response = await page.goto("/models/saab/9-3");
 
   const status = response?.status();
   expect(status).toBe(200);
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("Saab 9-3");
-  const noAgeBands = page.getByText(
-    "No age group has at least 100 inspection results yet, so there are no results to show.",
+  const noResults = page.getByText(
+    "Fewer than 100 inspection results, so there is nothing to show yet.",
   );
-  await expect(noAgeBands).toBeVisible();
+  await expect(noResults).toBeVisible();
   const table = page.getByRole("table");
   await expect(table).toHaveCount(0);
   const chart = page.getByRole("application");
@@ -177,7 +180,7 @@ test("shows a message instead of the results when no age band has enough cars", 
   await expect(whyCarsFail).toHaveCount(0);
 });
 
-test("shows the results when the model has bands but no overall comparison", async ({
+test("shows the results when the model has years but no overall comparison", async ({
   page,
 }) => {
   const response = await page.goto("/models/lada/niva");
@@ -186,14 +189,14 @@ test("shows the results when the model has bands but no overall comparison", asy
   expect(status).toBe(200);
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("Lada Niva");
-  const noAgeBands = page.getByText("No age group has at least 100 inspection results yet");
-  await expect(noAgeBands).toHaveCount(0);
+  const noResults = page.getByText("Fewer than 100 inspection results");
+  await expect(noResults).toHaveCount(0);
   const chart = page.getByRole("application");
   await expect(chart).toBeVisible();
   const whyCarsFail = page.getByRole("heading", { name: "Why cars fail" });
   await expect(whyCarsFail).toBeVisible();
-  const sixteenPlus = page.getByRole("row").filter({ hasText: "16+" });
-  await expect(sixteenPlus).toContainText("120");
+  const onlyYears = page.getByRole("row").filter({ hasText: "1995–2001" });
+  await expect(onlyYears).toContainText("120");
 });
 
 test("answers 404 for an unknown model", async ({ page }) => {
@@ -217,11 +220,11 @@ test("keeps the tooltip inside the chart on a narrow screen", async ({ page }) =
   await page.goto("/models/toyota/corolla-verso");
 
   const chart = page.getByRole("application", {
-    name: "Failure rate of the Toyota Corolla Verso by car age, compared with the average car of the same age",
+    name: "Failure rate of the Toyota Corolla Verso by first registration year, compared with the average car of the same year",
   });
   await expect(chart).toBeVisible();
   await chart.focus();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
   const tooltip = page.locator(".failure-rate-tooltip");
   await expect(tooltip).toBeVisible();
 
@@ -232,3 +235,132 @@ test("keeps the tooltip inside the chart on a narrow screen", async ({ page }) =
   expect(tooltipBox?.x).toBeGreaterThanOrEqual(chartBox?.x ?? 0);
   expect(tooltipRight).toBeLessThanOrEqual(chartRight);
 });
+
+test("shows a registration year when the chart is tapped", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/models/toyota/corolla-verso");
+
+  const newestYear = page.locator(".year-dot").last();
+  await newestYear.tap();
+
+  const tooltip = page.locator(".failure-rate-tooltip");
+  await expect(tooltip).toContainText("First registered 2006");
+  await context.close();
+});
+
+test("draws the fault bars on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/models/toyota/corolla-verso");
+
+  const bar = page.locator(".fault-group-row").first().locator('[aria-hidden="true"]').first();
+  const barBox = await bar.boundingBox();
+
+  expect(barBox?.width).toBeGreaterThan(200);
+});
+
+test("fits a narrow screen without scrolling sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/models/toyota/corolla-verso");
+
+  const chart = page.getByRole("application");
+  await expect(chart).toBeVisible();
+  const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(contentWidth).toBe(320);
+});
+
+test("names the only registration year on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/models/tesla/model-3");
+
+  const labels = page.locator(".year-tick");
+  await expect(labels).toHaveText(["2019"]);
+});
+
+test("shows nothing between the years without a result", async ({ page }) => {
+  await page.goto("/models/volvo/v40");
+
+  const dots = page.locator(".year-dot");
+  const lastBeforeTheGap = await dots.nth(19).boundingBox();
+  const firstAfterTheGap = await dots.nth(20).boundingBox();
+  const left = lastBeforeTheGap?.x ?? 0;
+  const right = firstAfterTheGap?.x ?? 0;
+  const y = lastBeforeTheGap?.y ?? 0;
+  const tooltip = page.locator(".failure-rate-tooltip");
+  await page.mouse.move(left, y);
+  await expect(tooltip).toContainText("First registered 2004");
+
+  await page.mouse.move((left + right) / 2, y);
+
+  await expect(tooltip).toHaveCount(0);
+  const cursor = page.locator(".year-cursor");
+  await expect(cursor).toHaveCount(0);
+});
+
+test("keeps the year labels apart at 320 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 390 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 640 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 700 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 768 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+test("keeps the year labels apart at 1280 pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/models/volvo/v40");
+
+  const distance = await smallestDistanceBetweenYearLabels(page);
+
+  expect(distance).toBeGreaterThan(4);
+});
+
+async function smallestDistanceBetweenYearLabels(page: Page): Promise<number> {
+  const labels = page.locator(".year-tick");
+  await expect(labels.first()).toBeVisible();
+  const boxes = await labels.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left, right };
+    }),
+  );
+  const leftToRight = boxes.toSorted((first, second) => first.left - second.left);
+  const distances = leftToRight.slice(1).map((box, index) => box.left - leftToRight[index].right);
+  return Math.min(...distances);
+}

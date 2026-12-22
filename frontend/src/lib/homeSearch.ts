@@ -14,22 +14,26 @@ export type MakeResult = {
   modelCount: number;
 };
 
-export type ModelResult = {
+export type ModelResult<Model extends HomeSearchModel = HomeSearchModel> = {
   kind: "model";
-  model: HomeSearchModel;
+  model: Model;
 };
 
-export type GenerationResult = {
+export type GenerationResult<Model extends HomeSearchModel = HomeSearchModel> = {
   kind: "generation";
-  model: HomeSearchModel;
+  model: Model;
   generation: GenerationSummary;
 };
 
-export type HomeSearchResult = MakeResult | ModelResult | GenerationResult;
+export type CarResult<Model extends HomeSearchModel = HomeSearchModel> =
+  | ModelResult<Model>
+  | GenerationResult<Model>;
 
-type GenerationMatches = {
-  fullCodeMatches: GenerationResult[];
-  partialCodeMatches: GenerationResult[];
+export type HomeSearchResult = MakeResult | CarResult;
+
+type GenerationMatches<Model extends HomeSearchModel> = {
+  fullCodeMatches: GenerationResult<Model>[];
+  partialCodeMatches: GenerationResult<Model>[];
 };
 
 type QuerySplit = {
@@ -53,18 +57,28 @@ export function searchHome(
     return [];
   }
   const makes = matchMakes(models, queryWords);
+  const cars = searchCars(models, query);
+  return [...makes, ...cars].slice(0, limit);
+}
+
+export function searchCars<Model extends HomeSearchModel>(
+  models: Model[],
+  query: string,
+): CarResult<Model>[] {
+  const queryWords = queryWordsOf(query);
+  if (queryWords.length === 0) {
+    return [];
+  }
   const { wholeWordMatches, partialMatches } = matchModels(models, queryWords);
   const { fullCodeMatches, partialCodeMatches } = matchGenerations(models, queryWords);
   const namesAModel = wholeWordMatches.length > 0;
   const shownPartialCodeMatches = namesAModel ? [] : partialCodeMatches;
-  const ranked = [
-    ...makes,
+  return [
     ...wholeWordMatches.map(modelResult),
     ...fullCodeMatches,
     ...partialMatches.map(modelResult),
     ...shownPartialCodeMatches,
   ];
-  return ranked.slice(0, limit);
 }
 
 export function resultHref(result: HomeSearchResult): string {
@@ -78,7 +92,7 @@ export function resultHref(result: HomeSearchResult): string {
   }
 }
 
-function modelResult(model: HomeSearchModel): ModelResult {
+function modelResult<Model extends HomeSearchModel>(model: Model): ModelResult<Model> {
   return { kind: "model", model };
 }
 
@@ -102,15 +116,18 @@ function startsMakeName(make: string, queryWords: string[]): boolean {
   return queryWords.every((queryWord, index) => makeWords[index]?.startsWith(queryWord));
 }
 
-function matchGenerations(models: HomeSearchModel[], queryWords: string[]): GenerationMatches {
+function matchGenerations<Model extends HomeSearchModel>(
+  models: Model[],
+  queryWords: string[],
+): GenerationMatches<Model> {
   const splits = splitsOf(queryWords);
-  const fullCodeMatches: GenerationResult[] = [];
-  const partialCodeMatches: GenerationResult[] = [];
+  const fullCodeMatches: GenerationResult<Model>[] = [];
+  const partialCodeMatches: GenerationResult<Model>[] = [];
   for (const model of models) {
     const modelSplits = splits.filter((split) => canNameAGenerationOf(model, split));
     for (const generation of model.generations) {
       const code = wordsOf(generation.code).join("");
-      const result: GenerationResult = { kind: "generation", model, generation };
+      const result: GenerationResult<Model> = { kind: "generation", model, generation };
       if (modelSplits.some((split) => isFullCode(model, split, code))) {
         fullCodeMatches.push(result);
       } else if (modelSplits.some((split) => isPartialCode(split, code))) {

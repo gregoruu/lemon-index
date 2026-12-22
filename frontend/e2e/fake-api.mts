@@ -5,9 +5,84 @@ import type {
   MakeModels,
   ModelFailureRates,
   ModelSummary,
+  RegistrationYearFailureRate,
 } from "@/lib/api/models";
 
+const corollaVersoYears: RegistrationYearFailureRate[] = [
+  {
+    fromYear: 2002,
+    toYear: 2004,
+    vehicles: 1480,
+    failedVehicles: 370,
+    failureRate: 0.25,
+    lower: 0.2286,
+    upper: 0.2727,
+    averageFailureRate: 0.2721,
+    comparison: "ABOUT_AVERAGE",
+  },
+  {
+    fromYear: 2005,
+    toYear: 2005,
+    vehicles: 1228,
+    failedVehicles: 264,
+    failureRate: 0.215,
+    lower: 0.1929,
+    upper: 0.2388,
+    averageFailureRate: 0.2517,
+    comparison: "BETTER",
+  },
+  {
+    fromYear: 2006,
+    toYear: 2006,
+    vehicles: 1000,
+    failedVehicles: 140,
+    failureRate: 0.14,
+    lower: 0.1199,
+    upper: 0.1629,
+    averageFailureRate: 0.2368,
+    comparison: "BETTER",
+  },
+];
+
+const corollaVersoTotal: RegistrationYearFailureRate = {
+  fromYear: 2002,
+  toYear: 2006,
+  vehicles: 3708,
+  failedVehicles: 774,
+  failureRate: 0.2087,
+  lower: 0.1959,
+  upper: 0.2221,
+  averageFailureRate: 0.2558,
+  comparison: "BETTER",
+};
+
+const ladaNivaYears: RegistrationYearFailureRate = {
+  fromYear: 1995,
+  toYear: 2001,
+  vehicles: 120,
+  failedVehicles: 0,
+  failureRate: 0,
+  lower: 0,
+  upper: 0.031,
+  averageFailureRate: 0,
+  comparison: "ABOUT_AVERAGE",
+};
+
+const threeSeriesE90Total: RegistrationYearFailureRate = {
+  fromYear: 2005,
+  toYear: 2006,
+  vehicles: 2228,
+  failedVehicles: 404,
+  failureRate: 0.1813,
+  lower: 0.1659,
+  upper: 0.1979,
+  averageFailureRate: 0.245,
+  comparison: "BETTER",
+};
+
 const corollaVerso: ModelFailureRates = {
+  registrationYears: corollaVersoYears,
+  registrationYearTotal: corollaVersoTotal,
   make: "Toyota",
   model: "Corolla Verso",
   years: [2024, 2025],
@@ -398,6 +473,7 @@ const corollaVerso: ModelFailureRates = {
 };
 
 const saabNineThree: ModelFailureRates = {
+  registrationYears: [],
   make: "Saab",
   model: "9-3",
   years: [2024, 2025],
@@ -406,6 +482,8 @@ const saabNineThree: ModelFailureRates = {
 };
 
 const ladaNiva: ModelFailureRates = {
+  registrationYears: [ladaNivaYears],
+  registrationYearTotal: ladaNivaYears,
   make: "Lada",
   model: "Niva",
   years: [2024, 2025],
@@ -461,10 +539,13 @@ const threeSeries: ModelFailureRates = {
 
 const threeSeriesE90: ModelFailureRates = {
   ...threeSeries,
+  registrationYears: corollaVersoYears.filter(({ fromYear }) => fromYear >= 2005),
+  registrationYearTotal: threeSeriesE90Total,
   generation: e90,
 };
 
 const threeSeriesG20: ModelFailureRates = {
+  registrationYears: [],
   make: "BMW",
   model: "3 Series",
   years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
@@ -497,6 +578,8 @@ const outlander: ModelFailureRates = {
 
 const outlanderFourthGenerationRates: ModelFailureRates = {
   ...outlander,
+  registrationYears: [],
+  registrationYearTotal: undefined,
   generation: outlanderFourthGeneration,
 };
 
@@ -510,14 +593,44 @@ const qashqaiPlusTwo: ModelFailureRates = {
   make: "Nissan",
   model: "Qashqai+2",
   ageBands: [corollaFourteen],
+  registrationYears: corollaVersoYears.slice(0, 2),
 };
 const townAndCountry: ModelFailureRates = {
   ...corollaVerso,
   make: "Chrysler",
   model: "Town & Country",
   ageBands: [{ ...corollaSixteen, failureRate: 0.15 }],
+  registrationYears: corollaVersoYears.map((years) => ({ ...years, failureRate: 0.15 })),
 };
 const listedWithoutDetails: ModelFailureRates = { ...corollaVerso, make: "Volvo", model: "V70" };
+
+function yearRate(fromYear: number, toYear: number): RegistrationYearFailureRate {
+  return { ...corollaVersoTotal, fromYear, toYear };
+}
+
+const yearsWithAGap = Array.from({ length: 36 }, (_, index) => 1986 + index)
+  .filter((year) => year < 2005 || year > 2011)
+  .map((year) => yearRate(year, year));
+
+const volvoV40: ModelFailureRates = {
+  make: "Volvo",
+  model: "V40",
+  years: [2024, 2025],
+  ageBands: [],
+  registrationYears: [yearRate(1955, 1985), ...yearsWithAGap],
+  registrationYearTotal: yearRate(1955, 2021),
+  generations: [],
+};
+
+const teslaModelThree: ModelFailureRates = {
+  make: "Tesla",
+  model: "Model 3",
+  years: [2024, 2025],
+  ageBands: [],
+  registrationYears: [yearRate(2019, 2019)],
+  registrationYearTotal: yearRate(2019, 2019),
+  generations: [],
+};
 
 const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/mitsubishi/outlander", outlander],
@@ -534,6 +647,8 @@ const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/nissan/qashqai", qashqai],
   ["/api/models/toyota/corolla-verso", corollaVerso],
   ["/api/models/saab/9-3", saabNineThree],
+  ["/api/models/volvo/v40", volvoV40],
+  ["/api/models/tesla/model-3", teslaModelThree],
 ]);
 
 const toyota: MakeModels = {

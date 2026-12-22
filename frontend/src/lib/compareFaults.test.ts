@@ -6,7 +6,7 @@ const brakes: CarFaultGroup = { code: "1", share: 0.076, averageShare: 0.079 };
 const emissions: CarFaultGroup = { code: "8", share: 0.046, averageShare: 0.053 };
 
 function placed(slot: number, faultGroups: CarFaultGroup[]): PlacedCar {
-  const car = { key: `make/${slot}`, make: "Make", model: "Model", ageBands: [], faultGroups };
+  const car = { key: `make/${slot}`, make: "Make", model: "Model", spans: [], faultGroups };
   return { slot, car };
 }
 

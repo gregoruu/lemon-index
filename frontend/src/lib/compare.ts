@@ -1,25 +1,28 @@
-import type { AgeBandFailureRate, FaultGroup, ModelFailureRates, ModelSummary } from "@/lib/api/models";
+import type {
+  FaultGroup,
+  GenerationSummary,
+  ModelFailureRates,
+  RegistrationYearFailureRate,
+} from "@/lib/api/models";
 import { formatPercent, roundRate } from "@/lib/format";
-import {
-  modelName,
-  toSearchModel,
-  type ModelAddress,
-  type ModelNames,
-  type SearchModel,
-} from "@/lib/modelSearch";
+import type { HomeSearchModel } from "@/lib/homeSearch";
+import { modelName, type ModelAddress, type ModelNames } from "@/lib/modelSearch";
+import { yearSpans, type YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
-export type CompareModel = SearchModel & {
-  ageBandNames: string[];
+export type CompareModel = HomeSearchModel;
+
+type ModelWithGenerations = ModelAddress & {
+  generations: GenerationSummary[];
 };
 
-export type CarAgeBand = {
-  ageBand: string;
-  vehicles: number;
-  failureRate: number;
-  lower: number;
-  upper: number;
-  averageFailureRate: number;
+export type CarChoice<Model> = {
+  model: Model;
+  generation?: GenerationSummary;
+};
+
+export type CarNames = ModelNames & {
+  generationCode?: string;
 };
 
 export type CarFaultGroup = {
@@ -28,9 +31,9 @@ export type CarFaultGroup = {
   averageShare: number;
 };
 
-export type Car = ModelNames & {
+export type Car = CarNames & {
   key: string;
-  ageBands: CarAgeBand[];
+  spans: YearSpan[];
   faultGroups: CarFaultGroup[];
 };
 
@@ -43,33 +46,27 @@ export type PlacedCar = {
 
 export const maxCars = 5;
 
-export const ageBandNames = ["4-5", "6-7", "8-9", "10-11", "12-13", "14-15", "16+"];
-
-export function toCompareModel(summary: ModelSummary): CompareModel {
-  const searchModel = toSearchModel(summary);
-  const names = summary.ageBands.map((ageBand) => ageBand.ageBand);
-  return { ...searchModel, ageBandNames: names };
-}
-
 export function toCar(key: string, failureRates: ModelFailureRates): Car {
+  const { registrationYears, generations } = failureRates;
+  const roundedYears = registrationYears.map(roundRates);
   const faultGroups = failureRates.faultGroups ?? [];
   return {
     key,
     make: failureRates.make,
     model: failureRates.model,
-    ageBands: failureRates.ageBands.map(toCarAgeBand),
+    generationCode: failureRates.generation?.code,
+    spans: yearSpans(roundedYears, generations),
     faultGroups: faultGroups.map(toCarFaultGroup),
   };
 }
 
-function toCarAgeBand(ageBand: AgeBandFailureRate): CarAgeBand {
+function roundRates(years: RegistrationYearFailureRate): RegistrationYearFailureRate {
   return {
-    ageBand: ageBand.ageBand,
-    vehicles: ageBand.vehicles,
-    failureRate: roundRate(ageBand.failureRate),
-    lower: roundRate(ageBand.lower),
-    upper: roundRate(ageBand.upper),
-    averageFailureRate: roundRate(ageBand.averageFailureRate),
+    ...years,
+    failureRate: roundRate(years.failureRate),
+    lower: roundRate(years.lower),
+    upper: roundRate(years.upper),
+    averageFailureRate: roundRate(years.averageFailureRate),
   };
 }
 
@@ -81,25 +78,44 @@ function toCarFaultGroup(faultGroup: FaultGroup): CarFaultGroup {
   };
 }
 
-export function chosenModels<Model extends ModelAddress>(
+export function chosenCars<Model extends ModelWithGenerations>(
   cars: string | string[] | undefined,
   models: Model[],
-): Model[] {
+): CarChoice<Model>[] {
   const text = [cars ?? []].flat().join(",");
   const keys = text.split(",").map((key) => key.trim().toLowerCase());
   const uniqueKeys = [...new Set(keys)];
-  const chosen: Model[] = [];
+  const chosen: CarChoice<Model>[] = [];
   for (const key of uniqueKeys) {
-    const model = models.find((candidate) => carKey(candidate) === key);
-    if (model) {
-      chosen.push(model);
+    const choice = findChoice(key, models);
+    if (choice) {
+      chosen.push(choice);
     }
   }
   return chosen.slice(0, maxCars);
 }
 
-export function carKey(model: ModelAddress): string {
-  return `${model.makeSlug}/${model.modelSlug}`;
+export function findChoice<Model extends ModelWithGenerations>(
+  key: string,
+  models: Model[],
+): CarChoice<Model> | undefined {
+  const [makeSlug, modelSlug] = key.split("/");
+  const model = models.find(
+    (candidate) => candidate.makeSlug === makeSlug && candidate.modelSlug === modelSlug,
+  );
+  if (!model) {
+    return undefined;
+  }
+  if (key === carKey(model)) {
+    return { model };
+  }
+  const generation = model.generations.find((candidate) => carKey(model, candidate) === key);
+  return generation && { model, generation };
+}
+
+export function carKey(model: ModelAddress, generation?: { slug: string }): string {
+  const modelKey = `${model.makeSlug}/${model.modelSlug}`;
+  return generation ? `${modelKey}/${generation.slug}` : modelKey;
 }
 
 export function chosenKeys(slots: Slot[]): string[] {
@@ -117,19 +133,43 @@ export function slotsOf(keys: string[]): Slot[] {
   return Array.from({ length: maxCars }, (_, slot) => keys[slot] ?? null);
 }
 
-export function placeCars(slots: Slot[], cars: Car[]): PlacedCar[] {
-  const placedCars: PlacedCar[] = [];
-  slots.forEach((key, slot) => {
-    const car = cars.find((candidate) => candidate.key === key);
-    if (car) {
-      placedCars.push({ slot, car });
-    }
+export function placeCars(
+  slots: Slot[],
+  previousCars: (Car | undefined)[],
+  cars: Car[],
+): PlacedCar[] {
+  return slots.flatMap((_, slot) => {
+    const car = carInSlot(slot, slots, previousCars, cars);
+    return car ? [{ slot, car }] : [];
   });
-  return placedCars;
 }
 
-export function comparisonName(models: ModelNames[]): string {
-  return models.map(modelName).join(", ");
+export function carInSlot(
+  slot: number,
+  slots: Slot[],
+  previousCars: (Car | undefined)[],
+  cars: Car[],
+): Car | undefined {
+  const key = slots[slot];
+  if (key === null) {
+    return undefined;
+  }
+  const chosenCar = cars.find((candidate) => candidate.key === key);
+  if (chosenCar) {
+    return chosenCar;
+  }
+  const previousCar = previousCars[slot];
+  const shownInAnotherSlot = previousCar !== undefined && slots.includes(previousCar.key);
+  return shownInAnotherSlot ? undefined : previousCar;
+}
+
+export function carName(car: CarNames): string {
+  const name = modelName(car);
+  return car.generationCode ? `${name} ${car.generationCode}` : name;
+}
+
+export function comparisonName(cars: CarNames[]): string {
+  return cars.map(carName).join(", ");
 }
 
 export function shortName(car: ModelNames): string {
@@ -137,13 +177,17 @@ export function shortName(car: ModelNames): string {
   return clearWithoutMake ? car.model : modelName(car);
 }
 
-export function ageBandOf(car: Car, name: string): CarAgeBand | undefined {
-  return car.ageBands.find((ageBand) => ageBand.ageBand === name);
+export function spanAt(car: Car, year: number): YearSpan | undefined {
+  return car.spans.find((span) => span.from <= year && year <= span.to);
 }
 
-export function intervalText(ageBand: CarAgeBand): string {
-  const lower = (ageBand.lower * 100).toFixed(1);
-  const upper = formatPercent(ageBand.upper);
+export function inspectionResultsOf(car: Car): number {
+  return car.spans.reduce((sum, span) => sum + span.rate.vehicles, 0);
+}
+
+export function intervalText(rate: RegistrationYearFailureRate): string {
+  const lower = (rate.lower * 100).toFixed(1);
+  const upper = formatPercent(rate.upper);
   return strings.compare.interval(lower, upper);
 }
 
@@ -153,6 +197,6 @@ export function examplesAmong(models: CompareModel[]): CompareModel[][] {
     ["volkswagen/passat", "skoda/superb", "toyota/avensis"],
     ["volkswagen/golf", "ford/focus", "toyota/corolla"],
   ];
-  const found = examples.map((keys) => chosenModels(keys, models));
+  const found = examples.map((keys) => chosenCars(keys, models).map(({ model }) => model));
   return found.filter((example) => example.length === 3);
 }

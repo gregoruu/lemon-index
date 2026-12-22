@@ -14,4 +14,13 @@ record FirstRegistrationYears(int from, int to) {
 		return new FirstRegistrationYears(generation.fromYear(), toYear);
 	}
 
+	static FirstRegistrationYears before(Generation generation) {
+		int lastYear = generation.fromYear() - 1;
+		return new FirstRegistrationYears(Integer.MIN_VALUE, lastYear);
+	}
+
+	boolean contains(int year) {
+		return year >= from && year <= to;
+	}
+
 }

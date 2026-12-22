@@ -4,10 +4,8 @@ import { Fact } from "@/components/Fact";
 import { DotBackground } from "@/components/ui/DotBackground";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
 import { carKey, compareHref } from "@/lib/compare";
-import { formatCount } from "@/lib/format";
 import {
   firstRegistered,
-  inspectionResults,
   inspectionYears,
   makePath,
   nameOf,
@@ -27,11 +25,9 @@ export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPage
   const hasMakePage = failureRates.ageBands.length > 0 || generation !== undefined;
   const makeHref = hasMakePage ? makePath(makeSlug) : undefined;
   const otherPages = otherPageGenerations(failureRates);
-  const results = inspectionResults(failureRates.ageBands);
-  const resultsText = formatCount(results);
   const yearsText = inspectionYears(failureRates.years);
   const canCompare = failureRates.ageBands.length > 0;
-  const compareAddress = compareHref([carKey({ makeSlug, modelSlug })]);
+  const compareAddress = compareHref([carKey({ makeSlug, modelSlug }, generation)]);
   const registeredText = firstRegistered(generation);
   return (
     <DotBackground className="-mx-4 px-4 pt-1">
@@ -73,7 +69,6 @@ export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPage
             ))}
           </div>
           <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm lg:pb-1">
-            <Fact label={texts.inspectionResults} value={resultsText} />
             <Fact label={texts.inspectionYears} value={yearsText} />
             <Fact label={texts.firstRegistered} value={registeredText} />
           </dl>

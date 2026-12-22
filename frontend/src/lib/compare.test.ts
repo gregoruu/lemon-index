@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
-import type { ModelFailureRates, ModelSummary } from "@/lib/api/models";
+import type { ModelFailureRates, RegistrationYearFailureRate } from "@/lib/api/models";
 import {
-  chosenModels,
+  carKey,
+  carName,
+  chosenCars,
   compareHref,
   examplesAmong,
   intervalText,
@@ -9,7 +11,6 @@ import {
   shortName,
   slotsOf,
   toCar,
-  toCompareModel,
   type Car,
   type CompareModel,
 } from "./compare";
@@ -22,7 +23,7 @@ function model(make: string, name: string, makeSlug: string, modelSlug: string):
     modelSlug,
     inspectionResults: 1000,
     ageBands: [],
-    ageBandNames: [],
+    generations: [],
   };
 }
 
@@ -33,47 +34,47 @@ const superb = model("Škoda", "Superb", "skoda", "superb");
 const models = [passat, fiveSeries, avensis, superb];
 
 function car(key: string): Car {
-  return { key, make: "Make", model: "Model", ageBands: [], faultGroups: [] };
+  return { key, make: "Make", model: "Model", spans: [], faultGroups: [] };
 }
 
 test("reads the cars in the order of the address", () => {
-  const chosen = chosenModels("bmw/5-series,volkswagen/passat", models);
+  const chosen = chosenCars("bmw/5-series,volkswagen/passat", models);
 
-  expect(chosen).toEqual([fiveSeries, passat]);
+  expect(chosen).toEqual([{ model: fiveSeries }, { model: passat }]);
 });
 
 test("reads no cars without an address value", () => {
-  const chosen = chosenModels(undefined, models);
+  const chosen = chosenCars(undefined, models);
 
   expect(chosen).toEqual([]);
 });
 
 test("drops unknown and malformed cars", () => {
-  const chosen = chosenModels("bmw/nope,<x>,,bmw,toyota/avensis/t25,toyota/avensis", models);
+  const chosen = chosenCars("bmw/nope,<x>,,bmw,toyota/avensis/t25,toyota/avensis", models);
 
-  expect(chosen).toEqual([avensis]);
+  expect(chosen).toEqual([{ model: avensis }]);
 });
 
 test("drops repeated cars", () => {
-  const chosen = chosenModels("bmw/5-series,BMW/5-Series, bmw/5-series", models);
+  const chosen = chosenCars("bmw/5-series,BMW/5-Series, bmw/5-series", models);
 
-  expect(chosen).toEqual([fiveSeries]);
+  expect(chosen).toEqual([{ model: fiveSeries }]);
 });
 
 test("keeps the first five cars", () => {
-  const chosen = chosenModels(
+  const chosen = chosenCars(
     "bmw/5-series,volkswagen/passat,toyota/avensis,skoda/superb,audi/a4,volvo/v70",
     [...models, model("Audi", "A4", "audi", "a4"), model("Volvo", "V70", "volvo", "v70")],
   );
 
-  const names = chosen.map((chosenModel) => chosenModel.model);
+  const names = chosen.map((choice) => choice.model.model);
   expect(names).toEqual(["5 Series", "Passat", "Avensis", "Superb", "A4"]);
 });
 
 test("reads a repeated address parameter", () => {
-  const chosen = chosenModels(["bmw/5-series", "volkswagen/passat"], models);
+  const chosen = chosenCars(["bmw/5-series", "volkswagen/passat"], models);
 
-  expect(chosen).toEqual([fiveSeries, passat]);
+  expect(chosen).toEqual([{ model: fiveSeries }, { model: passat }]);
 });
 
 test("puts the chosen cars into the address", () => {
@@ -92,13 +93,13 @@ test("fills the slots from the first one", () => {
 
 test("keeps the slot of a car after an empty slot", () => {
   const golf = car("volkswagen/golf");
-  const placedCars = placeCars([null, "volkswagen/golf", null], [golf]);
+  const placedCars = placeCars([null, "volkswagen/golf", null], [], [golf]);
 
   expect(placedCars).toEqual([{ slot: 1, car: golf }]);
 });
 
 test("leaves out a car whose numbers are still loading", () => {
-  const placedCars = placeCars(["volkswagen/golf", null, null], []);
+  const placedCars = placeCars(["volkswagen/golf", null, null], [], []);
 
   expect(placedCars).toEqual([]);
 });
@@ -111,32 +112,17 @@ test("uses a longer model name without the make", () => {
   expect(shortName({ make: "BMW", model: "5 Series" })).toBe("5 Series");
 });
 
-test("keeps the age band names of a model and rounds its rates", () => {
-  const summary: ModelSummary = {
-    make: "Saab",
-    model: "9-3",
-    makeSlug: "saab",
-    modelSlug: "9-3",
-    inspectionResults: 500,
-    ageBands: [{ ageBand: "16+", failureRate: 0.21164, averageFailureRate: 0.25387 }],
-    generations: [],
-  };
-
-  const compareModel = toCompareModel(summary);
-
-  expect(compareModel.ageBandNames).toEqual(["16+"]);
-  expect(compareModel.ageBands).toEqual([{ failureRate: 0.212, averageFailureRate: 0.254 }]);
-});
-
 test("gives a car only the rounded numbers of the page", () => {
   const failureRates: ModelFailureRates = {
     make: "Saab",
     model: "9-3",
     years: [2024, 2025],
     generations: [],
-    ageBands: [
+    ageBands: [],
+    registrationYears: [
       {
-        ageBand: "16+",
+        fromYear: 2006,
+        toYear: 2006,
         vehicles: 3539,
         failedVehicles: 749,
         failureRate: 0.211641,
@@ -166,14 +152,22 @@ test("gives a car only the rounded numbers of the page", () => {
     key: "saab/9-3",
     make: "Saab",
     model: "9-3",
-    ageBands: [
+    spans: [
       {
-        ageBand: "16+",
-        vehicles: 3539,
-        failureRate: 0.212,
-        lower: 0.199,
-        upper: 0.225,
-        averageFailureRate: 0.254,
+        from: 2006,
+        to: 2006,
+        label: "2006",
+        rate: {
+          fromYear: 2006,
+          toYear: 2006,
+          vehicles: 3539,
+          failedVehicles: 749,
+          failureRate: 0.212,
+          lower: 0.199,
+          upper: 0.225,
+          averageFailureRate: 0.254,
+          comparison: "BETTER",
+        },
       },
     ],
     faultGroups: [{ code: "1", share: 0.078, averageShare: 0.091 }],
@@ -181,20 +175,97 @@ test("gives a car only the rounded numbers of the page", () => {
 });
 
 test("writes the interval with one percent sign", () => {
-  const ageBand = {
-    ageBand: "16+",
+  const rate: RegistrationYearFailureRate = {
+    fromYear: 2006,
+    toYear: 2006,
     vehicles: 100,
+    failedVehicles: 20,
     failureRate: 0.2,
     lower: 0.133,
     upper: 0.289,
     averageFailureRate: 0.25,
+    comparison: "ABOUT_AVERAGE",
   };
 
-  expect(intervalText(ageBand)).toBe("13.3–28.9%");
+  expect(intervalText(rate)).toBe("13.3–28.9%");
 });
 
 test("offers only the examples whose cars are all known", () => {
   const examples = examplesAmong(models);
 
   expect(examples).toEqual([[passat, superb, avensis]]);
+});
+
+const e46 = { code: "E46", slug: "e46", fromYear: 1998, toYear: 2004 };
+const e90 = { code: "E90", slug: "e90", fromYear: 2005, toYear: 2011 };
+const threeSeries = {
+  ...model("BMW", "3 Series", "bmw", "3-series"),
+  generations: [e46, e90],
+};
+
+test("reads a model and its generations from the address", () => {
+  const chosen = chosenCars("bmw/3-series,bmw/3-series/e90,BMW/3-Series/E46", [threeSeries]);
+
+  expect(chosen).toEqual([
+    { model: threeSeries },
+    { model: threeSeries, generation: e90 },
+    { model: threeSeries, generation: e46 },
+  ]);
+});
+
+test("drops unknown generations and repeated ones", () => {
+  const cars = "bmw/3-series/e99,bmw/3-series/e90/x,bmw/3-series/e90,bmw/3-series/e90";
+  const chosen = chosenCars(cars, [threeSeries]);
+
+  expect(chosen).toEqual([{ model: threeSeries, generation: e90 }]);
+});
+
+test("adds the generation to the key of a car", () => {
+  expect(carKey(threeSeries)).toBe("bmw/3-series");
+  expect(carKey(threeSeries, e90)).toBe("bmw/3-series/e90");
+});
+
+test("names a car with its generation", () => {
+  const name = carName({ make: "BMW", model: "3 Series", generationCode: "E90" });
+
+  expect(name).toBe("BMW 3 Series E90");
+});
+
+test("keeps the previous car of a slot until the switched one has numbers", () => {
+  const allYears = car("bmw/3-series");
+  const slots = ["bmw/3-series/e90", null];
+  const placedCars = placeCars(slots, [allYears, undefined], []);
+
+  expect(placedCars).toEqual([{ slot: 0, car: allYears }]);
+});
+
+test("shows nothing in a cleared slot", () => {
+  const placedCars = placeCars([null], [car("bmw/3-series")], [car("bmw/3-series")]);
+
+  expect(placedCars).toEqual([]);
+});
+
+test("gives a car the code of its generation", () => {
+  const failureRates: ModelFailureRates = {
+    make: "BMW",
+    model: "3 Series",
+    years: [2024, 2025],
+    generations: [],
+    generation: { ...e90, source: "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)" },
+    ageBands: [],
+    registrationYears: [],
+  };
+
+  const threeSeriesE90 = toCar("bmw/3-series/e90", failureRates);
+
+  expect(threeSeriesE90.generationCode).toBe("E90");
+  expect(threeSeriesE90.faultGroups).toEqual([]);
+});
+
+test("does not repeat the numbers of a car that is chosen again in another slot", () => {
+  const allYears = car("bmw/3-series");
+  const slots = ["bmw/3-series/e90", "bmw/3-series"];
+  const placedCars = placeCars(slots, [allYears, undefined], [allYears]);
+
+  expect(placedCars).toEqual([{ slot: 1, car: allYears }]);
 });

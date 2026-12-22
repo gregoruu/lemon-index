@@ -79,9 +79,14 @@ export function FaultGroupDetail({ faultGroup, maximum }: { faultGroup: FaultGro
 
 function GroupRow({ faultGroup, name, maximum }: { faultGroup: FaultGroup; name: string; maximum: number }) {
   return (
-    <div className="fault-group-row grid grid-cols-[minmax(10rem,16rem)_1fr_8rem] items-center gap-4 py-2">
+    <div className="fault-group-row grid grid-cols-[1fr_auto] items-center gap-x-4 py-2 sm:grid-cols-[minmax(10rem,16rem)_1fr_8rem]">
       <div className="fault-group-name font-medium">{name}</div>
-      <ShareBar share={faultGroup.share} averageShare={faultGroup.averageShare} maximum={maximum} />
+      <ShareBar
+        share={faultGroup.share}
+        averageShare={faultGroup.averageShare}
+        maximum={maximum}
+        className="max-sm:order-last max-sm:col-span-2"
+      />
       <ShareNumbers entry={faultGroup} className="text-sm" />
     </div>
   );

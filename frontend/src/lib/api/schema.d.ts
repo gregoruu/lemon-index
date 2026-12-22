@@ -165,6 +165,8 @@ export interface components {
             make: string;
             model: string;
             overall?: components["schemas"]["OverallComparison"];
+            registrationYearTotal?: components["schemas"]["RegistrationYearFailureRate"];
+            registrationYears: components["schemas"]["RegistrationYearFailureRate"][];
             years: number[];
         };
         ModelSummary: {
@@ -190,6 +192,26 @@ export interface components {
             ratio: number;
             /** Format: double */
             upper: number;
+        };
+        RegistrationYearFailureRate: {
+            /** Format: double */
+            averageFailureRate: number;
+            /** @enum {string} */
+            comparison: "BETTER" | "ABOUT_AVERAGE" | "WORSE";
+            /** Format: int64 */
+            failedVehicles: number;
+            /** Format: double */
+            failureRate: number;
+            /** Format: int32 */
+            fromYear: number;
+            /** Format: double */
+            lower: number;
+            /** Format: int32 */
+            toYear: number;
+            /** Format: double */
+            upper: number;
+            /** Format: int64 */
+            vehicles: number;
         };
     };
     responses: never;

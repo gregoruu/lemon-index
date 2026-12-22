@@ -1,90 +1,88 @@
 import {
-  ageBandNames,
-  ageBandOf,
+  carName,
   intervalText,
-  maxCars,
-  type CompareModel,
+  shortName,
+  spanAt,
+  type CarNames,
   type PlacedCar,
 } from "@/lib/compare";
 import { ticksUpTo } from "@/lib/failureRateChart";
 import { formatPercent } from "@/lib/format";
-import { modelName } from "@/lib/modelSearch";
+import { isOpenEnded, type YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
 export type CompareRow = {
-  ageBand: string;
-  cars: (CompareRowCar | undefined)[];
-};
-
-type CompareRowCar = {
-  failureRate: number;
-  confidenceInterval: [number, number];
-  averageFailureRate: number;
+  year: number;
 };
 
 export function compareRows(placedCars: PlacedCar[]): CompareRow[] {
-  return ageBandNames.map((name) => compareRow(name, placedCars));
-}
-
-function compareRow(name: string, placedCars: PlacedCar[]): CompareRow {
-  const cars: (CompareRowCar | undefined)[] = new Array(maxCars).fill(undefined);
-  for (const { slot, car } of placedCars) {
-    const ageBand = ageBandOf(car, name);
-    if (ageBand) {
-      cars[slot] = {
-        failureRate: ageBand.failureRate,
-        confidenceInterval: [ageBand.lower, ageBand.upper],
-        averageFailureRate: ageBand.averageFailureRate,
-      };
-    }
+  const ends = axisEnds(placedCars);
+  if (ends.length === 0) {
+    return [];
   }
-  return { ageBand: name, cars };
+  const [oldest, newest] = ends;
+  const rows: CompareRow[] = [];
+  for (let year = oldest.from; year <= newest.to; year++) {
+    rows.push({ year });
+  }
+  return rows;
 }
 
-export function modelLine(model: CompareModel): (number | null)[] {
-  return ageBandNames.map((name) => {
-    const index = model.ageBandNames.indexOf(name);
-    return model.ageBands[index]?.failureRate ?? null;
-  });
+export function axisEnds(placedCars: PlacedCar[]): YearSpan[] {
+  const spans = placedCars.flatMap(({ car }) => car.spans);
+  if (spans.length === 0) {
+    return [];
+  }
+  const oldest = spans.reduce((first, span) => (startsBefore(span, first) ? span : first));
+  const newest = spans.reduce((last, span) => (span.to > last.to ? span : last));
+  return [oldest, newest];
 }
 
-export function compareTicks(models: CompareModel[], placedCars: PlacedCar[]): number[] {
-  const modelRates = models.flatMap((model) => model.ageBands.map((ageBand) => ageBand.failureRate));
-  const upperLimits = placedCars.flatMap(({ car }) => car.ageBands.map((ageBand) => ageBand.upper));
-  const highest = Math.max(0.05, ...modelRates, ...upperLimits);
+function startsBefore(span: YearSpan, other: YearSpan): boolean {
+  if (span.from === other.from) {
+    return isOpenEnded(span) && !isOpenEnded(other);
+  }
+  return span.from < other.from;
+}
+
+export function compareTicks(placedCars: PlacedCar[]): number[] {
+  const rates = placedCars.flatMap(({ car }) => car.spans.map((span) => span.rate));
+  const heights = rates.flatMap((rate) => [rate.upper, rate.averageFailureRate]);
+  const highest = Math.max(0.05, ...heights);
   return ticksUpTo(highest);
 }
 
-export function loneAgeBands(rows: CompareRow[], slot: number): CompareRow[] {
-  const rates = rows.map((row) => row.cars[slot]?.failureRate ?? null);
-  return rows.filter((_, index) => isLone(rates, index));
+export function carsOfYear(placedCars: PlacedCar[], year: number): PlacedCar[] {
+  return placedCars.filter(({ car }) => spanAt(car, year) !== undefined);
 }
 
-export function isLone(rates: (number | null)[], index: number): boolean {
-  const before = rates[index - 1] ?? null;
-  const after = rates[index + 1] ?? null;
-  return rates[index] !== null && before === null && after === null;
-}
-
-export function compareAnnouncement(placedCars: PlacedCar[], name: string | undefined): string {
-  if (name === undefined || placedCars.length === 0) {
+export function compareAnnouncement(placedCars: PlacedCar[], activeYear: string | undefined): string {
+  const year = Number(activeYear);
+  const cars = carsOfYear(placedCars, year);
+  if (cars.length === 0) {
     return "";
   }
-  const age = strings.failureRateChart.ageBand(name);
-  const cars = placedCars.map((placedCar) => carAnnouncement(placedCar, name));
-  return [`${age}.`, ...cars].join(" ");
+  const heading = strings.registrationYears.firstRegistered(`${year}`);
+  const announcements = cars.map((placedCar) => carAnnouncement(placedCar, year));
+  return [`${heading}.`, ...announcements].join(" ");
 }
 
-function carAnnouncement({ car }: PlacedCar, name: string): string {
-  const texts = strings.compare.chart;
-  const ageBand = ageBandOf(car, name);
-  if (!ageBand) {
-    return texts.announcedGap(modelName(car));
+function carAnnouncement({ car }: PlacedCar, year: number): string {
+  const span = spanAt(car, year);
+  if (!span) {
+    return "";
   }
-  const failureRate = formatPercent(ageBand.failureRate);
-  const interval = intervalText(ageBand);
-  const averageRate = formatPercent(ageBand.averageFailureRate);
-  return texts.announcedCar(modelName(car), failureRate, interval, averageRate);
+  const { rate } = span;
+  const name = nameWithYears(carName(car), span);
+  const failureRate = formatPercent(rate.failureRate);
+  const interval = intervalText(rate);
+  const averageRate = formatPercent(rate.averageFailureRate);
+  return strings.compare.chart.announcedCar(name, failureRate, interval, averageRate);
+}
+
+function nameWithYears(name: string, span: YearSpan): string {
+  const joined = span.from < span.to;
+  return joined ? `${name}, ${span.label}` : name;
 }
 
 export type Point = {
@@ -93,23 +91,23 @@ export type Point = {
 };
 
 type Line = {
-  key: string;
+  slot: number;
   points: Point[];
 };
 
-export function nearestLine(lines: Line[], click: Point): string | undefined {
-  let nearestKey: string | undefined;
+export function nearestLine(lines: Line[], click: Point): number | undefined {
+  let nearestSlot: number | undefined;
   let nearestDistance = Infinity;
-  for (const { key, points } of lines) {
+  for (const { slot, points } of lines) {
     for (const point of points) {
       const distance = Math.hypot(point.x - click.x, point.y - click.y);
       if (distance < nearestDistance) {
         nearestDistance = distance;
-        nearestKey = key;
+        nearestSlot = slot;
       }
     }
   }
-  return nearestKey;
+  return nearestSlot;
 }
 
 export type LabelBox = {
@@ -117,6 +115,18 @@ export type LabelBox = {
   y: number;
   width: number;
 };
+
+export function clearOfLines(label: LabelBox, points: Point[]): LabelBox {
+  const lineSpace = 12;
+  const labelEnd = label.x + label.width;
+  const heights = points.filter(({ x }) => label.x <= x && x <= labelEnd).map(({ y }) => y);
+  const shifts = [0, -18, 18, -30, 30, -42, 42];
+  const places = shifts.map((shift) => label.y + shift);
+  const clearPlace = places.find((place) =>
+    heights.every((height) => Math.abs(height - place) >= lineSpace),
+  );
+  return { ...label, y: clearPlace ?? label.y };
+}
 
 export function spreadApart(labels: LabelBox[], gap: number): number[] {
   const positions = labels.map((label) => label.y);
@@ -148,6 +158,28 @@ function shareWidth(first: LabelBox, second: LabelBox): boolean {
 export function textWidth(text: string, fontSize: number): number {
   const widestAverageCharacter = 0.65;
   return text.length * fontSize * widestAverageCharacter;
+}
+
+export function endLabelText(car: CarNames, chosenCars: CarNames[], longest: number): string {
+  const code = shortCode(car);
+  if (code === undefined) {
+    return shortened(shortName(car), longest);
+  }
+  const modelSpace = longest - code.length - 1;
+  const modelWithCode = `${shortened(car.model, modelSpace)} ${code}`;
+  const modelRecognisable = car.model.length <= modelSpace || modelSpace >= 8;
+  if (modelRecognisable) {
+    return modelWithCode;
+  }
+  const sameCodeCars = chosenCars.filter((chosenCar) => shortCode(chosenCar) === code);
+  if (sameCodeCars.length <= 1) {
+    return shortened(code, longest);
+  }
+  return modelSpace >= 4 ? modelWithCode : shortened(car.model, longest);
+}
+
+function shortCode(car: CarNames): string | undefined {
+  return car.generationCode?.replace(/ gen$/, "");
 }
 
 export function shortened(text: string, longest: number): string {

@@ -2,35 +2,38 @@ import { CarSearch } from "@/components/compare/CarSearch";
 import { ChosenCar } from "@/components/compare/ChosenCar";
 import { ExampleComparisons } from "@/components/compare/ExampleComparisons";
 import type { FocusTarget } from "@/hooks/useCarSlots";
-import { carKey, chosenKeys, maxCars, type CompareModel, type Slot } from "@/lib/compare";
+import { chosenKeys, findChoice, maxCars, type CompareModel, type PlacedCar, type Slot } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
 type CarSlotsProps = {
   slots: Slot[];
+  placedCars: PlacedCar[];
   models: CompareModel[];
   focusTarget: FocusTarget;
   pinnedKey: string | undefined;
   onPin: (key: string | undefined) => void;
   onHover: (key: string | undefined) => void;
   onAdd: (key: string) => void;
+  onSwitch: (slot: number, key: string) => void;
   onRemove: (slot: number, byKeyboard: boolean) => void;
   onChooseExample: (keys: string[]) => void;
 };
 
 export function CarSlots({
   slots,
+  placedCars,
   models,
   focusTarget,
   pinnedKey,
   onPin,
   onHover,
   onAdd,
+  onSwitch,
   onRemove,
   onChooseExample,
 }: CarSlotsProps) {
   const keys = chosenKeys(slots);
   const empty = keys.length === 0;
-  const freeModels = models.filter((model) => !keys.includes(carKey(model)));
 
   function remove(slot: number, byKeyboard: boolean) {
     onHover(undefined);
@@ -41,37 +44,45 @@ export function CarSlots({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-2 sm:auto-rows-[5.25rem] sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-2 sm:auto-rows-[5.25rem] sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
       {slots.map((key, slot) => {
-        const model = models.find((candidate) => carKey(candidate) === key);
-        if (!model) {
+        const choice = key === null ? undefined : findChoice(key, models);
+        if (key === null || !choice) {
           return null;
         }
         const pinned = key === pinnedKey;
+        const loading = !placedCars.some((placedCar) => placedCar.slot === slot);
+        const otherKeys = keys.filter((otherKey) => otherKey !== key);
         return (
           <ChosenCar
-            key={key}
+            key={slot}
             slot={slot}
-            model={model}
+            choice={choice}
+            position={keys.indexOf(key) + 1}
+            otherKeys={otherKeys}
             autoFocus={slot === focusTarget}
+            loading={loading}
             pinned={pinned}
-            onTogglePin={() => onPin(pinned ? undefined : carKey(model))}
-            onHover={(hovered) => onHover(hovered ? carKey(model) : undefined)}
+            onTogglePin={() => onPin(pinned ? undefined : key)}
+            onHover={(hovered) => onHover(hovered ? key : undefined)}
+            onSwitch={(nextKey) => onSwitch(slot, nextKey)}
             onRemove={(byKeyboard) => remove(slot, byKeyboard)}
           />
         );
       })}
       {keys.length < maxCars && (
-        <div className={cn("h-14 sm:h-full", empty && "lg:col-span-2")}>
+        <div className={cn("h-14 sm:h-full", empty && "xl:col-span-2")}>
           <CarSearch
-            key={keys.join()}
-            models={freeModels}
+            key={keys.length}
+            models={models}
+            chosenKeys={keys}
             autoFocus={focusTarget === "search"}
-            onPick={(picked) => onAdd(carKey(picked))}
+            onPick={onAdd}
             resultsClassName={cn(
               "sm:w-80",
-              keys.length % 3 === 2 && "sm:max-lg:left-auto",
-              keys.length >= 3 && "lg:left-auto",
+              keys.length % 2 === 1 && "sm:max-md:left-auto",
+              keys.length % 3 === 2 && "md:max-xl:left-auto",
+              keys.length >= 3 && "xl:left-auto",
             )}
           />
         </div>

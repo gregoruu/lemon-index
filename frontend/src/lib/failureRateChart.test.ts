@@ -1,119 +1,107 @@
 import { expect, test } from "vitest";
-import type { AgeBandFailureRate } from "@/lib/api/models";
-import { chartPoints, endLabelsFit, nameFitsEndLabel, percentTicks } from "./failureRateChart";
+import type { RegistrationYearFailureRate } from "@/lib/api/models";
+import { chartYears, percentTicks, ticksUpTo } from "./failureRateChart";
+import { yearSpans } from "./registrationYears";
 
-const fourToFive: AgeBandFailureRate = {
-  ageBand: "4-5",
-  vehicles: 2330,
-  failedVehicles: 21,
-  failureRate: 0.009,
-  lower: 0.0059,
-  upper: 0.0137,
-  averageFailureRate: 0.0302,
+const twentyOhFour: RegistrationYearFailureRate = {
+  fromYear: 2004,
+  toYear: 2004,
+  vehicles: 3751,
+  failedVehicles: 1050,
+  failureRate: 0.28,
+  lower: 0.2658,
+  upper: 0.2946,
+  averageFailureRate: 0.266,
+  comparison: "ABOUT_AVERAGE",
+};
+
+const twentyOhFive: RegistrationYearFailureRate = {
+  fromYear: 2005,
+  toYear: 2005,
+  vehicles: 3302,
+  failedVehicles: 763,
+  failureRate: 0.2311,
+  lower: 0.217,
+  upper: 0.2458,
+  averageFailureRate: 0.2517,
   comparison: "BETTER",
 };
 
-const sixteenPlus: AgeBandFailureRate = {
-  ageBand: "16+",
-  vehicles: 2379,
-  failedVehicles: 530,
-  failureRate: 0.2228,
-  lower: 0.2066,
-  upper: 0.2398,
-  averageFailureRate: 0.2539,
+const sixToEight: RegistrationYearFailureRate = {
+  fromYear: 2006,
+  toYear: 2008,
+  vehicles: 4263,
+  failedVehicles: 673,
+  failureRate: 0.1579,
+  lower: 0.1472,
+  upper: 0.1691,
+  averageFailureRate: 0.202,
   comparison: "BETTER",
 };
 
-test("makes one point per age band in API order", () => {
-  const ageBands = [sixteenPlus, fourToFive];
+test("makes one point per year and one in the middle of joined years", () => {
+  const spans = yearSpans([twentyOhFive, sixToEight], []);
 
-  const points = chartPoints(ageBands);
+  const points = chartYears(spans);
 
-  const pointAgeBands = points.map((point) => point.ageBand);
-  expect(pointAgeBands).toEqual(["16+", "4-5"]);
+  const years = points.map((point) => point.year);
+  expect(years).toEqual([2005, 2007]);
 });
 
-test("gives a point the rate, the interval and the average of its age band", () => {
-  const ageBands = [fourToFive];
+test("gives the point the rate, the interval and the average of its years", () => {
+  const spans = yearSpans([sixToEight], []);
 
-  const [point] = chartPoints(ageBands);
+  const points = chartYears(spans);
 
-  expect(point.failureRate).toBe(0.009);
-  expect(point.confidenceInterval).toEqual([0.0059, 0.0137]);
-  expect(point.averageFailureRate).toBe(0.0302);
-});
-
-test("writes the tooltip texts of a point", () => {
-  const ageBands = [fourToFive];
-
-  const [point] = chartPoints(ageBands);
-
-  expect(point.tooltip).toEqual({
-    age: "4-5 years old",
-    failureRate: "0.9%",
-    confidenceInterval: "95% confidence interval: 0.6%–1.4%",
-    averageFailureRate: "3.0%",
-    vehicles: "2,330 inspection results",
-    comparison: "Better than average",
-    announcement:
-      "4-5 years old: 0.9% failed, 95% confidence interval: 0.6%–1.4%. Average car: 3.0%. 2,330 inspection results. Better than average.",
+  expect(points[0]).toMatchObject({
+    failureRate: 0.1579,
+    confidenceInterval: [0.1472, 0.1691],
+    averageFailureRate: 0.202,
   });
 });
 
-test("steps the percent axis by 10 points when a value is above 20%", () => {
-  const ageBands = [fourToFive, sixteenPlus];
+test("writes the tooltip texts of a point", () => {
+  const spans = yearSpans([sixToEight], []);
 
-  const ticks = percentTicks(ageBands);
+  const [point] = chartYears(spans);
+
+  expect(point.tooltip).toEqual({
+    years: "First registered 2006–2008",
+    failureRate: "15.8%",
+    confidenceInterval: "95% confidence interval: 14.7%–16.9%",
+    averageFailureRate: "20.2%",
+    vehicles: "4,263 inspection results",
+    comparison: "Better than average",
+    announcement:
+      "First registered 2006–2008: 15.8% failed, 95% confidence interval: 14.7%–16.9%. Average car: 20.2%. 4,263 inspection results. Better than average.",
+  });
+});
+
+test("leaves the years without a result empty", () => {
+  const twentyTen = { ...twentyOhFour, fromYear: 2010, toYear: 2010 };
+  const spans = yearSpans([sixToEight, twentyTen], []);
+
+  const points = chartYears(spans);
+
+  const years = points.map((point) => point.year);
+  expect(years).toEqual([2007, 2009, 2010]);
+  expect(points[1]).toEqual({ year: 2009 });
+});
+
+test("ends the percent axis above the highest upper bound", () => {
+  const ticks = percentTicks([twentyOhFour, sixToEight]);
 
   expect(ticks).toEqual([0, 0.1, 0.2, 0.3]);
 });
 
-test("steps the percent axis by 5 points when no value is above 20%", () => {
-  const ageBands = [fourToFive];
+test("ends the percent axis above the average car when it is the highest", () => {
+  const ticks = percentTicks([{ ...sixToEight, averageFailureRate: 0.33 }]);
 
-  const ticks = percentTicks(ageBands);
-
-  expect(ticks).toEqual([0, 0.05]);
+  expect(ticks).toEqual([0, 0.1, 0.2, 0.3, 0.4]);
 });
 
-test("ends the percent axis above the highest upper bound", () => {
-  const wideInterval: AgeBandFailureRate = {
-    ageBand: "14-15",
-    vehicles: 120,
-    failedVehicles: 14,
-    failureRate: 0.1167,
-    lower: 0.0707,
-    upper: 0.1863,
-    averageFailureRate: 0.1715,
-    comparison: "ABOUT_AVERAGE",
-  };
-  const ageBands = [wideInterval];
-
-  const ticks = percentTicks(ageBands);
+test("steps the percent axis by 5 points when no value is above 20%", () => {
+  const ticks = ticksUpTo(0.1863);
 
   expect(ticks).toEqual([0, 0.05, 0.1, 0.15, 0.2]);
-});
-
-test("shows the end labels when the lines end at least 16 pixels apart", () => {
-  const fit = endLabelsFit(100, 116);
-
-  expect(fit).toBe(true);
-});
-
-test("hides the end labels when the lines end closer than 16 pixels", () => {
-  const fit = endLabelsFit(116, 101);
-
-  expect(fit).toBe(false);
-});
-
-test("fits a short model name into the end label space", () => {
-  const fits = nameFitsEndLabel("TOYOTA RAV4");
-
-  expect(fits).toBe(true);
-});
-
-test("does not fit a long model name into the end label space", () => {
-  const fits = nameFitsEndLabel("MERCEDES-BENZ E 220 CDI");
-
-  expect(fits).toBe(false);
 });

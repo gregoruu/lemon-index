@@ -19,7 +19,7 @@ export const strings = {
     noMatch: (query: string) => `Nothing with enough inspections matches “${query}”.`,
   },
   failureRateTable: {
-    ageBand: "Age (years)",
+    firstRegistered: "First registered",
     failureRate: "Failed",
     confidenceInterval: "95% confidence interval",
     averageFailureRate: "Average car",
@@ -32,26 +32,31 @@ export const strings = {
     WORSE: "Worse than average",
   },
   failureRateChart: {
-    label: (name: string) =>
-      `Failure rate of the ${name} by car age, compared with the average car of the same age`,
     confidenceInterval: "95% confidence interval",
-    averageCar: "Average car of the same age",
     averageCarShort: "Average car",
     yAxis: "Failed the inspection",
-    xAxis: "Car age (years)",
-    ageBand: (ageBand: string) => `${ageBand} years old`,
-    confidenceIntervalRange: (lower: string, upper: string) =>
-      `95% confidence interval: ${lower}–${upper}`,
+  },
+  registrationYears: {
+    chartLabel: (name: string) =>
+      `Failure rate of the ${name} by first registration year, compared with the average car of the same year`,
+    axis: "First registration year",
+    firstRegistered: (years: string) => `First registered ${years}`,
+    andOlder: (year: number) => `${year} and older`,
+    upTo: (year: number) => `≤${year}`,
+    averageCar: "Average car of the same year",
+    interval: "95% interval",
+    noResults: "Fewer than 100 inspection results, so there is nothing to show yet.",
+    confidenceIntervalRange: (interval: string) => `95% confidence interval: ${interval}`,
     inspectionResults: (vehicles: string) => `${vehicles} inspection results`,
     announcement: (
-      age: string,
+      years: string,
       failureRate: string,
       confidenceInterval: string,
       averageFailureRate: string,
       vehicles: string,
       comparison: string,
     ) =>
-      `${age}: ${failureRate} failed, ${confidenceInterval}. Average car: ${averageFailureRate}. ${vehicles}. ${comparison}.`,
+      `${years}: ${failureRate} failed, ${confidenceInterval}. Average car: ${averageFailureRate}. ${vehicles}. ${comparison}.`,
   },
   faultGroups: {
     heading: "Why cars fail",
@@ -172,12 +177,10 @@ export const strings = {
   modelPage: {
     reliability: "reliability",
     allNumbers: "All numbers",
-    noAgeBands:
-      "No age group has at least 100 inspection results yet, so there are no results to show.",
     compare: "Compare",
     allMakeModels: (make: string) => `All ${make} models`,
     description: (name: string) =>
-      `How often the ${name} fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.`,
+      `How often the ${name} fails its periodic inspection, compared with the average car first registered in the same year.`,
     inspectionResults: "Inspection results",
     inspectionYears: "Inspection years",
     firstRegistered: "First registered",
@@ -188,31 +191,31 @@ export const strings = {
   },
   compare: {
     title: "Compare cars",
-    description: "How many cars fail the periodic inspection at each age.",
+    description: "Failed periodic inspections by first registration year.",
     copyLink: "Copy link",
     copied: "Copied",
     copyFailed: "Could not copy the link.",
     addCar: "Add a car",
     examples: "For example",
     modelPage: "Model page",
+    generationOf: (position: number, name: string) => `Generation of car ${position}, ${name}`,
     modelPageOf: (name: string) => `of the ${name}`,
     remove: (name: string) => `Remove ${name}`,
     interval: (lower: string, upper: string) => `${lower}–${upper}`,
     chart: {
-      label: (names: string) => `Failure rate by car age: ${names}`,
-      emptyLabel: "Failure rate of every model by car age",
-      everyModel: "Every model",
+      label: (names: string) => `Failure rate by first registration year: ${names}`,
+      empty: "Add a car to see how often it fails.",
       averageCarNarrow: "Average",
       interval: (interval: string) => `95% interval ${interval}`,
       average: (averageRate: string) => `average ${averageRate}`,
-      tooFewResults: "Fewer than 100 inspection results",
+      tooFewResults: "Fewer than 100 inspection results, so there is nothing to show yet.",
       announcedCar: (name: string, failureRate: string, interval: string, averageRate: string) =>
         `${name}: ${failureRate} failed, 95% interval ${interval}, average car ${averageRate}.`,
-      announcedGap: (name: string) => `${name}: fewer than 100 inspection results.`,
     },
     table: {
       caption: "Failed the inspection, with the 95% confidence interval as a range",
-      age: "Age",
+      firstRegistered: "Year",
+      showMore: "Show more years",
       average: "average",
       averageNarrow: "avg.",
       results: (results: string) => `, ${results} results`,
@@ -224,13 +227,13 @@ export const strings = {
   methodology: {
     title: "Methodology",
     description:
-      "Every failure rate on this site is counted from the periodic inspections of passenger cars in Estonia since 2019.",
+      "Every failure rate on this site is counted from the periodic inspections of passenger cars in Estonia in the last three full years.",
     data: {
       heading: "Data",
       source:
         "The inspections come from an open dataset of the Estonian Transport Administration (Transpordiamet), licensed under CC BY 4.0. The rates and comparisons are calculated by this site, not by the Transport Administration.",
       years:
-        "Only full years are used, so the current year is left out. This site uses the data from 2019 on, because the inspection rules changed in mid-2018: 12.6–16.0% of periodic inspections failed in each month from January to June 2018, and 18.7–20.3% from July to December.",
+        "Only the last three full years are used, and the current year is left out. Older inspections would show how the cars did when they were much younger: a car first registered in 2016 was 3 years old in 2019 and 9 years old in 2025.",
       cars: "Passenger cars are the vehicle categories M1 and M1G (off-road). Rows without a vehicle ID, make, model, first registration year or decision are not counted.",
       datasetLink: "Dataset on andmed.eesti.ee",
       licenceLink: "CC BY 4.0 licence",
@@ -250,21 +253,21 @@ export const strings = {
     },
     age: {
       heading: "Age and the average car",
-      age: "Age is the inspection year minus the year the car was first registered in any country. A car first registered in 2015 and inspected in 2024 is 9 years old. Ages are shown in pairs from 4–5 to 14–15, then 16+. Younger cars are not shown.",
+      age: "Age is the inspection year minus the year the car was first registered in any country. A car first registered in 2015 and inspected in 2024 is 9 years old. Cars younger than 4 are not shown. The model page and the compare page show the years cars were first registered. The make page uses ages in pairs from 4–5 to 14–15, then 16+, only to calculate the overall figure of each model.",
       sameAge:
-        "Older cars fail more often. In 2019–2025 the Volkswagen Passat failed 2.2% of the time at 4–5 years and 27.7% at 16+. Each age group is therefore compared with the average car of the same age, not with all cars.",
+        "Older cars fail more often. In 2023–2025 the Volkswagen Passat failed 2.0% of the time at 4–5 years and 26.8% at 16+. Each result is therefore compared with the average car of the same age, not with all cars. On the model and compare pages the line rises towards the older years mostly because those cars are older, so the distance to the average car says more than the height of the line.",
       averageCar:
-        "The average car is every passenger car in the data, weighted to the same ages and inspection years as the model. This is why the average differs between models: in 2019–2025 it was 28.3% for the Passat and 22.3% for the Nissan Qashqai at 16+.",
+        "The average car is every passenger car in the data, weighted to the same ages and inspection years as the model. This is why the average differs between models: in 2023–2025 it was 27.3% for the Passat and 22.3% for the Nissan Qashqai at 16+.",
     },
     sampleSize: {
       heading: "Small samples",
       minimum:
-        "An age group is shown only when it has at least 100 inspection results. With 20 results, a single car would move the rate by 5 percentage points.",
+        "A rate is shown only when it has at least 100 inspection results. With 20 results, a single car would move the rate by 5 percentage points. A registration year with fewer results is joined with neighbouring years until there are 100, but never across generations. A generation, or the years before the first listed one, with fewer than 100 results in total is left out, and so are ages with too few results.",
       interval:
         "Each failure rate has a 95% confidence interval (Wilson score). It shows how far the rate could be off by chance. At the same rate, fewer results give a wider interval.",
       comparison:
-        "In an age group, a model is better than average when its whole interval is below the average, and worse when its whole interval is above. Otherwise it is about average.",
-      examplesCaption: "Examples from 2019–2025, with the 95% confidence interval under each rate",
+        "In an age group or registration year, a model is better than average when its whole interval is below the average, and worse when its whole interval is above. Otherwise it is about average.",
+      examplesCaption: "Examples from 2023–2025, with the 95% confidence interval under each rate",
       car: "Car",
       carDetails: (ageBand: string, vehicles: string) =>
         `${ageBand} years, ${vehicles} results`,
@@ -272,28 +275,28 @@ export const strings = {
         {
           car: "Volkswagen Passat",
           ageBand: "8–9",
-          vehicles: "7,857",
-          failureRate: "6.8%",
-          confidenceInterval: "6.3–7.4%",
-          averageFailureRate: "9.9%",
+          vehicles: "3,859",
+          failureRate: "5.7%",
+          confidenceInterval: "5.0–6.5%",
+          averageFailureRate: "8.9%",
           comparison: "BETTER",
         },
         {
           car: "Nissan Qashqai",
-          ageBand: "6–7",
-          vehicles: "3,655",
-          failureRate: "5.7%",
-          confidenceInterval: "5.0–6.5%",
-          averageFailureRate: "6.2%",
+          ageBand: "8–9",
+          vehicles: "1,569",
+          failureRate: "8.7%",
+          confidenceInterval: "7.4–10.2%",
+          averageFailureRate: "9.0%",
           comparison: "ABOUT_AVERAGE",
         },
         {
-          car: "Peugeot 207",
-          ageBand: "8–9",
-          vehicles: "100",
-          failureRate: "22.0%",
-          confidenceInterval: "15.0–31.1%",
-          averageFailureRate: "11.1%",
+          car: "Renault Laguna",
+          ageBand: "12–13",
+          vehicles: "103",
+          failureRate: "26.2%",
+          confidenceInterval: "18.7–35.5%",
+          averageFailureRate: "15.3%",
           comparison: "WORSE",
         },
       ] as const,
@@ -303,7 +306,7 @@ export const strings = {
       levels:
         "Faults are graded minor, major or dangerous. “Why cars fail” counts major and dangerous faults and leaves out minor ones.",
       groups:
-        "The nine groups follow the official list of inspected parts. A share is the part of the inspection results in the shown age groups with at least one such fault. A car with a brake fault and a headlamp fault counts in both groups, so the shares can add up to more than the failure rate. The 95% intervals of the shares use Byar’s approximation.",
+        "The nine groups follow the official list of inspected parts. A share is the part of the inspection results with at least one such fault, counted in the age groups with at least 100 results. A car with a brake fault and a headlamp fault counts in both groups, so the shares can add up to more than the failure rate. The 95% intervals of the shares use Byar’s approximation.",
     },
     models: {
       heading: "Models and generations",

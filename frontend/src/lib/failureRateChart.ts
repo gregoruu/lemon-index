@@ -1,9 +1,10 @@
-import type { AgeBandFailureRate } from "@/lib/api/models";
+import type { RegistrationYearFailureRate } from "@/lib/api/models";
 import { formatCount, formatPercent } from "@/lib/format";
+import { middleYear, type YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
 export type TooltipTexts = {
-  age: string;
+  years: string;
   failureRate: string;
   confidenceInterval: string;
   averageFailureRate: string;
@@ -13,42 +14,59 @@ export type TooltipTexts = {
 };
 
 export type ChartPoint = {
-  ageBand: string;
+  year: number;
   failureRate: number;
   confidenceInterval: [number, number];
   averageFailureRate: number;
   tooltip: TooltipTexts;
 };
 
-export function chartPoints(ageBands: AgeBandFailureRate[]): ChartPoint[] {
-  return ageBands.map(chartPoint);
+export type YearWithoutResults = {
+  year: number;
+  tooltip?: undefined;
+};
+
+export type ChartYear = ChartPoint | YearWithoutResults;
+
+export function chartYears(spans: YearSpan[]): ChartYear[] {
+  return spans.flatMap((span, index) => {
+    const previous = spans[index - 1];
+    const gap = previous ? yearsBetween(previous, span) : [];
+    return [...gap, pointOfSpan(span)];
+  });
 }
 
-function chartPoint(ageBand: AgeBandFailureRate): ChartPoint {
-  const confidenceInterval: [number, number] = [ageBand.lower, ageBand.upper];
-  const tooltip = tooltipTexts(ageBand);
+function yearsBetween(previous: YearSpan, next: YearSpan): YearWithoutResults[] {
+  const years: YearWithoutResults[] = [];
+  for (let year = previous.to + 1; year < next.from; year++) {
+    years.push({ year });
+  }
+  return years;
+}
+
+function pointOfSpan(span: YearSpan): ChartPoint {
+  const { rate } = span;
   return {
-    ageBand: ageBand.ageBand,
-    failureRate: ageBand.failureRate,
-    confidenceInterval,
-    averageFailureRate: ageBand.averageFailureRate,
-    tooltip,
+    year: middleYear(span),
+    failureRate: rate.failureRate,
+    confidenceInterval: [rate.lower, rate.upper],
+    averageFailureRate: rate.averageFailureRate,
+    tooltip: tooltipTexts(span),
   };
 }
 
-function tooltipTexts(ageBand: AgeBandFailureRate): TooltipTexts {
-  const texts = strings.failureRateChart;
-  const age = texts.ageBand(ageBand.ageBand);
-  const failureRate = formatPercent(ageBand.failureRate);
-  const lower = formatPercent(ageBand.lower);
-  const upper = formatPercent(ageBand.upper);
-  const confidenceInterval = texts.confidenceIntervalRange(lower, upper);
-  const averageFailureRate = formatPercent(ageBand.averageFailureRate);
-  const vehicleCount = formatCount(ageBand.vehicles);
+function tooltipTexts(span: YearSpan): TooltipTexts {
+  const { label, rate } = span;
+  const texts = strings.registrationYears;
+  const years = texts.firstRegistered(label);
+  const failureRate = formatPercent(rate.failureRate);
+  const confidenceInterval = texts.confidenceIntervalRange(intervalText(rate));
+  const averageFailureRate = formatPercent(rate.averageFailureRate);
+  const vehicleCount = formatCount(rate.vehicles);
   const vehicles = texts.inspectionResults(vehicleCount);
-  const comparison = strings.comparison[ageBand.comparison];
+  const comparison = strings.comparison[rate.comparison];
   const announcement = texts.announcement(
-    age,
+    years,
     failureRate,
     confidenceInterval,
     averageFailureRate,
@@ -56,7 +74,7 @@ function tooltipTexts(ageBand: AgeBandFailureRate): TooltipTexts {
     comparison,
   );
   return {
-    age,
+    years,
     failureRate,
     confidenceInterval,
     averageFailureRate,
@@ -66,8 +84,15 @@ function tooltipTexts(ageBand: AgeBandFailureRate): TooltipTexts {
   };
 }
 
-export function percentTicks(ageBands: AgeBandFailureRate[]): number[] {
-  const highest = highestRate(ageBands);
+export function intervalText(rate: RegistrationYearFailureRate): string {
+  const lower = formatPercent(rate.lower);
+  const upper = formatPercent(rate.upper);
+  return `${lower}–${upper}`;
+}
+
+export function percentTicks(registrationYears: RegistrationYearFailureRate[]): number[] {
+  const rates = registrationYears.flatMap((rate) => [rate.upper, rate.averageFailureRate]);
+  const highest = Math.max(...rates);
   return ticksUpTo(highest);
 }
 
@@ -83,26 +108,9 @@ export function ticksUpTo(highest: number): number[] {
   return ticks;
 }
 
-function highestRate(ageBands: AgeBandFailureRate[]): number {
-  const rates = ageBands.flatMap((ageBand) => [ageBand.upper, ageBand.averageFailureRate]);
-  return Math.max(...rates);
-}
-
 function tickStep(highestPercent: number): number {
   if (highestPercent > 20) {
     return 10;
   }
   return 5;
-}
-
-export function endLabelsFit(modelY: number, averageY: number): boolean {
-  const distance = Math.abs(modelY - averageY);
-  return distance >= 16;
-}
-
-export function nameFitsEndLabel(name: string): boolean {
-  const labelSpace = 108;
-  const characterWidth = 7;
-  const nameWidth = name.length * characterWidth;
-  return nameWidth <= labelSpace;
 }

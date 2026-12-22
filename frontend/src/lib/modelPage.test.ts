@@ -1,10 +1,9 @@
 import { expect, test } from "vitest";
-import type { AgeBandFailureRate, Generation, ModelFailureRates } from "@/lib/api/models";
+import type { Generation, ModelFailureRates } from "@/lib/api/models";
 import {
   firstRegistered,
   generationPath,
   generationYears,
-  inspectionResults,
   inspectionYears,
   modelPath,
   otherPageGenerations,
@@ -26,24 +25,12 @@ const g20: Generation = {
   source: "https://en.wikipedia.org/wiki/BMW_3_Series_(G20)",
 };
 
-function ageBand(ageBandLabel: string, vehicles: number): AgeBandFailureRate {
-  return {
-    ageBand: ageBandLabel,
-    vehicles,
-    failedVehicles: 10,
-    failureRate: 0.1,
-    lower: 0.08,
-    upper: 0.12,
-    averageFailureRate: 0.1,
-    comparison: "ABOUT_AVERAGE",
-  };
-}
-
 test("names the model by its make and model", () => {
   const threeSeries: ModelFailureRates = {
     make: "BMW",
     model: "3 SERIES",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [e90, g20],
   };
@@ -58,6 +45,7 @@ test("adds the generation code to the name of a generation", () => {
     make: "BMW",
     model: "3 SERIES",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [e90, g20],
     generation: e90,
@@ -66,14 +54,6 @@ test("adds the generation code to the name of a generation", () => {
   const name = pageName(threeSeriesE90);
 
   expect(name).toBe("BMW 3 SERIES E90");
-});
-
-test("adds up the inspection results of every age band", () => {
-  const ageBands = [ageBand("8-9", 640), ageBand("10-11", 1360)];
-
-  const results = inspectionResults(ageBands);
-
-  expect(results).toBe(2000);
 });
 
 test("gives the first and the last inspection year", () => {
@@ -135,6 +115,7 @@ test("gives every generation as another page of the model page", () => {
     make: "BMW",
     model: "3 SERIES",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [e90, g20],
   };
@@ -149,6 +130,7 @@ test("gives the model page and the other generations as other pages of a generat
     make: "BMW",
     model: "3 SERIES",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [e90, g20],
     generation: e90,
@@ -164,6 +146,7 @@ test("gives no other pages for a model without generations", () => {
     make: "LADA",
     model: "NIVA",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [],
   };

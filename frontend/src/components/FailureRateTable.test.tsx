@@ -1,19 +1,56 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import type { AgeBandFailureRate } from "@/lib/api/models";
+import type { RegistrationYearFailureRate } from "@/lib/api/models";
+import { yearSpans } from "@/lib/registrationYears";
 import { FailureRateTable } from "./FailureRateTable";
 
 afterEach(() => {
   cleanup();
 });
 
+const twentyOhFour: RegistrationYearFailureRate = {
+  fromYear: 2004,
+  toYear: 2004,
+  vehicles: 3751,
+  failedVehicles: 1050,
+  failureRate: 0.28,
+  lower: 0.2658,
+  upper: 0.2946,
+  averageFailureRate: 0.266,
+  comparison: "ABOUT_AVERAGE",
+};
+
+const twentyOhFive: RegistrationYearFailureRate = {
+  fromYear: 2005,
+  toYear: 2005,
+  vehicles: 3302,
+  failedVehicles: 763,
+  failureRate: 0.2311,
+  lower: 0.217,
+  upper: 0.2458,
+  averageFailureRate: 0.2517,
+  comparison: "BETTER",
+};
+
+const sixToEight: RegistrationYearFailureRate = {
+  fromYear: 2006,
+  toYear: 2008,
+  vehicles: 4263,
+  failedVehicles: 673,
+  failureRate: 0.1579,
+  lower: 0.1472,
+  upper: 0.1691,
+  averageFailureRate: 0.202,
+  comparison: "BETTER",
+};
+
 test("shows the column headers", () => {
-  render(<FailureRateTable ageBands={[]} />);
+  render(<FailureRateTable spans={[]} />);
 
   const headers = screen.getAllByRole("columnheader");
   const headerTexts = headers.map((header) => header.textContent);
   expect(headerTexts).toEqual([
-    "Age (years)",
+    "First registered",
     "Failed",
     "95% confidence interval",
     "Average car",
@@ -22,113 +59,31 @@ test("shows the column headers", () => {
   ]);
 });
 
-test("shows one row per age band in API order", () => {
-  const fourToFive: AgeBandFailureRate = {
-    ageBand: "4-5",
-    vehicles: 2097,
-    failedVehicles: 61,
-    failureRate: 0.029,
-    lower: 0.023,
-    upper: 0.037,
-    averageFailureRate: 0.03,
-    comparison: "ABOUT_AVERAGE",
-  };
-  const eightToNine: AgeBandFailureRate = {
-    ageBand: "8-9",
-    vehicles: 794,
-    failedVehicles: 49,
-    failureRate: 0.062,
-    lower: 0.047,
-    upper: 0.081,
-    averageFailureRate: 0.085,
-    comparison: "BETTER",
-  };
-  const sixteenPlus: AgeBandFailureRate = {
-    ageBand: "16+",
-    vehicles: 3539,
-    failedVehicles: 749,
-    failureRate: 0.212,
-    lower: 0.199,
-    upper: 0.225,
-    averageFailureRate: 0.254,
-    comparison: "BETTER",
-  };
-  const ageBands = [eightToNine, sixteenPlus, fourToFive];
+test("shows one row per registration year, the newest first", () => {
+  const spans = yearSpans([twentyOhFour, twentyOhFive, sixToEight], []);
 
-  render(<FailureRateTable ageBands={ageBands} />);
+  render(<FailureRateTable spans={spans} />);
 
   const rowHeaders = screen.getAllByRole("rowheader");
-  const shownAgeBands = rowHeaders.map((rowHeader) => rowHeader.textContent);
-  expect(shownAgeBands).toEqual(["8-9", "16+", "4-5"]);
+  const years = rowHeaders.map((rowHeader) => rowHeader.textContent);
+  expect(years).toEqual(["2006–2008", "2005", "2004"]);
 });
 
-test("shows the rate, interval, average and vehicles of an age band", () => {
-  const eightToNine: AgeBandFailureRate = {
-    ageBand: "8-9",
-    vehicles: 794,
-    failedVehicles: 49,
-    failureRate: 0.0617,
-    lower: 0.047,
-    upper: 0.0806,
-    averageFailureRate: 0.085,
-    comparison: "BETTER",
-  };
-  const ageBands = [eightToNine];
+test("shows the rate, interval, average, results and comparison of a year", () => {
+  const spans = yearSpans([sixToEight], []);
 
-  render(<FailureRateTable ageBands={ageBands} />);
+  render(<FailureRateTable spans={spans} />);
 
   const cells = screen.getAllByRole("cell");
   const cellTexts = cells.map((cell) => cell.textContent);
-  expect(cellTexts).toEqual([
-    "6.2%",
-    "4.7%–8.1%",
-    "8.5%",
-    "794",
-    "Better than average",
-  ]);
+  expect(cellTexts).toEqual(["15.8%", "14.7%–16.9%", "20.2%", "4,263", "Better than average"]);
 });
 
-test("names how each age band compares with the average car", () => {
-  const fourToFive: AgeBandFailureRate = {
-    ageBand: "4-5",
-    vehicles: 2330,
-    failedVehicles: 21,
-    failureRate: 0.009,
-    lower: 0.006,
-    upper: 0.013,
-    averageFailureRate: 0.03,
-    comparison: "BETTER",
-  };
-  const twelveToThirteen: AgeBandFailureRate = {
-    ageBand: "12-13",
-    vehicles: 1044,
-    failedVehicles: 144,
-    failureRate: 0.138,
-    lower: 0.118,
-    upper: 0.16,
-    averageFailureRate: 0.149,
-    comparison: "ABOUT_AVERAGE",
-  };
-  const sixteenPlus: AgeBandFailureRate = {
-    ageBand: "16+",
-    vehicles: 1803,
-    failedVehicles: 513,
-    failureRate: 0.285,
-    lower: 0.264,
-    upper: 0.306,
-    averageFailureRate: 0.254,
-    comparison: "WORSE",
-  };
-  const ageBands = [fourToFive, twelveToThirteen, sixteenPlus];
+test("names a year that is worse than the average car", () => {
+  const spans = yearSpans([{ ...twentyOhFour, comparison: "WORSE" }], []);
 
-  render(<FailureRateTable ageBands={ageBands} />);
+  render(<FailureRateTable spans={spans} />);
 
-  const rows = screen.getAllByRole("row");
-  const ageBandRows = rows.slice(1);
-  const comparisons = ageBandRows.map((row) => row.lastElementChild?.textContent);
-  expect(comparisons).toEqual([
-    "Better than average",
-    "About average",
-    "Worse than average",
-  ]);
+  const comparison = screen.getByText("Worse than average");
+  expect(comparison).toBeTruthy();
 });

@@ -6,6 +6,10 @@ record YearAgeCount(int inspectionYear, int vehicleAge, long vehicles, long fail
 		return new YearAge(inspectionYear, vehicleAge);
 	}
 
+	int registrationYear() {
+		return inspectionYear - vehicleAge;
+	}
+
 	double failureRate() {
 		return (double) failedVehicles / vehicles;
 	}

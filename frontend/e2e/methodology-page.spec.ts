@@ -42,7 +42,7 @@ test("explains the method in sections and links to the dataset and its licence",
   const licence = page.getByRole("link", { name: "CC BY 4.0 licence" });
   await expect(licence).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");
   const passat = page.getByRole("row").filter({ hasText: "Volkswagen Passat" });
-  await expect(passat).toContainText("6.8%");
+  await expect(passat).toContainText("5.7%");
   await expect(passat).toContainText("Better than average");
 });
 
@@ -62,6 +62,6 @@ test("lets the keyboard reach the example table on a narrow screen", async ({ pa
   await licence.focus();
   await page.keyboard.press("Tab");
 
-  const examples = page.getByRole("region", { name: "Examples from 2019–2025" });
+  const examples = page.getByRole("region", { name: "Examples from 2023–2025" });
   await expect(examples).toBeFocused();
 });

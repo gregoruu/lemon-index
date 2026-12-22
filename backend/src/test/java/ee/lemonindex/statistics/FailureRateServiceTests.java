@@ -46,7 +46,21 @@ class FailureRateServiceTests {
 	}
 
 	@Test
-	void poolsEveryImportedFullYear() {
+	void countsOnlyTheThreeLatestFullYears() {
+		insert("TOYOTA", "COROLLA", lastYear - 3, 8, 500, 400);
+		insert("TOYOTA", "COROLLA", lastYear - 2, 8, 100, 10);
+		insert("TOYOTA", "COROLLA", lastYear - 1, 8, 100, 10);
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
+
+		assertThat(corolla.years()).containsExactly(lastYear - 2, lastYear - 1, lastYear);
+		assertThat(corolla.registrationYearTotal().vehicles()).isEqualTo(300L);
+		assertThat(corolla.registrationYearTotal().failedVehicles()).isEqualTo(30L);
+	}
+
+	@Test
+	void poolsTheLatestFullYears() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 60, 6);
 		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 40, 4);
 		insert("TOYOTA", "COROLLA", threeYearsAgo, 8, 100, 10);
@@ -113,9 +127,10 @@ class FailureRateServiceTests {
 
 		List<Integer> years = List.of(lastYear);
 		List<AgeBandFailureRate> noAgeBands = List.of();
+		List<RegistrationYearFailureRate> noRegistrationYears = List.of();
 		List<Generation> fiveSeriesGenerations = generations.of("BMW", "5 SERIES");
-		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "5 Series", years, noAgeBands, null, null,
-				fiveSeriesGenerations, null);
+		ModelFailureRates withoutAgeBands = new ModelFailureRates("BMW", "5 Series", years, noAgeBands,
+				noRegistrationYears, null, null, null, fiveSeriesGenerations, null);
 		assertThat(bmw).contains(withoutAgeBands);
 	}
 
@@ -465,6 +480,54 @@ class FailureRateServiceTests {
 		Optional<ModelFailureRates> w212 = failureRateService.forGeneration("mercedes-benz", "e-class", "w212");
 
 		assertThat(w212).isPresent();
+	}
+
+	@Test
+	void listsOnlyTheRegistrationYearsOfTheGeneration() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 100, 30);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 20);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2006, 100, 10);
+
+		ModelFailureRates e90 = failureRateService.forGeneration("bmw", "3-series", "e90").orElseThrow();
+
+		assertThat(e90.registrationYears()).extracting(RegistrationYearFailureRate::fromYear)
+			.containsExactly(2005, 2006);
+	}
+
+	@Test
+	void totalsOnlyTheRegistrationYearsOfTheGeneration() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 100, 30);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 20);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2006, 100, 10);
+
+		ModelFailureRates e90 = failureRateService.forGeneration("bmw", "3-series", "e90").orElseThrow();
+
+		RegistrationYearFailureRate total = e90.registrationYearTotal();
+		assertThat(total.vehicles()).isEqualTo(200L);
+		assertThat(total.failedVehicles()).isEqualTo(30L);
+	}
+
+	@Test
+	void totalsEveryRegistrationYearOnTheModelPage() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 100, 30);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 20);
+
+		ModelFailureRates threeSeries = failureRateService.forModel("bmw", "3-series").orElseThrow();
+
+		RegistrationYearFailureRate total = threeSeries.registrationYearTotal();
+		assertThat(total.vehicles()).isEqualTo(200L);
+		assertThat(total.failedVehicles()).isEqualTo(50L);
+	}
+
+	@Test
+	void hasNoTotalForAGenerationWithTooFewResults() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 100, 30);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 99, 20);
+
+		ModelFailureRates e90 = failureRateService.forGeneration("bmw", "3-series", "e90").orElseThrow();
+
+		assertThat(e90.registrationYears()).isEmpty();
+		assertThat(e90.registrationYearTotal()).isNull();
 	}
 
 	void insertFault(String make, String model, int inspectionYear, int vehicleAge, String code,

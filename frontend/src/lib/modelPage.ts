@@ -1,4 +1,4 @@
-import type { AgeBandFailureRate, Generation, GenerationSummary, ModelFailureRates } from "@/lib/api/models";
+import type { Generation, GenerationSummary, ModelFailureRates } from "@/lib/api/models";
 import { strings } from "@/strings";
 
 export function pageName(failureRates: ModelFailureRates): string {
@@ -20,14 +20,6 @@ export function otherPageGenerations(failureRates: ModelFailureRates): (Generati
   }
   const pages = [undefined, ...generations];
   return pages.filter((page) => page?.slug !== generation?.slug);
-}
-
-export function inspectionResults(ageBands: Pick<AgeBandFailureRate, "vehicles">[]): number {
-  let results = 0;
-  for (const ageBand of ageBands) {
-    results += ageBand.vehicles;
-  }
-  return results;
 }
 
 export function inspectionYears(years: number[]): string {

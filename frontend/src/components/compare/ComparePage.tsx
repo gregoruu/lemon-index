@@ -16,21 +16,38 @@ import {
   type Car,
   type CompareModel,
   type PlacedCar,
+  type Slot,
 } from "@/lib/compare";
 import { strings } from "@/strings";
 
 export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Car[] }) {
-  const { slots, focusTarget, add, clear, choose } = useCarSlots(cars);
+  const { slots, previousCars, focusTarget, add, replace, clear, choose } = useCarSlots(cars);
   const narrow = useNarrowScreen();
   const [pinnedKey, setPinnedKey] = useState<string>();
   const [hoveredKey, setHoveredKey] = useState<string>();
-  const placedCars = useMemo(() => placeCars(slots, cars), [slots, cars]);
-  const highlightedSlot = slotToHighlight(placedCars, hoveredKey ?? pinnedKey);
+  const placedCars = useMemo(
+    () => placeCars(slots, previousCars, cars),
+    [slots, previousCars, cars],
+  );
+  const highlightedSlot = slotToHighlight(slots, placedCars, hoveredKey ?? pinnedKey);
   const keys = chosenKeys(slots);
+  const shownKeys = placedCars.map(({ car }) => car.key).join();
   const empty = keys.length === 0;
 
-  function togglePin(key: string) {
+  function togglePin(slot: number) {
+    const key = slots[slot] ?? undefined;
     setPinnedKey(key === pinnedKey ? undefined : key);
+  }
+
+  function switchGeneration(slot: number, key: string) {
+    const oldKey = slots[slot];
+    if (pinnedKey === oldKey) {
+      setPinnedKey(key);
+    }
+    if (hoveredKey === oldKey) {
+      setHoveredKey(key);
+    }
+    replace(slot, key);
   }
 
   return (
@@ -48,35 +65,40 @@ export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Ca
       </DotBackground>
       <CarSlots
         slots={slots}
+        placedCars={placedCars}
         models={models}
         focusTarget={focusTarget}
         pinnedKey={pinnedKey}
         onPin={setPinnedKey}
         onHover={setHoveredKey}
         onAdd={(key) => add(key, !narrow)}
+        onSwitch={switchGeneration}
         onRemove={clear}
         onChooseExample={choose}
       />
       <CompareChartCard
-        models={models}
         placedCars={placedCars}
         highlightedSlot={highlightedSlot}
         onPickLine={togglePin}
       />
       {placedCars.length > 0 && (
         <>
-          <CompareTable placedCars={placedCars} />
           <CompareFaults placedCars={placedCars} />
+          <CompareTable key={shownKeys} placedCars={placedCars} />
         </>
       )}
     </main>
   );
 }
 
-function slotToHighlight(placedCars: PlacedCar[], key: string | undefined): number | undefined {
+function slotToHighlight(
+  slots: Slot[],
+  placedCars: PlacedCar[],
+  key: string | undefined,
+): number | undefined {
   if (placedCars.length < 2) {
     return undefined;
   }
-  const highlighted = placedCars.find(({ car }) => car.key === key);
+  const highlighted = placedCars.find(({ slot }) => slots[slot] === key);
   return highlighted?.slot;
 }
