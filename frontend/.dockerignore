@@ -1,0 +1,11 @@
+node_modules/
+.next/
+test-results/
+coverage/
+e2e/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+.env*
+Dockerfile
+.dockerignore
