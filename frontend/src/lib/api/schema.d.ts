@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/makes/{makeSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["make"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/models": {
         parameters: {
             query?: never;
@@ -120,6 +136,19 @@ export interface components {
             /** Format: int32 */
             toYear?: number;
         };
+        MakeModel: {
+            ageBands: components["schemas"]["AgeBandRate"][];
+            /** Format: int64 */
+            inspectionResults: number;
+            model: string;
+            modelSlug: string;
+            overall?: components["schemas"]["OverallComparison"];
+        };
+        MakeModels: {
+            make: string;
+            makeSlug: string;
+            models: components["schemas"]["MakeModel"][];
+        };
         ModelFailureRates: {
             ageBands: components["schemas"]["AgeBandFailureRate"][];
             faultGroups?: components["schemas"]["FaultGroup"][];
@@ -162,6 +191,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    make: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                makeSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every model of the make with at least one age band, lowest ratio to the average car first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MakeModels"];
+                };
+            };
+            /** @description No model of this make has an age band */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     models: {
         parameters: {
             query?: never;

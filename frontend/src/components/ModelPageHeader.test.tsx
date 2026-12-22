@@ -50,13 +50,13 @@ function factValue(label: string) {
   return term.nextElementSibling?.textContent;
 }
 
-test("leads back to the models and names the make", () => {
+test("leads back to the models and the make", () => {
   render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
-  const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
   const models = screen.getByRole("link", { name: "Models" });
   expect(models.getAttribute("href")).toBe("/");
-  expect(breadcrumb.textContent).toContain("BMW");
+  const make = screen.getByRole("link", { name: "BMW" });
+  expect(make.getAttribute("href")).toBe("/models/bmw");
 });
 
 test("names the model in the heading", () => {
@@ -128,6 +128,15 @@ test("reserves the space of the longest title among the other pages of the model
   expect(reservedTexts).toContain(
     "How often the BMW 3 SERIES G20 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
   );
+});
+
+test("does not link the make when the model has no results to show", () => {
+  const withoutResults = { ...threeSeries, ageBands: [] };
+
+  render(<ModelPageHeader failureRates={withoutResults} makeSlug="bmw" modelSlug="3-series" />);
+
+  const makeLink = screen.queryByRole("link", { name: "BMW" });
+  expect(makeLink).toBeNull();
 });
 
 test("links to the comparison of the model", () => {

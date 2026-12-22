@@ -56,6 +56,20 @@ class FailureCountRepository {
 			.list();
 	}
 
+	List<FamilySpelling> familySpellings(String makeSlug, List<Integer> years) {
+		return jdbcClient.sql("""
+				select make_slug, family_slug, make, family, sum(vehicles) as vehicles
+				from failure_count
+				where make_slug = :makeSlug and inspection_year in (:years)
+				group by make_slug, family_slug, make, family
+				order by make_slug, family_slug, make, family
+				""")
+			.param("makeSlug", makeSlug)
+			.param("years", years)
+			.query(FamilySpelling.class)
+			.list();
+	}
+
 	List<YearAgeCount> countsByYearAndAge(String makeSlug, String familySlug, List<Integer> years,
 			FirstRegistrationYears registrationYears) {
 		return jdbcClient.sql("""
@@ -83,6 +97,21 @@ class FailureCountRepository {
 				group by make_slug, family_slug, inspection_year, vehicle_age
 				order by make_slug, family_slug
 				""")
+			.param("years", years)
+			.query(FamilyYearAgeCount.class)
+			.list();
+	}
+
+	List<FamilyYearAgeCount> countsByFamilyYearAndAge(String makeSlug, List<Integer> years) {
+		return jdbcClient.sql("""
+				select make_slug, family_slug, inspection_year, vehicle_age,
+					sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
+				from failure_count
+				where make_slug = :makeSlug and inspection_year in (:years)
+				group by make_slug, family_slug, inspection_year, vehicle_age
+				order by make_slug, family_slug
+				""")
+			.param("makeSlug", makeSlug)
 			.param("years", years)
 			.query(FamilyYearAgeCount.class)
 			.list();

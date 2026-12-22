@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { Fact } from "@/components/Fact";
 import { DotBackground } from "@/components/ui/DotBackground";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
 import { carKey, compareHref } from "@/lib/compare";
@@ -21,6 +23,8 @@ type ModelPageHeaderProps = {
 export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPageHeaderProps) {
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
+  const hasMakePage = failureRates.ageBands.length > 0 || generation !== undefined;
+  const makeHref = hasMakePage ? `/models/${makeSlug}` : undefined;
   const otherPages = otherPageGenerations(failureRates);
   const results = inspectionResults(failureRates.ageBands);
   const resultsText = formatCount(results);
@@ -32,7 +36,7 @@ export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPage
     <DotBackground className="-mx-4 px-4 pt-1">
       <header className="space-y-3">
         <div className="flex justify-between gap-4 text-sm">
-          <Breadcrumb make={make} />
+          <Breadcrumb make={make} makeHref={makeHref} />
           {canCompare && <Link href={compareAddress}>{texts.compare}</Link>}
         </div>
         <div className="grid">
@@ -97,25 +101,4 @@ function Title({ failureRates, generation }: PageTextProps) {
 function Description({ failureRates, generation }: PageTextProps) {
   const name = nameOf(failureRates, generation);
   return <>{strings.modelPage.description(name)}</>;
-}
-
-function Breadcrumb({ make }: { make: string }) {
-  return (
-    <nav aria-label={strings.modelPage.breadcrumb} className="text-ink-secondary">
-      <Link href="/" className="no-underline hover:text-ink">
-        {strings.modelPage.models}
-      </Link>
-      <span className="px-2 text-neutral-300">/</span>
-      <span>{make}</span>
-    </nav>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-ink-secondary">{label}</dt>
-      <dd className="mt-0.5 text-base font-medium tabular-nums">{value}</dd>
-    </div>
-  );
 }
