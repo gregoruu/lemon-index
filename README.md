@@ -21,3 +21,7 @@ Stop everything and keep the data:
 ```
 docker compose --profile app down
 ```
+
+## Data
+
+[Maismaasõidukite tehnoülevaatused Eestis](https://andmed.eesti.ee/datasets/maismaasoidukite-tehnoulevaatused-eestis), Estonian Transport Administration (Transpordiamet), CC BY 4.0.
