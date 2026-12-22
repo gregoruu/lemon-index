@@ -118,6 +118,7 @@ test("keeps the age band names of a model and rounds its rates", () => {
     modelSlug: "9-3",
     inspectionResults: 500,
     ageBands: [{ ageBand: "16+", failureRate: 0.21164, averageFailureRate: 0.25387 }],
+    generations: [],
   };
 
   const compareModel = toCompareModel(summary);

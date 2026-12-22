@@ -136,6 +136,14 @@ export interface components {
             /** Format: int32 */
             toYear?: number;
         };
+        GenerationSummary: {
+            code: string;
+            /** Format: int32 */
+            fromYear: number;
+            slug: string;
+            /** Format: int32 */
+            toYear?: number;
+        };
         MakeModel: {
             ageBands: components["schemas"]["AgeBandRate"][];
             /** Format: int64 */
@@ -161,6 +169,7 @@ export interface components {
         };
         ModelSummary: {
             ageBands: components["schemas"]["AgeBandRate"][];
+            generations: components["schemas"]["GenerationSummary"][];
             /** Format: int64 */
             inspectionResults: number;
             make: string;

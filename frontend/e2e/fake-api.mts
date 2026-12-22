@@ -1,5 +1,11 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { Generation, MakeModels, ModelFailureRates, ModelSummary } from "@/lib/api/models";
+import type {
+  Generation,
+  GenerationSummary,
+  MakeModels,
+  ModelFailureRates,
+  ModelSummary,
+} from "@/lib/api/models";
 
 const corollaVerso: ModelFailureRates = {
   make: "Toyota",
@@ -569,6 +575,10 @@ const toyota: MakeModels = {
 
 const makesByPath = new Map<string, MakeModels>([["/api/makes/toyota", toyota]]);
 
+function generationSummaryOf({ code, slug, fromYear, toYear }: Generation): GenerationSummary {
+  return { code, slug, fromYear, toYear };
+}
+
 function summaryOf(path: string, failureRates: ModelFailureRates): ModelSummary {
   const [makeSlug, modelSlug] = path.replace("/api/models/", "").split("/");
   const inspectionResults = failureRates.ageBands.reduce((sum, ageBand) => sum + ageBand.vehicles, 0);
@@ -577,7 +587,16 @@ function summaryOf(path: string, failureRates: ModelFailureRates): ModelSummary 
     failureRate: ageBand.failureRate,
     averageFailureRate: ageBand.averageFailureRate,
   }));
-  return { make: failureRates.make, model: failureRates.model, makeSlug, modelSlug, inspectionResults, ageBands };
+  const generations = failureRates.generations.map(generationSummaryOf);
+  return {
+    make: failureRates.make,
+    model: failureRates.model,
+    makeSlug,
+    modelSlug,
+    inspectionResults,
+    ageBands,
+    generations,
+  };
 }
 
 function modelList(): ModelSummary[] {

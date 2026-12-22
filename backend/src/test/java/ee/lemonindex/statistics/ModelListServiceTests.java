@@ -72,6 +72,27 @@ class ModelListServiceTests {
 	}
 
 	@Test
+	void givesTheGenerationsOfAModelOldestFirst() {
+		insert("SKODA", "SUPERB", lastYear, 8, 100, 10);
+
+		ModelSummary superb = modelListService.models().getFirst();
+
+		GenerationSummary first = new GenerationSummary("3U", "3u", 2002, 2007);
+		GenerationSummary second = new GenerationSummary("3T", "3t", 2008, 2014);
+		GenerationSummary third = new GenerationSummary("3V", "3v", 2015, null);
+		assertThat(superb.generations()).containsExactly(first, second, third);
+	}
+
+	@Test
+	void givesNoGenerationsForAModelWithoutThem() {
+		insert("LADA", "NIVA", lastYear, 8, 100, 10);
+
+		ModelSummary niva = modelListService.models().getFirst();
+
+		assertThat(niva.generations()).isEmpty();
+	}
+
+	@Test
 	void leavesOutAModelWithoutAnAgeBand() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
 		insert("TOYOTA", "YARIS", lastYear, 8, 99, 10);

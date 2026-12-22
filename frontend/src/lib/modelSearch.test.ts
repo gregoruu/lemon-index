@@ -90,6 +90,7 @@ test("rounds the rates for the browser", () => {
     modelSlug: "corolla",
     inspectionResults: 640,
     ageBands: [{ ageBand: "8-9", failureRate: 0.123456, averageFailureRate: 0.17149 }],
+    generations: [],
   };
 
   const [corolla] = toSearchModels([summary]);
