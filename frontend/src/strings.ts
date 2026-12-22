@@ -3,6 +3,10 @@ export const strings = {
   description:
     "Car reliability based on the periodic inspection data of the Estonian Transport Administration.",
   source: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
+  siteNavigation: {
+    label: "Main",
+    methodology: "Methodology",
+  },
   home: {
     description:
       "How often does your car fail the periodic inspection compared with the average car of the same age?",
@@ -155,6 +159,123 @@ export const strings = {
     fromYear: (year: number) => `from ${year}`,
     yearRange: (from: number, to: number) => `${from}–${to}`,
     openYearRange: (from: number) => `${from}–`,
+  },
+  methodology: {
+    title: "Methodology",
+    description:
+      "Every failure rate on this site is counted from the periodic inspections of passenger cars in Estonia since 2019.",
+    data: {
+      heading: "Data",
+      source:
+        "The inspections come from an open dataset of the Estonian Transport Administration (Transpordiamet), licensed under CC BY 4.0. The rates and comparisons are calculated by this site, not by the Transport Administration.",
+      years:
+        "Only full years are used, so the current year is left out. This site uses the data from 2019 on, because the inspection rules changed in mid-2018: 12.6–16.0% of periodic inspections failed in each month from January to June 2018, and 18.7–20.3% from July to December.",
+      cars: "Passenger cars are the vehicle categories M1 and M1G (off-road). Rows without a vehicle ID, make, model, first registration year or decision are not counted.",
+      datasetLink: "Dataset on andmed.eesti.ee",
+      licenceLink: "CC BY 4.0 licence",
+    },
+    failing: {
+      heading: "What counts as failing",
+      firstAttempt:
+        "Only regular periodic inspections count. A car that fails and then passes the repeat inspection still counts as failed. Other inspection types, such as those for taxis and ambulances, are not counted.",
+      decisionsIntro: "A car has failed when the inspection ended with one of three decisions:",
+      decisions: [
+        { name: "Repeat inspection needed", code: "KORDUVALE" },
+        { name: "Unfit to drive", code: "SOITMISEKS_KOLBMATU" },
+        { name: "Inspection interrupted", code: "KATKESTATUD" },
+      ],
+      inspectionResult:
+        "One inspection result is one car in one year. A car inspected in 2022, 2023 and 2024 gives three results. A car with two periodic inspections in the same year gives one, and it is a fail if either inspection failed.",
+    },
+    age: {
+      heading: "Age and the average car",
+      age: "Age is the inspection year minus the year the car was first registered in any country. A car first registered in 2015 and inspected in 2024 is 9 years old. Ages are shown in pairs from 4–5 to 14–15, then 16+. Younger cars are not shown.",
+      sameAge:
+        "Older cars fail more often. In 2019–2025 the Volkswagen Passat failed 2.2% of the time at 4–5 years and 27.7% at 16+. Each age group is therefore compared with the average car of the same age, not with all cars.",
+      averageCar:
+        "The average car is every passenger car in the data, weighted to the same ages and inspection years as the model. This is why the average differs between models: in 2019–2025 it was 28.3% for the Passat and 22.3% for the Nissan Qashqai at 16+.",
+    },
+    sampleSize: {
+      heading: "Small samples",
+      minimum:
+        "An age group is shown only when it has at least 100 inspection results. With 20 results, a single car would move the rate by 5 percentage points.",
+      interval:
+        "Each failure rate has a 95% confidence interval (Wilson score). It shows how far the rate could be off by chance. At the same rate, fewer results give a wider interval.",
+      comparison:
+        "In an age group, a model is better than average when its whole interval is below the average, and worse when its whole interval is above. Otherwise it is about average.",
+      examplesCaption: "Examples from 2019–2025, with the 95% confidence interval under each rate",
+      car: "Car",
+      carDetails: (ageBand: string, vehicles: string) =>
+        `${ageBand} years, ${vehicles} results`,
+      examples: [
+        {
+          car: "Volkswagen Passat",
+          ageBand: "8–9",
+          vehicles: "7,857",
+          failureRate: "6.8%",
+          confidenceInterval: "6.3–7.4%",
+          averageFailureRate: "9.9%",
+          comparison: "BETTER",
+        },
+        {
+          car: "Nissan Qashqai",
+          ageBand: "6–7",
+          vehicles: "3,655",
+          failureRate: "5.7%",
+          confidenceInterval: "5.0–6.5%",
+          averageFailureRate: "6.2%",
+          comparison: "ABOUT_AVERAGE",
+        },
+        {
+          car: "Peugeot 207",
+          ageBand: "8–9",
+          vehicles: "100",
+          failureRate: "22.0%",
+          confidenceInterval: "15.0–31.1%",
+          averageFailureRate: "11.1%",
+          comparison: "WORSE",
+        },
+      ] as const,
+    },
+    faults: {
+      heading: "Faults",
+      levels:
+        "Faults are graded minor, major or dangerous. “Why cars fail” counts major and dangerous faults and leaves out minor ones.",
+      groups:
+        "The nine groups follow the official list of inspected parts. A share is the part of the inspection results in the shown age groups with at least one such fault. A car with a brake fault and a headlamp fault counts in both groups, so the shares can add up to more than the failure rate. The 95% intervals of the shares use Byar’s approximation.",
+    },
+    models: {
+      heading: "Models and generations",
+      families:
+        "The data spells one model in many ways. “320D”, “320D XDRIVE” and “318I” are all counted as the BMW 3 Series, and “PASSAT VARIANT” as the Volkswagen Passat. Engine, drive and body versions are usually counted together.",
+      generations:
+        "The data does not name the generation, so it is taken from the first registration year. A 3 Series first registered in 2005–2011 counts as an E90, and one first registered in 2012–2018 as an F30. In a changeover year all cars count as the newer generation, even if some are the older one. The start years are checked against Wikipedia, and not every model has generations listed.",
+    },
+    limits: {
+      heading: "What the numbers cannot say",
+      items: [
+        {
+          name: "Mileage",
+          text: "The data has no mileage. A model that is driven a lot is compared with cars that may be driven less.",
+        },
+        {
+          name: "Care",
+          text: "The data does not say how the owner looked after the car.",
+        },
+        {
+          name: "Scrapped cars",
+          text: "A car that has been scrapped is no longer inspected. The oldest age groups show only the cars that were still in use when inspected.",
+        },
+        {
+          name: "Breakdowns",
+          text: "The data records inspections, not breakdowns or repair costs.",
+        },
+        {
+          name: "Other countries",
+          text: "All inspections were made in Estonia. The same model may do better or worse elsewhere.",
+        },
+      ],
+    },
   },
   modelNotFound: {
     heading: "Model not found",
