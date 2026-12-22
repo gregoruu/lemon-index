@@ -20,7 +20,7 @@ export function ModelPageHeader({ failureRates }: { failureRates: ModelFailureRa
   const yearsText = inspectionYears(failureRates.years);
   const registeredText = firstRegistered(generation);
   return (
-    <DotBackground className="-mx-4 px-4 pt-4 pb-2">
+    <DotBackground className="-mx-4 px-4 pt-1">
       <header className="space-y-3">
         <Breadcrumb make={make} />
         <div className="grid">
