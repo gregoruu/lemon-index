@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -21,22 +22,61 @@ public class InspectionImportService {
 
 	private final InspectionFileReader fileReader;
 
+	private final ImportedFileRepository importedFileRepository;
+
 	private final ApplicationEventPublisher eventPublisher;
 
 	InspectionImportService(InspectionRepository inspectionRepository, InspectionFileReader fileReader,
-			ApplicationEventPublisher eventPublisher) {
+			ImportedFileRepository importedFileRepository, ApplicationEventPublisher eventPublisher) {
 		this.inspectionRepository = inspectionRepository;
 		this.fileReader = fileReader;
+		this.importedFileRepository = importedFileRepository;
 		this.eventPublisher = eventPublisher;
 	}
 
 	@Transactional
 	public ImportResult importFile(Path file) {
 		inspectionRepository.lockAgainstOtherImports();
+		String sha256 = FileHash.sha256(file);
+		return replaceYear(file, sha256);
+	}
+
+	@Transactional
+	public Optional<ImportResult> importYearIfChanged(int year, Path file) {
+		inspectionRepository.lockAgainstOtherImports();
+		String sha256 = FileHash.sha256(file);
+		String name = String.valueOf(year);
+		if (importedFileRepository.isImported(name, sha256)) {
+			return Optional.empty();
+		}
+		ImportResult result = replaceYear(file, sha256);
+		checkExpectedYear(year, result);
+		return Optional.of(result);
+	}
+
+	public boolean hasDecember(Path file) {
+		try (InputStream input = Files.newInputStream(file);
+				MappingIterator<Inspection> inspections = fileReader.read(input)) {
+			while (inspections.hasNext()) {
+				Inspection inspection = inspections.next();
+				if (inspection.isInDecember()) {
+					return true;
+				}
+			}
+		}
+		catch (IOException ex) {
+			throw new UncheckedIOException(ex);
+		}
+		return false;
+	}
+
+	private ImportResult replaceYear(Path file, String sha256) {
 		ImportResult result = saveInspections(file);
 		checkRowsWereFound(file, result);
 		inspectionRepository.updateTableStatistics();
 		publishYearImported(result.year());
+		String name = String.valueOf(result.year());
+		importedFileRepository.save(name, sha256);
 		return result;
 	}
 
@@ -81,6 +121,13 @@ public class InspectionImportService {
 		int rowYear = inspection.year();
 		if (rowYear != fileYear) {
 			throw new IllegalArgumentException(file + " has rows from years " + fileYear + " and " + rowYear);
+		}
+	}
+
+	private void checkExpectedYear(int expectedYear, ImportResult result) {
+		if (result.year() != expectedYear) {
+			throw new IllegalArgumentException(
+					"The file of year " + expectedYear + " has inspections of year " + result.year());
 		}
 	}
 

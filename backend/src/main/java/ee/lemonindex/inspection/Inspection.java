@@ -1,5 +1,6 @@
 package ee.lemonindex.inspection;
 
+import java.time.Month;
 import java.time.YearMonth;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -22,6 +23,10 @@ record Inspection(
 
 	int year() {
 		return inspectionMonth.getYear();
+	}
+
+	boolean isInDecember() {
+		return inspectionMonth.getMonth() == Month.DECEMBER;
 	}
 
 	boolean isPassengerCar() {

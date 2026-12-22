@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,18 +21,39 @@ public class FaultImportService {
 
 	private final FaultFileReader fileReader;
 
-	FaultImportService(FaultRepository faultRepository, FaultFileReader fileReader) {
+	private final ImportedFileRepository importedFileRepository;
+
+	FaultImportService(FaultRepository faultRepository, FaultFileReader fileReader,
+			ImportedFileRepository importedFileRepository) {
 		this.faultRepository = faultRepository;
 		this.fileReader = fileReader;
+		this.importedFileRepository = importedFileRepository;
 	}
 
 	@Transactional
 	public long importFile(Path file) {
 		faultRepository.lockAgainstOtherImports();
+		String sha256 = FileHash.sha256(file);
+		return replaceFaults(file, sha256);
+	}
+
+	@Transactional
+	public Optional<Long> importFileIfChanged(Path file) {
+		faultRepository.lockAgainstOtherImports();
+		String sha256 = FileHash.sha256(file);
+		if (importedFileRepository.isImported("rike.csv", sha256)) {
+			return Optional.empty();
+		}
+		long rows = replaceFaults(file, sha256);
+		return Optional.of(rows);
+	}
+
+	private long replaceFaults(Path file, String sha256) {
 		faultRepository.deleteAll();
 		long rows = saveFaults(file);
 		checkRowsWereFound(file, rows);
 		faultRepository.updateTableStatistics();
+		importedFileRepository.save("rike.csv", sha256);
 		return rows;
 	}
 
