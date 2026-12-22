@@ -260,6 +260,7 @@ test("gives a car the code of its generation", () => {
     generations: [],
     generation: { ...e90, source: "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)" },
     ageBands: [],
+    registrationYears: [],
   };
 
   const threeSeriesE90 = toCar("bmw/3-series/e90", failureRates);
