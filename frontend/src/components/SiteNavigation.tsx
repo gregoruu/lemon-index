@@ -10,8 +10,8 @@ export function SiteNavigation() {
   const texts = strings.siteNavigation;
   return (
     <header>
-      <nav aria-label={texts.label} className="flex h-9 items-center justify-between text-sm">
-        <NavigationLink href="/" className="font-semibold text-ink">
+      <nav aria-label={texts.label} className="flex h-16 items-center justify-between sm:h-20">
+        <NavigationLink href="/" className="text-lg font-semibold tracking-tight text-ink sm:text-xl">
           {strings.title}
         </NavigationLink>
         <NavigationLink
