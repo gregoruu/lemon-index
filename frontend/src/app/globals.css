@@ -19,3 +19,25 @@
     @apply underline;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ratio-dot {
+    animation: ratio-dot 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .ratio-interval {
+    animation: ratio-interval 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes ratio-dot {
+  from {
+    left: var(--average-car-left);
+  }
+}
+
+@keyframes ratio-interval {
+  from {
+    opacity: 0;
+  }
+}

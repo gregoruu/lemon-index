@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
 
 const columns =
-  "grid grid-cols-[1fr_auto] gap-x-4 px-4 sm:px-6 lg:grid-cols-[10rem_minmax(0,1fr)_4.5rem_5.5rem_5.5rem] lg:items-center lg:gap-x-6";
+  "grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 sm:px-6 lg:grid-cols-[10rem_minmax(0,1fr)_4.5rem_5.5rem_5.5rem] lg:items-center lg:gap-x-6";
 
 export function MakeModelList({ makeModels }: { makeModels: MakeModels }) {
   const rows = makeModelRows(makeModels);
@@ -16,7 +16,7 @@ export function MakeModelList({ makeModels }: { makeModels: MakeModels }) {
   return (
     <section className="rounded-3xl border border-neutral-200 bg-white pb-3 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.08)]">
       <ListHeader scale={scale} />
-      <ol>
+      <ol role="list">
         {rows.map((row, index) => (
           <li key={row.href}>
             <ModelRow row={row} index={index} scale={scale} />
@@ -69,7 +69,7 @@ function ModelRow({ row, index, scale }: ModelRowProps) {
         "group scroll-mt-24 py-2.5 no-underline transition-colors hover:bg-neutral-50 focus-visible:bg-neutral-50 lg:py-0",
       )}
     >
-      <span className="font-medium group-hover:underline">{row.model}</span>
+      <span className="font-medium wrap-anywhere group-hover:underline">{row.model}</span>
       <span className="text-sm text-ink-secondary tabular-nums lg:hidden">
         <span className="font-medium text-ink">{failureRate}</span> {versusAverage}
       </span>

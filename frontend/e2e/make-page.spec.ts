@@ -87,3 +87,16 @@ test("keeps the focused row below the sticky header when moving back up", async 
   const headerBottom = headerBox!.y + headerBox!.height;
   expect(rowBox!.y).toBeGreaterThanOrEqual(headerBottom);
 });
+
+test("draws each model at its place without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/models/toyota");
+
+  const plot = page.getByRole("listitem").first().getByRole("img");
+  const dot = plot.locator(".ratio-dot");
+  const averageCarLeft = await dot.evaluate((element) => element.style.getPropertyValue("--average-car-left"));
+  const dotLeft = await dot.evaluate((element) => element.style.left);
+  expect(parseFloat(dotLeft)).toBeLessThan(parseFloat(averageCarLeft));
+  await context.close();
+});

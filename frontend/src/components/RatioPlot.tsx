@@ -1,6 +1,4 @@
-"use client";
-
-import { MotionConfig, motion } from "motion/react";
+import type { CSSProperties } from "react";
 import type { OverallComparison } from "@/lib/api/models";
 import {
   averageCarRatio,
@@ -58,29 +56,27 @@ function RatioDot({ overall, index, scale }: RatioDotProps) {
   const isCutOff = overall.upper > scale.end;
   const dotDelay = Math.min(index * 0.025, 0.4);
   const intervalDelay = dotDelay + 0.3;
-  const movement = { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const };
+  const intervalStyle = { left: intervalLeft, width, animationDelay: `${intervalDelay}s` };
+  const dotStyle = {
+    left: ratioLeft,
+    animationDelay: `${dotDelay}s`,
+    "--average-car-left": averageCarLeft,
+  } as CSSProperties;
   return (
-    <MotionConfig reducedMotion="user">
-      <span role="img" aria-label={description} className="absolute inset-0">
-        <motion.span
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ ...movement, delay: intervalDelay }}
-          className={cn(
-            "ratio-interval absolute top-1/2 h-1 -translate-y-1/2 rounded-full",
-            isCutOff
-              ? "bg-linear-to-r from-chart-model/25 from-60% to-transparent"
-              : "bg-chart-model/25",
-          )}
-          style={{ left: intervalLeft, width }}
-        />
-        <motion.span
-          initial={{ left: averageCarLeft }}
-          animate={{ left: ratioLeft }}
-          transition={{ ...movement, delay: dotDelay }}
-          className="ratio-dot absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-chart-model"
-        />
-      </span>
-    </MotionConfig>
+    <span role="img" aria-label={description} className="absolute inset-0">
+      <span
+        className={cn(
+          "ratio-interval absolute top-1/2 h-1 -translate-y-1/2 rounded-full",
+          isCutOff
+            ? "bg-linear-to-r from-chart-model/25 from-60% to-transparent"
+            : "bg-chart-model/25",
+        )}
+        style={intervalStyle}
+      />
+      <span
+        className="ratio-dot absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-chart-model"
+        style={dotStyle}
+      />
+    </span>
   );
 }
