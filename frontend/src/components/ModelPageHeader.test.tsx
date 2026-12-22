@@ -51,7 +51,7 @@ function factValue(label: string) {
 }
 
 test("leads back to the models and names the make", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
   const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
   const models = screen.getByRole("link", { name: "Models" });
@@ -60,14 +60,14 @@ test("leads back to the models and names the make", () => {
 });
 
 test("names the model in the heading", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
   const heading = screen.getByRole("heading", { level: 1 });
   expect(heading.textContent).toBe("BMW 3 SERIES");
 });
 
 test("adds the generation code to the heading of a generation", () => {
-  render(<ModelPageHeader failureRates={threeSeriesE90} />);
+  render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" modelSlug="3-series" />);
 
   const heading = screen.getByRole("heading", { level: 1 });
   const code = screen.getByText("E90");
@@ -76,7 +76,7 @@ test("adds the generation code to the heading of a generation", () => {
 });
 
 test("describes what the page shows", () => {
-  render(<ModelPageHeader failureRates={threeSeriesE90} />);
+  render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" modelSlug="3-series" />);
 
   const description = screen.getByText(
     "How often the BMW 3 SERIES E90 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
@@ -85,42 +85,42 @@ test("describes what the page shows", () => {
 });
 
 test("gives the number of inspection results", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
   const results = factValue("Inspection results");
   expect(results).toBe("6,159");
 });
 
 test("gives the first and the last inspection year", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
   const years = factValue("Inspection years");
   expect(years).toBe("2019–2025");
 });
 
 test("says all years are first registered on the model page", () => {
-  render(<ModelPageHeader failureRates={threeSeries} />);
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
   const registered = factValue("First registered");
   expect(registered).toBe("all years");
 });
 
 test("gives the first registration years of a generation", () => {
-  render(<ModelPageHeader failureRates={threeSeriesE90} />);
+  render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" modelSlug="3-series" />);
 
   const registered = factValue("First registered");
   expect(registered).toBe("2005–2011");
 });
 
 test("gives the start year of the newest generation", () => {
-  render(<ModelPageHeader failureRates={threeSeriesG20} />);
+  render(<ModelPageHeader failureRates={threeSeriesG20} makeSlug="bmw" modelSlug="3-series" />);
 
   const registered = factValue("First registered");
   expect(registered).toBe("from 2019");
 });
 
 test("reserves the space of the longest title among the other pages of the model", () => {
-  const { container } = render(<ModelPageHeader failureRates={threeSeries} />);
+  const { container } = render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
   const reserved = container.querySelectorAll('[aria-hidden="true"].invisible');
   const reservedTexts = Array.from(reserved, (element) => element.textContent);
@@ -128,4 +128,19 @@ test("reserves the space of the longest title among the other pages of the model
   expect(reservedTexts).toContain(
     "How often the BMW 3 SERIES G20 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
   );
+});
+
+test("links to the comparison of the model", () => {
+  render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" modelSlug="3-series" />);
+
+  const compare = screen.getByRole("link", { name: "Compare" });
+  expect(compare.getAttribute("href")).toBe("/compare?cars=bmw/3-series");
+});
+
+test("has no comparison link without age bands", () => {
+  const withoutAgeBands: ModelFailureRates = { ...threeSeries, ageBands: [] };
+  render(<ModelPageHeader failureRates={withoutAgeBands} makeSlug="bmw" modelSlug="3-series" />);
+
+  const compare = screen.queryByRole("link", { name: "Compare" });
+  expect(compare).toBeNull();
 });

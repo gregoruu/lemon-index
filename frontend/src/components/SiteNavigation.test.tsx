@@ -41,3 +41,14 @@ test("marks no link as current on a model page", () => {
   const current = screen.queryByRole("link", { current: "page" });
   expect(current).toBeNull();
 });
+
+test("links to the comparison before the methodology", () => {
+  vi.mocked(usePathname).mockReturnValue("/compare");
+  render(<SiteNavigation />);
+
+  const links = screen.getAllByRole("link");
+  const names = links.map((link) => link.textContent);
+  expect(names).toEqual(["Lemon Index", "Compare", "Methodology"]);
+  const current = screen.getByRole("link", { current: "page" });
+  expect(current.getAttribute("href")).toBe("/compare");
+});

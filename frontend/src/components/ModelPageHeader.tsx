@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DotBackground } from "@/components/ui/DotBackground";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
+import { carKey, compareHref } from "@/lib/compare";
 import { formatCount } from "@/lib/format";
 import {
   firstRegistered,
@@ -11,18 +12,29 @@ import {
 } from "@/lib/modelPage";
 import { strings } from "@/strings";
 
-export function ModelPageHeader({ failureRates }: { failureRates: ModelFailureRates }) {
+type ModelPageHeaderProps = {
+  failureRates: ModelFailureRates;
+  makeSlug: string;
+  modelSlug: string;
+};
+
+export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPageHeaderProps) {
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
   const otherPages = otherPageGenerations(failureRates);
   const results = inspectionResults(failureRates.ageBands);
   const resultsText = formatCount(results);
   const yearsText = inspectionYears(failureRates.years);
+  const canCompare = failureRates.ageBands.length > 0;
+  const compareAddress = compareHref([carKey({ makeSlug, modelSlug })]);
   const registeredText = firstRegistered(generation);
   return (
     <DotBackground className="-mx-4 px-4 pt-1">
       <header className="space-y-3">
-        <Breadcrumb make={make} />
+        <div className="flex justify-between gap-4 text-sm">
+          <Breadcrumb make={make} />
+          {canCompare && <Link href={compareAddress}>{texts.compare}</Link>}
+        </div>
         <div className="grid">
           <h1 className="text-4xl font-semibold tracking-tight [grid-area:1/1]">
             <Title failureRates={failureRates} generation={generation} />
@@ -89,7 +101,7 @@ function Description({ failureRates, generation }: PageTextProps) {
 
 function Breadcrumb({ make }: { make: string }) {
   return (
-    <nav aria-label={strings.modelPage.breadcrumb} className="text-sm text-ink-secondary">
+    <nav aria-label={strings.modelPage.breadcrumb} className="text-ink-secondary">
       <Link href="/" className="no-underline hover:text-ink">
         {strings.modelPage.models}
       </Link>
