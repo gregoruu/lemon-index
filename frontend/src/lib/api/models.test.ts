@@ -3,7 +3,9 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 import {
   getGenerationFailureRates,
+  getMakeModels,
   getModelFailureRates,
+  type MakeModels,
   type ModelFailureRates,
 } from "./models";
 
@@ -122,6 +124,46 @@ test("throws when the backend fails for a generation", async () => {
   server.use(failingBackend);
 
   const reading = getGenerationFailureRates("bmw", "3-series", "e90");
+
+  await expect(reading).rejects.toThrow("500");
+});
+
+test("returns the models of a known make", async () => {
+  const toyota: MakeModels = {
+    make: "Toyota",
+    makeSlug: "toyota",
+    models: [{ model: "Corolla", modelSlug: "corolla", inspectionResults: 640, ageBands: [] }],
+  };
+  const knownMake = http.get("http://localhost:8080/api/makes/toyota", () =>
+    HttpResponse.json(toyota),
+  );
+  server.use(knownMake);
+
+  const found = await getMakeModels("toyota");
+
+  expect(found).toEqual(toyota);
+});
+
+test("returns null for an unknown make", async () => {
+  const unknownMake = http.get(
+    "http://localhost:8080/api/makes/unknown",
+    () => new HttpResponse(null, { status: 404 }),
+  );
+  server.use(unknownMake);
+
+  const found = await getMakeModels("unknown");
+
+  expect(found).toBeNull();
+});
+
+test("throws when the backend fails for a make", async () => {
+  const failingBackend = http.get(
+    "http://localhost:8080/api/makes/toyota",
+    () => new HttpResponse(null, { status: 500 }),
+  );
+  server.use(failingBackend);
+
+  const reading = getMakeModels("toyota");
 
   await expect(reading).rejects.toThrow("500");
 });

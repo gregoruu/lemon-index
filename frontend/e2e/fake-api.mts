@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { Generation, ModelFailureRates, ModelSummary } from "@/lib/api/models";
+import type { Generation, MakeModels, ModelFailureRates, ModelSummary } from "@/lib/api/models";
 
 const corollaVerso: ModelFailureRates = {
   make: "Toyota",
@@ -508,6 +508,45 @@ const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/saab/9-3", saabNineThree],
 ]);
 
+const toyota: MakeModels = {
+  make: "Toyota",
+  makeSlug: "toyota",
+  models: [
+    {
+      model: "Corolla Verso",
+      modelSlug: "corolla-verso",
+      inspectionResults: 3708,
+      overall: corollaVerso.overall,
+      ageBands: [
+        { ageBand: "14-15", failureRate: 0.148, averageFailureRate: 0.171 },
+        { ageBand: "16+", failureRate: 0.212, averageFailureRate: 0.254 },
+      ],
+    },
+    {
+      model: "Proace City Verso",
+      modelSlug: "proace-city-verso",
+      inspectionResults: 240,
+      overall: {
+        failedVehicles: 26,
+        expectedFailedVehicles: 8.2,
+        ratio: 3.17,
+        lower: 2.07,
+        upper: 4.65,
+        comparison: "WORSE",
+      },
+      ageBands: [{ ageBand: "4-5", failureRate: 0.108, averageFailureRate: 0.034 }],
+    },
+    {
+      model: "Aygo X",
+      modelSlug: "aygo-x",
+      inspectionResults: 120,
+      ageBands: [{ ageBand: "4-5", failureRate: 0, averageFailureRate: 0 }],
+    },
+  ],
+};
+
+const makesByPath = new Map<string, MakeModels>([["/api/makes/toyota", toyota]]);
+
 function summaryOf(path: string, failureRates: ModelFailureRates): ModelSummary {
   const [makeSlug, modelSlug] = path.replace("/api/models/", "").split("/");
   const inspectionResults = failureRates.ageBands.reduce((sum, ageBand) => sum + ageBand.vehicles, 0);
@@ -534,13 +573,13 @@ function answer(request: IncomingMessage, response: ServerResponse) {
     response.end(body);
     return;
   }
-  const model = modelsByPath.get(path);
-  if (!model) {
+  const found = modelsByPath.get(path) ?? makesByPath.get(path);
+  if (!found) {
     response.writeHead(404);
     response.end();
     return;
   }
-  const body = JSON.stringify(model);
+  const body = JSON.stringify(found);
   response.writeHead(200, { "Content-Type": "application/json" });
   response.end(body);
 }
