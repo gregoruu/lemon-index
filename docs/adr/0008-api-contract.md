@@ -1,4 +1,4 @@
-# 6. API contract
+# 8. API contract
 
 ## Context
 Hand-written TypeScript types would drift from the Java records unnoticed.
