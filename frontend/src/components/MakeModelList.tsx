@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
 
 const columns =
-  "grid grid-cols-[1fr_auto] gap-x-4 px-4 sm:px-6 md:grid-cols-[10rem_minmax(0,1fr)_4.5rem_5.5rem_5.5rem] md:items-center md:gap-x-6";
+  "grid grid-cols-[1fr_auto] gap-x-4 px-4 sm:px-6 lg:grid-cols-[10rem_minmax(0,1fr)_4.5rem_5.5rem_5.5rem] lg:items-center lg:gap-x-6";
 
 export function MakeModelList({ makeModels }: { makeModels: MakeModels }) {
   const rows = makeModelRows(makeModels);
@@ -37,14 +37,14 @@ function ListHeader({ scale }: { scale: RatioScale }) {
         "sticky top-0 z-10 rounded-t-3xl border-b border-neutral-100 bg-white pt-4 pb-2 text-xs text-ink-secondary",
       )}
     >
-      <span className="hidden self-end md:block">{texts.model}</span>
-      <span className="col-span-2 pb-1 text-right md:hidden">
+      <span className="hidden self-end lg:block">{texts.model}</span>
+      <span className="col-span-2 pb-1 text-right lg:hidden">
         <span className="font-medium text-ink">{texts.failed}</span> {texts.versusAverageCar}
       </span>
-      <RatioScaleLabels scale={scale} className="col-span-2 md:col-span-1" />
-      <span className="hidden self-end text-right md:block">{texts.failed}</span>
-      <span className="hidden self-end text-right md:block">{texts.averageCar}</span>
-      <span className="hidden self-end text-right md:block">{texts.results}</span>
+      <RatioScaleLabels scale={scale} className="col-span-2 lg:col-span-1" />
+      <span className="hidden self-end text-right lg:block">{texts.failed}</span>
+      <span className="hidden self-end text-right lg:block">{texts.averageCar}</span>
+      <span className="hidden self-end text-right lg:block">{texts.results}</span>
     </div>
   );
 }
@@ -56,32 +56,48 @@ type ModelRowProps = {
 };
 
 function ModelRow({ row, index, scale }: ModelRowProps) {
+  const texts = strings.makePage;
   const failureRate = formatPercent(row.failureRate);
   const averageFailureRate = formatPercent(row.averageFailureRate);
-  const versusAverage = strings.makePage.versus(averageFailureRate);
+  const versusAverage = texts.versus(averageFailureRate);
   const results = formatCount(row.inspectionResults);
   return (
     <Link
       href={row.href}
       className={cn(
         columns,
-        "group py-2.5 no-underline transition-colors hover:bg-neutral-50 focus-visible:bg-neutral-50 md:py-0",
+        "group scroll-mt-24 py-2.5 no-underline transition-colors hover:bg-neutral-50 focus-visible:bg-neutral-50 lg:py-0",
       )}
     >
       <span className="font-medium group-hover:underline">{row.model}</span>
-      <span className="text-sm text-ink-secondary tabular-nums md:hidden">
+      <span className="text-sm text-ink-secondary tabular-nums lg:hidden">
         <span className="font-medium text-ink">{failureRate}</span> {versusAverage}
       </span>
       <RatioPlot
         overall={row.overall}
         index={index}
         scale={scale}
-        className="col-span-2 mt-1 h-6 md:col-span-1 md:mt-0 md:h-11"
+        className="col-span-2 mt-1 h-6 lg:col-span-1 lg:mt-0 lg:h-11"
       />
-      <span className="hidden text-right font-medium tabular-nums md:block">{failureRate}</span>
-      <span className="hidden text-right text-ink-secondary tabular-nums md:block">{averageFailureRate}</span>
-      <span className="hidden text-right text-ink-secondary tabular-nums md:block">{results}</span>
+      <Value label={texts.failed} value={failureRate} className="font-medium" />
+      <Value label={texts.averageCar} value={averageFailureRate} className="text-ink-secondary" />
+      <Value label={texts.results} value={results} className="text-ink-secondary" />
     </Link>
+  );
+}
+
+type ValueProps = {
+  label: string;
+  value: string;
+  className: string;
+};
+
+function Value({ label, value, className }: ValueProps) {
+  return (
+    <span className={cn("hidden text-right tabular-nums lg:block", className)}>
+      <span className="sr-only">{label}: </span>
+      {value}
+    </span>
   );
 }
 

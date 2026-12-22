@@ -20,7 +20,8 @@ type ModelPageHeaderProps = {
 export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps) {
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
-  const makeHref = `/models/${makeSlug}`;
+  const hasMakePage = failureRates.ageBands.length > 0 || generation !== undefined;
+  const makeHref = hasMakePage ? `/models/${makeSlug}` : undefined;
   const otherPages = otherPageGenerations(failureRates);
   const results = inspectionResults(failureRates.ageBands);
   const resultsText = formatCount(results);

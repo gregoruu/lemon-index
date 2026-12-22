@@ -66,7 +66,7 @@ test("shows the failure rate, the average car and the inspection results of a mo
   render(<MakeModelList makeModels={toyota} />);
 
   const row = screen.getAllByRole("link")[0];
-  expect(row.textContent).toBe("Corolla7.5% vs 10.0%7.5%10.0%4,000");
+  expect(row.textContent).toBe("Corolla7.5% vs 10.0%Failed: 7.5%Average car: 10.0%Results: 4,000");
 });
 
 test("describes the place of a model against the average car", () => {

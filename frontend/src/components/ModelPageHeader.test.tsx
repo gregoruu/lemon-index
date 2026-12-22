@@ -129,3 +129,12 @@ test("reserves the space of the longest title among the other pages of the model
     "How often the BMW 3 SERIES G20 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
   );
 });
+
+test("does not link the make when the model has no results to show", () => {
+  const withoutResults = { ...threeSeries, ageBands: [] };
+
+  render(<ModelPageHeader failureRates={withoutResults} makeSlug="bmw" />);
+
+  const makeLink = screen.queryByRole("link", { name: "BMW" });
+  expect(makeLink).toBeNull();
+});

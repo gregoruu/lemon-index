@@ -69,3 +69,21 @@ test("fits a narrow screen without scrolling sideways", async ({ page }) => {
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBe(320);
 });
+
+test("keeps the focused row below the sticky header when moving back up", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 260 });
+  await page.goto("/models/toyota");
+
+  const rows = page.getByRole("listitem").getByRole("link");
+  await rows.last().focus();
+  const secondRow = rows.nth(1);
+  await secondRow.evaluate((row) => window.scrollBy(0, row.getBoundingClientRect().top));
+  await page.keyboard.press("Shift+Tab");
+
+  await expect(secondRow).toBeFocused();
+  const header = page.getByText("Less often").locator("xpath=ancestor::div[contains(@class, 'sticky')]");
+  const headerBox = await header.boundingBox();
+  const rowBox = await secondRow.boundingBox();
+  const headerBottom = headerBox!.y + headerBox!.height;
+  expect(rowBox!.y).toBeGreaterThanOrEqual(headerBottom);
+});
