@@ -5,18 +5,18 @@ import java.util.Map;
 
 class OpenDataFiles {
 
-	private final Map<String, URI> addressesByTitle;
+	private final Map<String, String> addressesByTitle;
 
-	OpenDataFiles(Map<String, URI> addressesByTitle) {
+	OpenDataFiles(Map<String, String> addressesByTitle) {
 		this.addressesByTitle = addressesByTitle;
 	}
 
 	URI addressOf(String title) {
-		URI address = addressesByTitle.get(title);
+		String address = addressesByTitle.get(title);
 		if (address == null) {
 			throw new IllegalStateException("The open-data dataset has no file \"" + title + "\"");
 		}
-		return address;
+		return URI.create(address);
 	}
 
 }

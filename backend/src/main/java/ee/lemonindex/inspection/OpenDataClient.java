@@ -42,12 +42,12 @@ class OpenDataClient {
 			.retrieve()
 			.requiredBody(JsonNode.class);
 		JsonNode dataset = response.has("data") ? response.get("data") : response;
-		Map<String, URI> addressesByTitle = new HashMap<>();
+		Map<String, String> addressesByTitle = new HashMap<>();
 		for (JsonNode distribution : dataset.path("distributions")) {
 			String title = distribution.path("titleEt").asString("");
 			String address = distribution.path("accessUrls").path(0).asString("");
 			if (!address.isEmpty()) {
-				addressesByTitle.put(title, URI.create(address));
+				addressesByTitle.put(title, address);
 			}
 		}
 		return new OpenDataFiles(addressesByTitle);
@@ -67,7 +67,7 @@ class OpenDataClient {
 
 	private long save(URI address, ClientHttpResponse response, Path path) throws IOException {
 		HttpStatusCode status = response.getStatusCode();
-		if (!status.is2xxSuccessful()) {
+		if (status.value() != 200) {
 			throw new IllegalStateException(address + " answered with status " + status.value());
 		}
 		InputStream body = response.getBody();

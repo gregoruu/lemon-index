@@ -24,9 +24,7 @@ class OpenDataClientTests {
 	@BeforeEach
 	void startServer() {
 		server = new OpenDataServer();
-		AutomaticImportProperties properties = new AutomaticImportProperties(server.url("/api"), "test-dataset", 2019,
-				Duration.ofSeconds(5), Duration.ofMillis(500));
-		client = new OpenDataClient(properties);
+		client = clientWithReadTimeout(Duration.ofSeconds(30));
 	}
 
 	@AfterEach
@@ -105,7 +103,15 @@ class OpenDataClientTests {
 
 	@Test
 	void failsWhenTheServerDoesNotAnswerInTime() {
-		assertThatThrownBy(() -> client.download(address("/silent"))).hasMessageContaining("Read timed out");
+		OpenDataClient impatientClient = clientWithReadTimeout(Duration.ofMillis(500));
+
+		assertThatThrownBy(() -> impatientClient.download(address("/silent"))).hasMessageContaining("Read timed out");
+	}
+
+	OpenDataClient clientWithReadTimeout(Duration readTimeout) {
+		AutomaticImportProperties properties = new AutomaticImportProperties(server.url("/api"), "test-dataset", 2019,
+				Duration.ofSeconds(5), readTimeout);
+		return new OpenDataClient(properties);
 	}
 
 	URI address(String path) {

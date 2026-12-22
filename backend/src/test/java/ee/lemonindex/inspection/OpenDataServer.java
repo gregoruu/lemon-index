@@ -24,6 +24,8 @@ class OpenDataServer {
 
 	private final List<String> userAgents = new CopyOnWriteArrayList<>();
 
+	private final List<String> titlesWithABrokenAddress = new CopyOnWriteArrayList<>();
+
 	private volatile boolean wrappedInData;
 
 	OpenDataServer() {
@@ -46,11 +48,17 @@ class OpenDataServer {
 		contentByTitle.clear();
 		downloadedTitles.clear();
 		userAgents.clear();
+		titlesWithABrokenAddress.clear();
 		wrappedInData = false;
 	}
 
 	void publish(String title, String content) {
 		contentByTitle.put(title, content);
+	}
+
+	void publishAtBrokenAddress(String title) {
+		contentByTitle.put(title, "");
+		titlesWithABrokenAddress.add(title);
 	}
 
 	void wrapInData() {
@@ -81,6 +89,9 @@ class OpenDataServer {
 		List<String> distributions = new ArrayList<>();
 		for (String title : new TreeMap<>(contentByTitle).keySet()) {
 			String address = url("/redirect/" + title);
+			if (titlesWithABrokenAddress.contains(title)) {
+				address = "http://broken address/";
+			}
 			distributions.add("{\"titleEt\": \"" + title + "\", \"accessUrls\": [\"" + address + "\"]}");
 		}
 		String dataset = "{\"distributions\": [" + String.join(", ", distributions) + "]}";

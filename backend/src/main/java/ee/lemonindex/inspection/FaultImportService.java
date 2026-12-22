@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
@@ -21,13 +22,20 @@ public class FaultImportService {
 
 	private final FaultFileReader fileReader;
 
+	private final InspectionRepository inspectionRepository;
+
 	private final ImportedFileRepository importedFileRepository;
 
+	private final ApplicationEventPublisher eventPublisher;
+
 	FaultImportService(FaultRepository faultRepository, FaultFileReader fileReader,
-			ImportedFileRepository importedFileRepository) {
+			InspectionRepository inspectionRepository, ImportedFileRepository importedFileRepository,
+			ApplicationEventPublisher eventPublisher) {
 		this.faultRepository = faultRepository;
 		this.fileReader = fileReader;
+		this.inspectionRepository = inspectionRepository;
 		this.importedFileRepository = importedFileRepository;
+		this.eventPublisher = eventPublisher;
 	}
 
 	@Transactional
@@ -53,8 +61,18 @@ public class FaultImportService {
 		long rows = saveFaults(file);
 		checkRowsWereFound(file, rows);
 		faultRepository.updateTableStatistics();
+		recountImportedYears();
 		importedFileRepository.save("rike.csv", sha256);
 		return rows;
+	}
+
+	private void recountImportedYears() {
+		inspectionRepository.lockAgainstOtherImports();
+		List<Integer> years = inspectionRepository.importedYears();
+		for (int year : years) {
+			InspectionYearImported event = new InspectionYearImported(year);
+			eventPublisher.publishEvent(event);
+		}
 	}
 
 	private long saveFaults(Path file) {

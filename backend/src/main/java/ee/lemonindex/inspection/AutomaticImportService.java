@@ -38,7 +38,7 @@ public class AutomaticImportService {
 		OpenDataFiles files = openDataClient.files();
 		importFaults(files);
 		List<Integer> years = yearsToDownload(currentYear);
-		List<Integer> failedYears = importYears(years, files);
+		List<Integer> failedYears = importYears(years, files, currentYear);
 		if (!failedYears.isEmpty()) {
 			throw new IllegalStateException("Import failed for years " + failedYears);
 		}
@@ -69,11 +69,11 @@ public class AutomaticImportService {
 		return years;
 	}
 
-	private List<Integer> importYears(List<Integer> years, OpenDataFiles files) {
+	private List<Integer> importYears(List<Integer> years, OpenDataFiles files, int currentYear) {
 		List<Integer> failedYears = new ArrayList<>();
 		for (int year : years) {
 			try {
-				importYear(year, files);
+				importYear(year, files, currentYear);
 			}
 			catch (RuntimeException ex) {
 				log.error("Import of year {} failed", year, ex);
@@ -83,11 +83,12 @@ public class AutomaticImportService {
 		return failedYears;
 	}
 
-	private void importYear(int year, OpenDataFiles files) {
+	private void importYear(int year, OpenDataFiles files, int currentYear) {
 		String title = String.valueOf(year);
 		URI address = files.addressOf(title);
 		try (DownloadedFile file = openDataClient.download(address)) {
-			if (!inspectionImportService.hasDecember(file.path())) {
+			if (!inspectionImportService.hasDecember(year, file.path())) {
+				checkIsLastYear(year, currentYear);
 				log.info("Year {} has no December inspections yet, not imported", year);
 				return;
 			}
@@ -98,6 +99,13 @@ public class AutomaticImportService {
 			else {
 				log.info("Year {} has not changed", year);
 			}
+		}
+	}
+
+	private void checkIsLastYear(int year, int currentYear) {
+		int lastYear = currentYear - 1;
+		if (year != lastYear) {
+			throw new IllegalStateException("The file of year " + year + " has no December inspections");
 		}
 	}
 

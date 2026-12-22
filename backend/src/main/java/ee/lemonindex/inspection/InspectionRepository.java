@@ -35,6 +35,14 @@ class InspectionRepository {
 			.stream();
 	}
 
+	List<Integer> importedYears() {
+		return jdbcClient.sql("""
+				select distinct extract(year from inspection_month)::int as year
+				from inspection
+				order by year
+				""").query(Integer.class).list();
+	}
+
 	void lockAgainstOtherImports() {
 		jdbcClient.sql("lock table inspection in exclusive mode").update();
 	}

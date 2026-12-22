@@ -122,6 +122,36 @@ class AutomaticImportServiceTests {
 	}
 
 	@Test
+	void countsTheImportedYearsAgainWhenAFaultCodeHasChanged() throws IOException {
+		automaticImportService.importNewFiles(2021);
+		server.publish("rike.csv", faultFile().replace(",5.3.4.3.,", ",1.4.1.,"));
+
+		automaticImportService.importNewFiles(2021);
+
+		assertThat(countedFaultGroups()).containsExactly("1");
+	}
+
+	@Test
+	void importsTheOtherYearsWhenOneAddressIsBroken() {
+		server.publishAtBrokenAddress("2019");
+
+		assertThatThrownBy(() -> automaticImportService.importNewFiles(2021))
+			.hasMessage("Import failed for years [2019]");
+
+		assertThat(importedNames()).containsExactly("2020", "rike.csv");
+	}
+
+	@Test
+	void failsWhenAnOlderYearHasNoDecemberInspections() {
+		server.publish("2019", HEADER + row("2019-11"));
+
+		assertThatThrownBy(() -> automaticImportService.importNewFiles(2021))
+			.hasMessage("Import failed for years [2019]");
+
+		assertThat(countInspections(2019)).isZero();
+	}
+
+	@Test
 	void importsTheYearThatHasEnded() {
 		automaticImportService.importNewFiles(2021);
 
@@ -189,7 +219,7 @@ class AutomaticImportServiceTests {
 
 	@Test
 	void rejectsAFileOfAnotherYear() {
-		server.publish("2020", HEADER + row("2018-12"));
+		server.publish("2020", HEADER + row("2018-11"));
 
 		assertThatThrownBy(() -> automaticImportService.importNewFiles(2021))
 			.hasMessage("Import failed for years [2020]");
@@ -229,11 +259,15 @@ class AutomaticImportServiceTests {
 
 	@Test
 	void twoRunsAtOnceImportEachFileOnce() throws Exception {
-		try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+		ExecutorService executor = Executors.newFixedThreadPool(2);
+		try {
 			Future<?> firstRun = executor.submit(() -> automaticImportService.importNewFiles(2021));
 			Future<?> secondRun = executor.submit(() -> automaticImportService.importNewFiles(2021));
 			firstRun.get(30, TimeUnit.SECONDS);
 			secondRun.get(30, TimeUnit.SECONDS);
+		}
+		finally {
+			executor.shutdownNow();
 		}
 
 		assertThat(countFaults()).isEqualTo(19);
@@ -265,6 +299,10 @@ class AutomaticImportServiceTests {
 		return jdbcClient.sql("select inspection_year from failure_count order by inspection_year")
 			.query(Integer.class)
 			.list();
+	}
+
+	List<String> countedFaultGroups() {
+		return jdbcClient.sql("select distinct split_part(code, '.', 1) from fault_count").query(String.class).list();
 	}
 
 	List<String> importedNames() {

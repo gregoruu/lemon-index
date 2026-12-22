@@ -50,15 +50,16 @@ public class InspectionImportService {
 			return Optional.empty();
 		}
 		ImportResult result = replaceYear(file, sha256);
-		checkExpectedYear(year, result);
+		checkExpectedYear(year, result.year());
 		return Optional.of(result);
 	}
 
-	public boolean hasDecember(Path file) {
+	public boolean hasDecember(int year, Path file) {
 		try (InputStream input = Files.newInputStream(file);
 				MappingIterator<Inspection> inspections = fileReader.read(input)) {
 			while (inspections.hasNext()) {
 				Inspection inspection = inspections.next();
+				checkExpectedYear(year, inspection.year());
 				if (inspection.isInDecember()) {
 					return true;
 				}
@@ -124,10 +125,10 @@ public class InspectionImportService {
 		}
 	}
 
-	private void checkExpectedYear(int expectedYear, ImportResult result) {
-		if (result.year() != expectedYear) {
+	private void checkExpectedYear(int expectedYear, int actualYear) {
+		if (actualYear != expectedYear) {
 			throw new IllegalArgumentException(
-					"The file of year " + expectedYear + " has inspections of year " + result.year());
+					"The file of year " + expectedYear + " has inspections of year " + actualYear);
 		}
 	}
 

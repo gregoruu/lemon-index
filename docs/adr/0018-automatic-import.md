@@ -10,8 +10,10 @@ open-data API nor the file server says reliably when.
 - `imported_file` keeps the SHA-256 of each imported file, written in the import's
   transaction. A file with the same SHA-256 is not imported again.
 - `rike.csv` comes first; if it fails, the run stops, because the counts need it.
+  When it changes, every stored year is counted again.
 - Last year and years never imported since 2019 (ADR 0013) are downloaded. A
-  failed year does not stop the others; a year without December waits for a later run.
+  failed year does not stop the others; last year waits for a later run until
+  its file has December.
 - A scheduler outside the application starts the run, because with `@Scheduled`
   every API replica would start its own import.
 
