@@ -89,14 +89,14 @@ class ModelListTests {
 
 	@Test
 	void namesTheModelAfterItsMostCommonSpelling() {
-		insert("TESLA MOTORS", "MODEL S", lastYear, 8, 40, 4);
-		insert("TESLA", "MODEL S", lastYear, 8, 80, 8);
+		insert("LAND ROVER", "DISCOVERY", lastYear, 8, 40, 4);
+		insert("LAND-ROVER", "DISCOVERY", lastYear, 8, 80, 8);
 
-		ModelSummary modelS = modelList.models().getFirst();
+		ModelSummary discovery = modelList.models().getFirst();
 
-		assertThat(modelS.make()).isEqualTo("Tesla");
-		assertThat(modelS.model()).isEqualTo("Model S");
-		assertThat(modelS.inspectionResults()).isEqualTo(120L);
+		assertThat(discovery.make()).isEqualTo("Land-Rover");
+		assertThat(discovery.makeSlug()).isEqualTo("land-rover");
+		assertThat(discovery.inspectionResults()).isEqualTo(120L);
 	}
 
 	void insert(String make, String model, int inspectionYear, int vehicleAge, int vehicles, int failedVehicles) {

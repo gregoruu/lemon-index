@@ -3,6 +3,9 @@ import type { SparklinePoint } from "@/lib/modelSearch";
 
 export function ResultSparkline({ ageBands, highest }: { ageBands: SparklinePoint[]; highest: number }) {
   const domain = [0, highest];
+  const onlyOneAgeBand = ageBands.length === 1;
+  const averageDot = onlyOneAgeBand && { r: 1.5, fill: "var(--color-chart-average)", strokeWidth: 0 };
+  const modelDot = onlyOneAgeBand && { r: 2, fill: "var(--color-chart-model)", strokeWidth: 0 };
   return (
     <LineChart
       width={88}
@@ -10,6 +13,7 @@ export function ResultSparkline({ ageBands, highest }: { ageBands: SparklinePoin
       data={ageBands}
       margin={{ top: 3, right: 3, bottom: 3, left: 3 }}
       aria-hidden="true"
+      accessibilityLayer={false}
       className="shrink-0"
     >
       <YAxis hide domain={domain} />
@@ -18,7 +22,7 @@ export function ResultSparkline({ ageBands, highest }: { ageBands: SparklinePoin
         dataKey="averageFailureRate"
         stroke="var(--color-chart-average)"
         strokeWidth={1.5}
-        dot={false}
+        dot={averageDot}
         isAnimationActive={false}
       />
       <Line
@@ -26,7 +30,7 @@ export function ResultSparkline({ ageBands, highest }: { ageBands: SparklinePoin
         dataKey="failureRate"
         stroke="var(--color-chart-model)"
         strokeWidth={2}
-        dot={false}
+        dot={modelDot}
         isAnimationActive={false}
       />
     </LineChart>

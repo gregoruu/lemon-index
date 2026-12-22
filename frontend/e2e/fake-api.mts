@@ -494,6 +494,8 @@ const outlanderFourthGenerationRates: ModelFailureRates = {
   generation: outlanderFourthGeneration,
 };
 
+const qashqai: ModelFailureRates = { ...ladaNiva, make: "Nissan", model: "Qashqai" };
+
 const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/mitsubishi/outlander", outlander],
   ["/api/models/mitsubishi/outlander/4th-gen", outlanderFourthGenerationRates],
@@ -501,6 +503,7 @@ const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/bmw/3-series/e90", threeSeriesE90],
   ["/api/models/bmw/3-series/g20", threeSeriesG20],
   ["/api/models/lada/niva", ladaNiva],
+  ["/api/models/nissan/qashqai", qashqai],
   ["/api/models/toyota/corolla-verso", corollaVerso],
   ["/api/models/saab/9-3", saabNineThree],
 ]);

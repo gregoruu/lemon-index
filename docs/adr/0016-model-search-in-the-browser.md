@@ -10,8 +10,8 @@ age band to show, and the list only changes when a new year is imported.
   the failure rate and average of each age band.
 - The home page reads the list on the server, rounds the rates to three decimals
   and gives it to the search box, which filters it in the browser on every key.
-- The search ignores accents and capitals, matches the start of each word, and
-  lists model-name matches before make-only matches.
+- The search ignores accents and capitals and matches the start of each word.
+  Whole-word matches come first, then model-name matches before make-only ones.
 
 ## Consequences
 - Typing makes no requests, and answers cannot arrive out of order.

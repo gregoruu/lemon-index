@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ResultSparkline } from "@/components/ResultSparkline";
 import { SearchPlaceholder } from "@/components/SearchPlaceholder";
 import { formatCount } from "@/lib/format";
@@ -13,15 +13,26 @@ import { strings } from "@/strings";
 export function ModelSearch({ models }: { models: SearchModel[] }) {
   const router = useRouter();
   const listId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const results = searchModels(models, query, 8);
   const typed = query.trim();
   const resultsShown = open && typed.length > 0;
+  const listShown = resultsShown && results.length > 0;
+  const noMatchShown = resultsShown && results.length === 0;
   const activeModel = results[activeIndex];
   const placeholderNames = models.slice(0, 8).map(modelName);
   const showPlaceholder = query.length === 0 && placeholderNames.length > 0;
+
+  useEffect(() => {
+    const typedBeforeHydration = inputRef.current?.value ?? "";
+    if (typedBeforeHydration.length > 0) {
+      setQuery(typedBeforeHydration);
+      setOpen(true);
+    }
+  }, []);
 
   function change(value: string) {
     setQuery(value);
@@ -41,19 +52,24 @@ export function ModelSearch({ models }: { models: SearchModel[] }) {
     const lastIndex = Math.max(results.length - 1, 0);
     const nextIndex = Math.min(Math.max(activeIndex + step, 0), lastIndex);
     setActiveIndex(nextIndex);
+    const nextOption = document.getElementById(optionId(listId, nextIndex));
+    nextOption?.scrollIntoView({ block: "nearest" });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setOpen(true);
-      moveActive(1);
+      if (resultsShown) {
+        moveActive(1);
+      } else {
+        setOpen(true);
+      }
     }
     if (event.key === "ArrowUp") {
       event.preventDefault();
       moveActive(-1);
     }
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && resultsShown) {
       event.preventDefault();
       openModel(activeModel);
     }
@@ -62,11 +78,12 @@ export function ModelSearch({ models }: { models: SearchModel[] }) {
     }
   }
 
-  const activeOptionId = resultsShown && activeModel ? optionId(listId, activeIndex) : undefined;
+  const activeOptionId = listShown ? optionId(listId, activeIndex) : undefined;
   return (
     <div className="relative w-full max-w-xl">
       <div className="relative h-14 overflow-hidden rounded-full bg-white shadow-[0_2px_3px_-1px_rgba(0,0,0,0.1),0_1px_0_0_rgba(25,28,33,0.02),0_0_0_1px_rgba(25,28,33,0.08)] transition focus-within:shadow-[0_0_0_2px_rgba(37,125,224,0.5)]">
         <input
+          ref={inputRef}
           value={query}
           onChange={(event) => change(event.target.value)}
           onKeyDown={onKeyDown}
@@ -75,8 +92,8 @@ export function ModelSearch({ models }: { models: SearchModel[] }) {
           role="combobox"
           aria-label={strings.home.searchLabel}
           aria-autocomplete="list"
-          aria-expanded={resultsShown}
-          aria-controls={listId}
+          aria-expanded={listShown}
+          aria-controls={listShown ? listId : undefined}
           aria-activedescendant={activeOptionId}
           autoComplete="off"
           spellCheck={false}
@@ -94,15 +111,16 @@ export function ModelSearch({ models }: { models: SearchModel[] }) {
           <ArrowIcon />
         </button>
       </div>
-      {resultsShown && (
-        <Results
-          listId={listId}
-          results={results}
-          typed={typed}
-          activeIndex={activeIndex}
-          onHover={setActiveIndex}
-        />
+      {listShown && (
+        <Results listId={listId} results={results} activeIndex={activeIndex} onHover={setActiveIndex} />
       )}
+      <div role="status">
+        {noMatchShown && (
+          <Panel>
+            <p className="px-4 py-3 text-ink-secondary">{strings.home.noMatch(typed)}</p>
+          </Panel>
+        )}
+      </div>
     </div>
   );
 }
@@ -111,56 +129,56 @@ function optionId(listId: string, index: number): string {
   return `${listId}-${index}`;
 }
 
+function Panel({ children }: { children: ReactNode }) {
+  return (
+    <div className="absolute inset-x-0 top-full z-30 mt-2 rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-lg">
+      {children}
+    </div>
+  );
+}
+
 function Results({
   listId,
   results,
-  typed,
   activeIndex,
   onHover,
 }: {
   listId: string;
   results: SearchModel[];
-  typed: string;
   activeIndex: number;
   onHover: (index: number) => void;
 }) {
-  const panelClassName =
-    "absolute inset-x-0 top-full z-30 mt-2 rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-lg";
-  if (results.length === 0) {
-    return (
-      <div id={listId} className={panelClassName}>
-        <p className="px-4 py-3 text-ink-secondary">{strings.home.noMatch(typed)}</p>
-      </div>
-    );
-  }
   const highest = highestRate(results);
   return (
-    <ul id={listId} role="listbox" aria-label={strings.home.results} className={panelClassName}>
-      {results.map((model, index) => (
-        <li key={modelHref(model)} id={optionId(listId, index)} role="option" aria-selected={index === activeIndex}>
-          <Link
-            href={modelHref(model)}
-            tabIndex={-1}
-            onMouseDown={(event) => event.preventDefault()}
-            onMouseEnter={() => onHover(index)}
-            className={cn(
-              "flex items-center gap-4 rounded-xl px-4 py-2.5 no-underline",
-              index === activeIndex && "bg-neutral-100",
-            )}
-          >
-            <span className="min-w-0 flex-1 text-base text-ink">
-              <span className="text-ink-secondary">{model.make}</span>{" "}
-              <span className="font-medium">{model.model}</span>
-            </span>
-            <ResultSparkline ageBands={model.ageBands} highest={highest} />
-            <span className="hidden w-44 text-right text-sm whitespace-nowrap text-ink-secondary tabular-nums sm:inline">
-              {formatCount(model.inspectionResults)}
-              {strings.home.inspectionResults}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Panel>
+      <ul id={listId} role="listbox" aria-label={strings.home.results}>
+        {results.map((model, index) => (
+          <li key={modelHref(model)} id={optionId(listId, index)} role="option" aria-selected={index === activeIndex}>
+            <Link
+              href={modelHref(model)}
+              prefetch={false}
+              tabIndex={-1}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseMove={() => onHover(index)}
+              className={cn(
+                "flex items-center gap-4 rounded-xl px-4 py-2.5 no-underline",
+                index === activeIndex && "bg-neutral-100",
+              )}
+            >
+              <span className="min-w-0 flex-1 text-base text-ink">
+                <span className="text-ink-secondary">{model.make}</span>{" "}
+                <span className="font-medium">{model.model}</span>
+              </span>
+              <ResultSparkline ageBands={model.ageBands} highest={highest} />
+              <span className="hidden w-44 text-right text-sm whitespace-nowrap text-ink-secondary tabular-nums sm:inline">
+                {formatCount(model.inspectionResults)}
+                {strings.home.inspectionResults}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }
 

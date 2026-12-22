@@ -12,14 +12,14 @@ test("searches for a model and opens its page", async ({ page }) => {
   );
   await expect(description).toBeVisible();
   const search = page.getByRole("combobox", { name: "Search for a car model" });
-  await search.fill("corolla");
+  await search.fill("qashqai");
   const firstResult = page.getByRole("option").first();
-  await expect(firstResult).toContainText("Toyota Corolla Verso");
+  await expect(firstResult).toContainText("Nissan Qashqai");
   await search.press("Enter");
 
-  await expect(page).toHaveURL("/models/toyota/corolla-verso");
+  await expect(page).toHaveURL("/models/nissan/qashqai");
   const modelHeading = page.getByRole("heading", { level: 1 });
-  await expect(modelHeading).toHaveText("Toyota Corolla Verso");
+  await expect(modelHeading).toHaveText("Nissan Qashqai");
 });
 
 test("says when no model matches", async ({ page }) => {

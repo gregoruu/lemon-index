@@ -1,9 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { SearchModel } from "@/lib/modelSearch";
 import { ModelSearch } from "./ModelSearch";
 
 const push = vi.fn();
+const scrollIntoView = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
@@ -11,6 +13,8 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(() => {
   push.mockClear();
+  scrollIntoView.mockClear();
+  Element.prototype.scrollIntoView = scrollIntoView;
 });
 
 afterEach(() => {
@@ -66,6 +70,19 @@ test("shows no results before anything is typed", () => {
   expect(screen.queryByRole("listbox")).toBeNull();
 });
 
+test("searches for what was typed before the page became interactive", () => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  container.innerHTML = renderToString(<ModelSearch models={models} />);
+  const input = container.querySelector("input");
+  input!.value = "passat";
+
+  render(<ModelSearch models={models} />, { container, hydrate: true });
+
+  const option = screen.getByRole("option");
+  expect(option.textContent).toContain("Volkswagen Passat");
+});
+
 test("lists the matching models with their inspection results", () => {
   render(<ModelSearch models={models} />);
 
@@ -95,6 +112,7 @@ test("moves to the next result with the down arrow", () => {
   expect(push).toHaveBeenCalledWith("/models/nissan/qashqai-2");
   const selected = screen.getByRole("option", { selected: true });
   expect(input.getAttribute("aria-activedescendant")).toBe(selected.id);
+  expect(scrollIntoView.mock.contexts).toEqual([selected]);
 });
 
 test("closes the results on Escape", () => {
@@ -106,14 +124,54 @@ test("closes the results on Escape", () => {
   expect(screen.queryByRole("listbox")).toBeNull();
 });
 
+test("does not open a closed result on Enter", () => {
+  render(<ModelSearch models={models} />);
+
+  const input = typeInto("passat");
+  fireEvent.keyDown(input, { key: "Escape" });
+  fireEvent.keyDown(input, { key: "Enter" });
+
+  expect(push).not.toHaveBeenCalled();
+});
+
+test("reopens the results on the first result with the down arrow", () => {
+  render(<ModelSearch models={models} />);
+
+  const input = typeInto("qashqai");
+  fireEvent.keyDown(input, { key: "Escape" });
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+
+  const selected = screen.getByRole("option", { selected: true });
+  expect(selected.textContent).toContain("Nissan Qashqai20,692");
+});
+
+test("draws a single age band as a point", () => {
+  const audiEighty: SearchModel = {
+    make: "Audi",
+    model: "80",
+    makeSlug: "audi",
+    modelSlug: "80",
+    inspectionResults: 18247,
+    ageBands: [{ failureRate: 0.3, averageFailureRate: 0.25 }],
+  };
+  render(<ModelSearch models={[audiEighty]} />);
+
+  typeInto("audi 80");
+
+  const option = screen.getByRole("option");
+  const points = option.querySelectorAll(".recharts-dot");
+  expect(points).toHaveLength(2);
+});
+
 test("says when no model matches", () => {
   render(<ModelSearch models={models} />);
 
   const input = typeInto("xyz");
   fireEvent.keyDown(input, { key: "Enter" });
 
-  const message = screen.getByText("No model with enough inspections matches “xyz”.");
-  expect(message).toBeDefined();
+  const message = screen.getByRole("status");
+  expect(message.textContent).toBe("No model with enough inspections matches “xyz”.");
+  expect(input.getAttribute("aria-expanded")).toBe("false");
   expect(push).not.toHaveBeenCalled();
 });
 

@@ -56,6 +56,14 @@ test("lists models whose model name matches before models whose make matches", (
   expect(names).toEqual(["Golf", "Roadster"]);
 });
 
+test("lists a model named exactly as typed before partial matches", () => {
+  const claClass = model("Mercedes-Benz", "CLA-Class", "mercedes-benz", "cla-class");
+  const found = searchModels([eClass, cClass, claClass], "mercedes cla-class", 8);
+
+  const names = found.map((foundModel) => foundModel.model);
+  expect(names).toEqual(["CLA-Class", "E-Class", "C-Class"]);
+});
+
 test("keeps the given order within each group", () => {
   expect(namesFound("golf")).toEqual(["Golf", "Golf Plus"]);
 });

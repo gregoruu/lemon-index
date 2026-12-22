@@ -61,8 +61,16 @@ export function searchModels(models: SearchModel[], query: string, limit: number
   const firstWord = queryWords[0];
   const modelNameMatches = matches.filter((model) => modelNameStartsWith(model, firstWord));
   const makeOnlyMatches = matches.filter((model) => !modelNameStartsWith(model, firstWord));
-  const ranked = [...modelNameMatches, ...makeOnlyMatches];
+  const byName = [...modelNameMatches, ...makeOnlyMatches];
+  const wholeWordMatches = byName.filter((model) => hasEveryWord(model, queryWords));
+  const partialMatches = byName.filter((model) => !hasEveryWord(model, queryWords));
+  const ranked = [...wholeWordMatches, ...partialMatches];
   return ranked.slice(0, limit);
+}
+
+function hasEveryWord(model: SearchModel, queryWords: string[]): boolean {
+  const nameWords = wordsOf(modelName(model));
+  return queryWords.every((queryWord) => nameWords.includes(queryWord));
 }
 
 function matchesAll(model: SearchModel, queryWords: string[]): boolean {
