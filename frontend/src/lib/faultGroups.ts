@@ -2,7 +2,9 @@ import type { FaultGroup, FaultSubgroup } from "@/lib/api/models";
 import { formatPercent } from "@/lib/format";
 import { strings } from "@/strings";
 
-export function barScaleMaximum(faultGroups: FaultGroup[]): number {
+type Shares = Pick<FaultGroup, "share" | "averageShare">;
+
+export function barScaleMaximum(faultGroups: Shares[]): number {
   const room = 1.05;
   let highest = 0;
   for (const faultGroup of faultGroups) {

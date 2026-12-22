@@ -5,6 +5,7 @@ export const strings = {
   source: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
   siteNavigation: {
     label: "Main",
+    compare: "Compare",
     methodology: "Methodology",
   },
   home: {
@@ -149,6 +150,7 @@ export const strings = {
     noAgeBands:
       "No age group has at least 100 inspection results yet, so there are no results to show.",
     breadcrumb: "Breadcrumb",
+    compare: "Compare",
     models: "Models",
     description: (name: string) =>
       `How often the ${name} fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.`,
@@ -159,6 +161,36 @@ export const strings = {
     fromYear: (year: number) => `from ${year}`,
     yearRange: (from: number, to: number) => `${from}–${to}`,
     openYearRange: (from: number) => `${from}–`,
+  },
+  compare: {
+    title: "Compare cars",
+    description: "How many cars fail the periodic inspection at each age.",
+    copyLink: "Copy link",
+    copied: "Copied",
+    addCar: "Add a car",
+    remove: (name: string) => `Remove ${name}`,
+    inspectionResults: (results: string) => `${results} inspection results`,
+    interval: (lower: string, upper: string) => `${lower}–${upper}`,
+    chart: {
+      label: (names: string) => `Failure rate by car age: ${names}`,
+      emptyLabel: "Failure rate of every model by car age",
+      everyModel: "Every model",
+      averageCarNarrow: "Average",
+      interval: (interval: string) => `95% interval ${interval}`,
+      average: (averageRate: string) => `average ${averageRate}`,
+      tooFewResults: "Fewer than 100 inspection results",
+      announcedCar: (name: string, failureRate: string, interval: string, averageRate: string) =>
+        `${name}: ${failureRate} failed, 95% interval ${interval}, average car ${averageRate}.`,
+      announcedGap: (name: string) => `${name}: fewer than 100 inspection results.`,
+    },
+    table: {
+      age: "Age",
+      average: "average",
+      averageNarrow: "avg.",
+      results: (results: string) => `, ${results} results`,
+      noRate: "–",
+      noRateNote: "– fewer than 100 inspection results",
+    },
   },
   methodology: {
     title: "Methodology",
