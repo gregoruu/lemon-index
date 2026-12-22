@@ -12,12 +12,9 @@ about 600 models to show 20 and would have to compute the comparison itself.
 - The lowest ratio comes first and equal ratios are ordered by slug. A model without
   an overall comparison comes last.
 - A make without such a model answers 404.
-- The make is named after its most common spelling, as a model is.
-- `ModelListService` builds both lists with the same code. Only the make's own
-  counts are read; the average car still needs the counts of all cars.
+- Only the make's own counts are read, and those of all cars for the average car.
 
 ## Consequences
 - The comparison of a model is the same on the make page and the model page.
-- Two queries exist for all makes and again for one make, so that the one for a make
-  can use the slug index.
+- Two queries exist again for one make, so that they can use the slug index.
 - A model with few inspections can come first by chance. Its interval shows that.
