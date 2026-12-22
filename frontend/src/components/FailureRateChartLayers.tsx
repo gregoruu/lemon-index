@@ -2,7 +2,7 @@
 
 import { useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts";
 import type { ChartYear } from "@/lib/failureRateChart";
-import { loneYears, type YearSpan } from "@/lib/registrationYears";
+import { loneYears, middleYear, type YearSpan } from "@/lib/registrationYears";
 
 type YearMarksProps = {
   spans: YearSpan[];
@@ -17,10 +17,6 @@ export function YearMarks({ spans, narrow }: YearMarksProps) {
   return (
     <ZIndexLayer zIndex={450}>
       {spans.map((span) => {
-        const joined = span.from < span.to;
-        if (joined) {
-          return <JoinedYearsMark key={span.to} span={span} />;
-        }
         const showDot = showEveryDot || lone.includes(span);
         return showDot && <YearDot key={span.to} span={span} radius={radius} />;
       })}
@@ -34,30 +30,12 @@ function YearDot({ span, radius }: { span: YearSpan; radius: number }) {
   return (
     <circle
       className="year-dot"
-      cx={xScale?.(span.to)}
+      cx={xScale?.(middleYear(span))}
       cy={yScale?.(span.rate.failureRate)}
       r={radius}
       fill="var(--color-chart-model)"
       stroke="white"
       strokeWidth={1.5}
-    />
-  );
-}
-
-function JoinedYearsMark({ span }: { span: YearSpan }) {
-  const xScale = useXAxisScale();
-  const yScale = useYAxisScale();
-  const y = yScale?.(span.rate.failureRate);
-  return (
-    <line
-      className="joined-years"
-      x1={xScale?.(span.from)}
-      x2={xScale?.(span.to)}
-      y1={y}
-      y2={y}
-      stroke="var(--color-chart-model)"
-      strokeWidth={5}
-      strokeLinecap="round"
     />
   );
 }
@@ -69,8 +47,9 @@ export function LoneYears({ spans }: { spans: YearSpan[] }) {
 function LoneYear({ span }: { span: YearSpan }) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
-  const x = xScale?.(span.to);
-  const yearEdge = xScale?.(span.to + 0.5);
+  const year = middleYear(span);
+  const x = xScale?.(year);
+  const yearEdge = xScale?.(year + 0.5);
   const top = yScale?.(span.rate.upper);
   const bottom = yScale?.(span.rate.lower);
   const averageY = yScale?.(span.rate.averageFailureRate);

@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  Area,
   CartesianGrid,
   ComposedChart,
   Label,
@@ -17,11 +16,11 @@ import {
   LoneAverages,
   LoneIntervals,
 } from "@/components/compare/CompareChartLayers";
+import { AverageLine, CarInterval, CarLine } from "@/components/compare/CompareLines";
 import { CompareLineTargets } from "@/components/compare/CompareLineTargets";
 import { CompareTooltip } from "@/components/compare/CompareTooltip";
 import { YearAxis } from "@/components/YearAxis";
 import { useNarrowScreen } from "@/hooks/useNarrowScreen";
-import { carColor } from "@/lib/carMark";
 import { comparisonName, type PlacedCar } from "@/lib/compare";
 import { axisEnds, compareAnnouncement, compareRows, compareTicks } from "@/lib/compareChart";
 import { formatWholePercent } from "@/lib/format";
@@ -92,44 +91,29 @@ export function CompareChart({
           isAnimationActive={false}
           wrapperStyle={{ zIndex: 20 }}
         />
-        {placedCars.map(({ slot }) => (
-          <Area
-            key={slot}
-            type="monotone"
-            dataKey={`cars[${slot}].confidenceInterval`}
-            fill={carColor(slot)}
-            fillOpacity={intervalOpacity(slot, highlightedSlot)}
-            stroke="none"
-            activeDot={false}
-            isAnimationActive={false}
+        <Line
+          className="tooltip-years"
+          dataKey="year"
+          stroke="none"
+          dot={false}
+          activeDot={false}
+          isAnimationActive={false}
+        />
+        {placedCars.map((placedCar) => (
+          <CarInterval
+            key={placedCar.slot}
+            placedCar={placedCar}
+            opacity={intervalOpacity(placedCar.slot, highlightedSlot)}
           />
         ))}
-        {averagesShown.map(({ slot }) => (
-          <Line
-            key={`average-${slot}`}
-            className="average-line"
-            dataKey={`cars[${slot}].averageFailureRate`}
-            type="monotone"
-            stroke="var(--color-chart-average)"
-            strokeWidth={1.5}
-            dot={false}
-            activeDot={false}
-            isAnimationActive={false}
-          />
+        {averagesShown.map((placedCar) => (
+          <AverageLine key={placedCar.slot} placedCar={placedCar} />
         ))}
-        {highlightedLast.map(({ slot }) => (
-          <Line
-            key={slot}
-            className="car-line"
-            dataKey={`cars[${slot}].failureRate`}
-            type="monotone"
-            stroke={carColor(slot)}
-            strokeOpacity={lineOpacity(slot, highlightedSlot)}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            dot={false}
-            activeDot={false}
-            isAnimationActive={false}
+        {highlightedLast.map((placedCar) => (
+          <CarLine
+            key={placedCar.slot}
+            placedCar={placedCar}
+            opacity={lineOpacity(placedCar.slot, highlightedSlot)}
           />
         ))}
         {highlightedLast.map(({ slot, car }) => (
@@ -153,7 +137,7 @@ export function CompareChart({
           narrow={narrow}
         />
         {placedCars.length > 1 && (
-          <CompareLineTargets rows={rows} placedCars={placedCars} onPick={onPickLine} />
+          <CompareLineTargets placedCars={placedCars} onPick={onPickLine} />
         )}
         <ActiveYearListener onChange={setActiveYear} />
       </ComposedChart>

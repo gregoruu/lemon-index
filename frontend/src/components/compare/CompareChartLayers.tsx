@@ -4,7 +4,7 @@ import { usePlotArea, useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts
 import { carColor, carMarkPath } from "@/lib/carMark";
 import type { Car, PlacedCar } from "@/lib/compare";
 import { clearOfLines, endLabelText, spreadApart, textWidth, type Point } from "@/lib/compareChart";
-import { loneYears, type YearSpan } from "@/lib/registrationYears";
+import { loneYears, middleYear, type YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
 type CarYearMarksProps = {
@@ -28,22 +28,6 @@ export function CarYearMarks({ slot, spans, opacity }: CarYearMarksProps) {
       <g opacity={opacity}>
         {spans.map((span) => {
           const y = yScale(span.rate.failureRate);
-          const joined = span.from < span.to;
-          if (joined) {
-            return (
-              <line
-                key={span.to}
-                className="car-joined-years"
-                x1={xScale(span.from)}
-                x2={xScale(span.to)}
-                y1={y}
-                y2={y}
-                stroke={carColor(slot)}
-                strokeWidth={5}
-                strokeLinecap="round"
-              />
-            );
-          }
           const tooDense = yearWidth < 9 && !lone.includes(span);
           return (
             !tooDense && (
@@ -51,7 +35,7 @@ export function CarYearMarks({ slot, spans, opacity }: CarYearMarksProps) {
                 key={span.to}
                 className="car-point"
                 d={carMarkPath(slot, radius)}
-                transform={`translate(${xScale(span.to)},${y})`}
+                transform={`translate(${xScale(middleYear(span))},${y})`}
                 fill={carColor(slot)}
                 stroke="white"
                 strokeWidth={2}
@@ -75,8 +59,9 @@ export function LoneIntervals({ slot, spans }: { slot: number; spans: YearSpan[]
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
   const markerWidth = 16;
-  return loneYears(spans).map(({ to, rate }) => {
-    const x = xScale?.(to);
+  return loneYears(spans).map((span) => {
+    const { to, rate } = span;
+    const x = xScale?.(middleYear(span));
     const top = yScale?.(rate.upper);
     const bottom = yScale?.(rate.lower);
     if (x === undefined || top === undefined || bottom === undefined) {
@@ -102,8 +87,9 @@ export function LoneAverages({ spans }: { spans: YearSpan[] }) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
   const markerWidth = 32;
-  return loneYears(spans).map(({ to, rate }) => {
-    const x = xScale?.(to);
+  return loneYears(spans).map((span) => {
+    const { to, rate } = span;
+    const x = xScale?.(middleYear(span));
     const y = yScale?.(rate.averageFailureRate);
     if (x === undefined || y === undefined) {
       return null;
@@ -185,13 +171,10 @@ export function CompareEndLabels({
 type Scale = (value: number) => number | undefined;
 
 function pointsOfLine(car: Car, xScale: Scale, yScale: Scale): Point[] {
-  const corners = car.spans.flatMap(({ from, to, rate }) => {
-    const y = yScale(rate.failureRate) ?? 0;
-    return [
-      { x: xScale(from) ?? 0, y },
-      { x: xScale(to) ?? 0, y },
-    ];
-  });
+  const corners = car.spans.map((span) => ({
+    x: xScale(middleYear(span)) ?? 0,
+    y: yScale(span.rate.failureRate) ?? 0,
+  }));
   return corners.flatMap((corner, index) => {
     const next = corners[index + 1] ?? corner;
     const quarters = [0, 0.25, 0.5, 0.75];
@@ -212,7 +195,8 @@ function endLabels(
   if (!oldest) {
     return [];
   }
-  const { from: year, rate } = oldest;
+  const { rate } = oldest;
+  const year = middleYear(oldest);
   const longest = narrow ? 9 : 17;
   const text = endLabelText(car, chosenCars, longest);
   const carLabel = { slot, text, year, rate: rate.failureRate };

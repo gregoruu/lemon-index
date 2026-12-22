@@ -1,6 +1,6 @@
 import type { RegistrationYearFailureRate } from "@/lib/api/models";
 import { formatCount, formatPercent } from "@/lib/format";
-import type { YearSpan } from "@/lib/registrationYears";
+import { middleYear, type YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
 export type TooltipTexts = {
@@ -32,7 +32,7 @@ export function chartYears(spans: YearSpan[]): ChartYear[] {
   return spans.flatMap((span, index) => {
     const previous = spans[index - 1];
     const gap = previous ? yearsBetween(previous, span) : [];
-    return [...gap, ...pointsOfSpan(span)];
+    return [...gap, pointOfSpan(span)];
   });
 }
 
@@ -44,24 +44,18 @@ function yearsBetween(previous: YearSpan, next: YearSpan): YearWithoutResults[] 
   return years;
 }
 
-function pointsOfSpan(span: YearSpan): ChartPoint[] {
+function pointOfSpan(span: YearSpan): ChartPoint {
   const { rate } = span;
-  const confidenceInterval: [number, number] = [rate.lower, rate.upper];
-  const points: ChartPoint[] = [];
-  for (let year = span.from; year <= span.to; year++) {
-    const tooltip = tooltipTexts(span, year);
-    points.push({
-      year,
-      failureRate: rate.failureRate,
-      confidenceInterval,
-      averageFailureRate: rate.averageFailureRate,
-      tooltip,
-    });
-  }
-  return points;
+  return {
+    year: middleYear(span),
+    failureRate: rate.failureRate,
+    confidenceInterval: [rate.lower, rate.upper],
+    averageFailureRate: rate.averageFailureRate,
+    tooltip: tooltipTexts(span),
+  };
 }
 
-function tooltipTexts(span: YearSpan, year: number): TooltipTexts {
+function tooltipTexts(span: YearSpan): TooltipTexts {
   const { label, rate } = span;
   const texts = strings.registrationYears;
   const years = texts.firstRegistered(label);
@@ -72,7 +66,7 @@ function tooltipTexts(span: YearSpan, year: number): TooltipTexts {
   const vehicles = texts.inspectionResults(vehicleCount);
   const comparison = strings.comparison[rate.comparison];
   const announcement = texts.announcement(
-    announcedYears(span, year),
+    years,
     failureRate,
     confidenceInterval,
     averageFailureRate,
@@ -88,14 +82,6 @@ function tooltipTexts(span: YearSpan, year: number): TooltipTexts {
     comparison,
     announcement,
   };
-}
-
-function announcedYears({ from, to, label }: YearSpan, year: number): string {
-  const texts = strings.registrationYears;
-  if (from === to) {
-    return texts.firstRegistered(label);
-  }
-  return texts.firstRegisteredInGroup(year, label);
 }
 
 export function intervalText(rate: RegistrationYearFailureRate): string {

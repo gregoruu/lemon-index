@@ -36,14 +36,8 @@ function placed(slot: number, spans: YearSpan[]): PlacedCar {
 test("has a row for every year between the oldest and the newest car", () => {
   const rows = compareRows([placed(1, [span(2005, 2005, 0.08)]), placed(0, [span(2007, 2008, 0.2)])]);
 
-  const newer = { failureRate: 0.2, confidenceInterval: [0.01, 0.4], averageFailureRate: 0.1 };
-  const older = { ...newer, failureRate: 0.08 };
-  expect(rows).toEqual([
-    { year: 2005, cars: [undefined, older, undefined, undefined, undefined] },
-    { year: 2006, cars: [undefined, undefined, undefined, undefined, undefined] },
-    { year: 2007, cars: [newer, undefined, undefined, undefined, undefined] },
-    { year: 2008, cars: [newer, undefined, undefined, undefined, undefined] },
-  ]);
+  const years = rows.map((row) => row.year);
+  expect(years).toEqual([2005, 2006, 2007, 2008]);
 });
 
 test("has no rows without cars", () => {

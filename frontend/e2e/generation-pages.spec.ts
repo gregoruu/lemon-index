@@ -37,7 +37,7 @@ test("shows the numbers of one generation on its own page", async ({ page }) => 
   await expect(chart).toBeVisible();
   const yearsOnTheAxis = page.locator(".year-tick");
   await expect(yearsOnTheAxis).toHaveText(["2005", "2006"]);
-  const generationYears = page.locator(".year-dot, .joined-years");
+  const generationYears = page.locator(".year-dot");
   await expect(generationYears).toHaveCount(2);
   const values = page.getByRole("definition");
   await expect(values).toContainText(["18.1%", "24.5%", "16.6%–19.8%", "2,228"]);

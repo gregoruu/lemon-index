@@ -41,8 +41,6 @@ export const strings = {
       `Failure rate of the ${name} by first registration year, compared with the average car of the same year`,
     axis: "First registration year",
     firstRegistered: (years: string) => `First registered ${years}`,
-    firstRegisteredInGroup: (year: number, years: string) =>
-      `First registered ${year}, in ${years}`,
     andOlder: (year: number) => `${year} and older`,
     upTo: (year: number) => `≤${year}`,
     averageCar: "Average car of the same year",

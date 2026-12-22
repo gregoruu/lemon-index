@@ -59,10 +59,9 @@ export function yearDomain(spans: YearSpan[]): [number, number] {
 
 export function loneYears(spans: YearSpan[]): YearSpan[] {
   return spans.filter((span, index) => {
-    const singleYear = span.from === span.to;
     const follows = spans[index - 1]?.to === span.from - 1;
     const isFollowed = spans[index + 1]?.from === span.to + 1;
-    return singleYear && !follows && !isFollowed;
+    return !follows && !isFollowed;
   });
 }
 
@@ -95,7 +94,7 @@ export function oldestTickText(oldest: YearSpan, plotWidth: number): string | un
   return spaceIsTight ? strings.registrationYears.upTo(oldest.to) : oldest.label;
 }
 
-function middleYear(span: YearSpan): number {
+export function middleYear(span: YearSpan): number {
   return (span.from + span.to) / 2;
 }
 

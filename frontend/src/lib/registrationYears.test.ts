@@ -197,5 +197,5 @@ test("finds the years that stand alone between gaps", () => {
   const lone = loneYears(spans);
 
   const labels = lone.map((span) => span.label);
-  expect(labels).toEqual(["2004"]);
+  expect(labels).toEqual(["2000–2001", "2004"]);
 });

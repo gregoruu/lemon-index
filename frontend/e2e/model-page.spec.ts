@@ -17,10 +17,8 @@ test("leads with the description and the chart, with all numbers below", async (
   await expect(verdict).toHaveCount(0);
   const chart = page.getByRole("application");
   await expect(chart).toBeVisible();
-  const singleYears = page.locator(".year-dot");
-  await expect(singleYears).toHaveCount(2);
-  const joinedYears = page.locator(".joined-years");
-  await expect(joinedYears).toHaveCount(1);
+  const dots = page.locator(".year-dot");
+  await expect(dots).toHaveCount(3);
   const values = page.getByRole("definition");
   await expect(values).toContainText(["20.9%", "25.6%", "19.6%–22.2%", "3,708"]);
   const rows = page.getByRole("rowheader");
@@ -44,7 +42,6 @@ test("shows every value of a registration year when the chart is used with the k
   });
   await expect(chart).toBeVisible();
   await chart.focus();
-  await page.keyboard.press("ArrowLeft");
   const tooltip = page.locator(".failure-rate-tooltip");
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toContainText("First registered 2002–2004");
@@ -55,7 +52,7 @@ test("shows every value of a registration year when the chart is used with the k
   await expect(tooltip).toContainText("About average");
   const announcement = page.locator('[aria-live="polite"]');
   await expect(announcement).toHaveText(
-    "First registered 2003, in 2002–2004: 25.0% failed, 95% confidence interval: 22.9%–27.3%. Average car: 27.2%. 1,480 inspection results. About average.",
+    "First registered 2002–2004: 25.0% failed, 95% confidence interval: 22.9%–27.3%. Average car: 27.2%. 1,480 inspection results. About average.",
   );
 });
 
@@ -284,8 +281,8 @@ test("shows nothing between the years without a result", async ({ page }) => {
   await page.goto("/models/volvo/v40");
 
   const dots = page.locator(".year-dot");
-  const lastBeforeTheGap = await dots.nth(18).boundingBox();
-  const firstAfterTheGap = await dots.nth(19).boundingBox();
+  const lastBeforeTheGap = await dots.nth(19).boundingBox();
+  const firstAfterTheGap = await dots.nth(20).boundingBox();
   const left = lastBeforeTheGap?.x ?? 0;
   const right = firstAfterTheGap?.x ?? 0;
   const y = lastBeforeTheGap?.y ?? 0;

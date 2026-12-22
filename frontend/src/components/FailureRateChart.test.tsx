@@ -59,7 +59,7 @@ const sixToEight: RegistrationYearFailureRate = {
 
 const registrationYears = [twentyOhFour, twentyOhFive, sixToEight];
 
-test("draws a dot for a single year and a flat line for joined years", () => {
+test("draws one dot for a single year and one in the middle of joined years", () => {
   const { container } = render(
     <FailureRateChart
       registrationYears={registrationYears}
@@ -69,9 +69,10 @@ test("draws a dot for a single year and a flat line for joined years", () => {
   );
 
   const dots = container.querySelectorAll(".year-dot");
-  const joinedYears = container.querySelectorAll(".joined-years");
-  expect(dots).toHaveLength(2);
-  expect(joinedYears).toHaveLength(1);
+  const ticks = [...container.querySelectorAll(".year-tick")];
+  const middleTick = ticks.find((tick) => tick.textContent === "2007");
+  expect(dots).toHaveLength(3);
+  expect(dots[2].getAttribute("cx")).toBe(middleTick?.getAttribute("x"));
 });
 
 test("marks the first registration years on the axis", () => {
@@ -232,8 +233,6 @@ test("shows and announces nothing in a year without a result", () => {
   act(() => {
     chart.focus();
   });
-  fireEvent.keyDown(chart, { key: "ArrowLeft" });
-  fireEvent.keyDown(chart, { key: "ArrowLeft" });
   const cursorInTheLastYear = container.querySelector(".year-cursor");
   fireEvent.keyDown(chart, { key: "ArrowLeft" });
 

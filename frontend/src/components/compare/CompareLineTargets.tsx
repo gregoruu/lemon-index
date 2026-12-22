@@ -1,23 +1,20 @@
 "use client";
 
 import { useRef, type MouseEvent } from "react";
-import { Curve, useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts";
+import { Curve, ZIndexLayer } from "recharts";
+import { useCurvePoints } from "@/components/compare/CompareLines";
 import type { PlacedCar } from "@/lib/compare";
-import { isLone, nearestLine, type CompareRow, type Point } from "@/lib/compareChart";
+import { nearestLine, type Point } from "@/lib/compareChart";
+import { loneYears } from "@/lib/registrationYears";
 
 type CompareLineTargetsProps = {
-  rows: CompareRow[];
   placedCars: PlacedCar[];
   onPick: (slot: number) => void;
 };
 
-export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTargetsProps) {
+export function CompareLineTargets({ placedCars, onPick }: CompareLineTargetsProps) {
   const groupRef = useRef<SVGGElement>(null);
-  const xScale = useXAxisScale();
-  const yScale = useYAxisScale();
-  if (!xScale || !yScale) {
-    return null;
-  }
+  const curvePoints = useCurvePoints();
 
   function pickNearest(event: MouseEvent) {
     const group = groupRef.current;
@@ -52,19 +49,14 @@ export function CompareLineTargets({ rows, placedCars, onPick }: CompareLineTarg
         pointerEvents="stroke"
         onClick={pickNearest}
       >
-        {placedCars.map(({ slot }) => {
-          const rates = rows.map((row) => row.cars[slot]?.failureRate ?? null);
-          const points = rows.map((row, index) => {
-            const rate = rates[index];
-            const x = xScale(row.year) ?? null;
-            const y = rate === null ? null : (yScale(rate) ?? null);
-            return { x, y };
-          });
-          const lonePoints = points.filter((_, index) => isLone(rates, index));
+        {placedCars.map(({ slot, car }) => {
+          const points = curvePoints(car.spans, (point) => point.failureRate);
+          const lonePoints = curvePoints(loneYears(car.spans), (point) => point.failureRate);
+          const drawnLonePoints = lonePoints.filter(({ y }) => y !== null);
           return (
             <g key={slot}>
-              <Curve type="monotone" points={points} data-slot={slot} />
-              {lonePoints.map(({ x, y }) => (
+              <Curve type="monotone" layout="horizontal" points={points} data-slot={slot} />
+              {drawnLonePoints.map(({ x, y }) => (
                 <path key={x} d={`M${x},${y}h0.01`} data-slot={slot} />
               ))}
             </g>

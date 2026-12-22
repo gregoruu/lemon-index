@@ -1,7 +1,6 @@
 import {
   carName,
   intervalText,
-  maxCars,
   shortName,
   spanAt,
   type CarNames,
@@ -14,13 +13,6 @@ import { strings } from "@/strings";
 
 export type CompareRow = {
   year: number;
-  cars: (CompareRowCar | undefined)[];
-};
-
-type CompareRowCar = {
-  failureRate: number;
-  confidenceInterval: [number, number];
-  averageFailureRate: number;
 };
 
 export function compareRows(placedCars: PlacedCar[]): CompareRow[] {
@@ -31,21 +23,9 @@ export function compareRows(placedCars: PlacedCar[]): CompareRow[] {
   const [oldest, newest] = ends;
   const rows: CompareRow[] = [];
   for (let year = oldest.from; year <= newest.to; year++) {
-    rows.push(compareRow(year, placedCars));
+    rows.push({ year });
   }
   return rows;
-}
-
-function compareRow(year: number, placedCars: PlacedCar[]): CompareRow {
-  const cars: (CompareRowCar | undefined)[] = new Array(maxCars).fill(undefined);
-  for (const { slot, car } of placedCars) {
-    const span = spanAt(car, year);
-    if (span) {
-      const { failureRate, lower, upper, averageFailureRate } = span.rate;
-      cars[slot] = { failureRate, confidenceInterval: [lower, upper], averageFailureRate };
-    }
-  }
-  return { year, cars };
 }
 
 export function axisEnds(placedCars: PlacedCar[]): YearSpan[] {
@@ -70,12 +50,6 @@ export function compareTicks(placedCars: PlacedCar[]): number[] {
   const heights = rates.flatMap((rate) => [rate.upper, rate.averageFailureRate]);
   const highest = Math.max(0.05, ...heights);
   return ticksUpTo(highest);
-}
-
-export function isLone(rates: (number | null)[], index: number): boolean {
-  const before = rates[index - 1] ?? null;
-  const after = rates[index + 1] ?? null;
-  return rates[index] !== null && before === null && after === null;
 }
 
 export function carsOfYear(placedCars: PlacedCar[], year: number): PlacedCar[] {
