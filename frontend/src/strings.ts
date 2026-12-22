@@ -227,13 +227,13 @@ export const strings = {
   methodology: {
     title: "Methodology",
     description:
-      "Every failure rate on this site is counted from the periodic inspections of passenger cars in Estonia since 2019.",
+      "Every failure rate on this site is counted from the periodic inspections of passenger cars in Estonia in the last three full years.",
     data: {
       heading: "Data",
       source:
         "The inspections come from an open dataset of the Estonian Transport Administration (Transpordiamet), licensed under CC BY 4.0. The rates and comparisons are calculated by this site, not by the Transport Administration.",
       years:
-        "Only full years are used, so the current year is left out. This site uses the data from 2019 on, because the inspection rules changed in mid-2018: 12.6–16.0% of periodic inspections failed in each month from January to June 2018, and 18.7–20.3% from July to December.",
+        "Only the last three full years are used, and the current year is left out. Older inspections would show how the cars did when they were much younger: a car first registered in 2016 was 3 years old in 2019 and 9 years old in 2025.",
       cars: "Passenger cars are the vehicle categories M1 and M1G (off-road). Rows without a vehicle ID, make, model, first registration year or decision are not counted.",
       datasetLink: "Dataset on andmed.eesti.ee",
       licenceLink: "CC BY 4.0 licence",
@@ -255,9 +255,9 @@ export const strings = {
       heading: "Age and the average car",
       age: "Age is the inspection year minus the year the car was first registered in any country. A car first registered in 2015 and inspected in 2024 is 9 years old. Cars younger than 4 are not shown. The model page and the compare page show the years cars were first registered. The make page uses ages in pairs from 4–5 to 14–15, then 16+, only to calculate the overall figure of each model.",
       sameAge:
-        "Older cars fail more often. In 2019–2025 the Volkswagen Passat failed 2.2% of the time at 4–5 years and 27.7% at 16+. Each result is therefore compared with the average car of the same age, not with all cars. On the model and compare pages the line rises towards the older years mostly because those cars are older, so the distance to the average car says more than the height of the line.",
+        "Older cars fail more often. In 2023–2025 the Volkswagen Passat failed 2.0% of the time at 4–5 years and 26.8% at 16+. Each result is therefore compared with the average car of the same age, not with all cars. On the model and compare pages the line rises towards the older years mostly because those cars are older, so the distance to the average car says more than the height of the line.",
       averageCar:
-        "The average car is every passenger car in the data, weighted to the same ages and inspection years as the model. This is why the average differs between models: in 2019–2025 it was 28.3% for the Passat and 22.3% for the Nissan Qashqai at 16+.",
+        "The average car is every passenger car in the data, weighted to the same ages and inspection years as the model. This is why the average differs between models: in 2023–2025 it was 27.3% for the Passat and 22.3% for the Nissan Qashqai at 16+.",
     },
     sampleSize: {
       heading: "Small samples",
@@ -267,7 +267,7 @@ export const strings = {
         "Each failure rate has a 95% confidence interval (Wilson score). It shows how far the rate could be off by chance. At the same rate, fewer results give a wider interval.",
       comparison:
         "In an age group or registration year, a model is better than average when its whole interval is below the average, and worse when its whole interval is above. Otherwise it is about average.",
-      examplesCaption: "Examples from 2019–2025, with the 95% confidence interval under each rate",
+      examplesCaption: "Examples from 2023–2025, with the 95% confidence interval under each rate",
       car: "Car",
       carDetails: (ageBand: string, vehicles: string) =>
         `${ageBand} years, ${vehicles} results`,
@@ -275,28 +275,28 @@ export const strings = {
         {
           car: "Volkswagen Passat",
           ageBand: "8–9",
-          vehicles: "7,857",
-          failureRate: "6.8%",
-          confidenceInterval: "6.3–7.4%",
-          averageFailureRate: "9.9%",
+          vehicles: "3,859",
+          failureRate: "5.7%",
+          confidenceInterval: "5.0–6.5%",
+          averageFailureRate: "8.9%",
           comparison: "BETTER",
         },
         {
           car: "Nissan Qashqai",
-          ageBand: "6–7",
-          vehicles: "3,655",
-          failureRate: "5.7%",
-          confidenceInterval: "5.0–6.5%",
-          averageFailureRate: "6.2%",
+          ageBand: "8–9",
+          vehicles: "1,569",
+          failureRate: "8.7%",
+          confidenceInterval: "7.4–10.2%",
+          averageFailureRate: "9.0%",
           comparison: "ABOUT_AVERAGE",
         },
         {
-          car: "Peugeot 207",
-          ageBand: "8–9",
-          vehicles: "100",
-          failureRate: "22.0%",
-          confidenceInterval: "15.0–31.1%",
-          averageFailureRate: "11.1%",
+          car: "Renault Laguna",
+          ageBand: "12–13",
+          vehicles: "103",
+          failureRate: "26.2%",
+          confidenceInterval: "18.7–35.5%",
+          averageFailureRate: "15.3%",
           comparison: "WORSE",
         },
       ] as const,

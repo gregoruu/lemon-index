@@ -7,13 +7,12 @@ registration year of a rare model has too few inspections for a rate.
 
 ## Decision
 - The model response lists `registrationYears` next to `ageBands`: the results of
-  every imported full year at the age of 4 or more, by first registration year.
+  the three latest full years (ADR 0022) at the age of 4 or more, by first registration year.
 - From the newest year back, a year with 100 results stands alone and a smaller
   one is joined with older years until there are 100. The years left over at the
   end join the last group. Years of two generations are never joined. A
   generation, or the years before the first one, with fewer than 100 results in
   total is left out.
-- Joined years are one point in the middle of their years.
 - The page shows an oldest group of more than ten years as "1983 and older", but
   only outside the listed generations; inside one it shows the real years.
 - The newest year is on the left, so the line rises to the right as cars get

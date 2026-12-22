@@ -29,7 +29,7 @@ public class FailureRateService {
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Optional<ModelFailureRates> forModel(String makeSlug, String familySlug) {
-		List<Integer> years = failureCountRepository.importedFullYears();
+		List<Integer> years = failureCountRepository.latestFullYears();
 		if (years.isEmpty()) {
 			return Optional.empty();
 		}
@@ -44,7 +44,7 @@ public class FailureRateService {
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Optional<ModelFailureRates> forGeneration(String makeSlug, String familySlug, String generationSlug) {
-		List<Integer> years = failureCountRepository.importedFullYears();
+		List<Integer> years = failureCountRepository.latestFullYears();
 		if (years.isEmpty()) {
 			return Optional.empty();
 		}

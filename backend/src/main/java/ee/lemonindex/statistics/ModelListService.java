@@ -31,7 +31,7 @@ public class ModelListService {
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public List<ModelSummary> models() {
-		List<Integer> years = failureCountRepository.importedFullYears();
+		List<Integer> years = failureCountRepository.latestFullYears();
 		if (years.isEmpty()) {
 			return List.of();
 		}
@@ -52,7 +52,7 @@ public class ModelListService {
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Optional<MakeModels> forMake(String makeSlug) {
-		List<Integer> years = failureCountRepository.importedFullYears();
+		List<Integer> years = failureCountRepository.latestFullYears();
 		if (years.isEmpty()) {
 			return Optional.empty();
 		}

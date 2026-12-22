@@ -15,12 +15,17 @@ class FailureCountRepository {
 		this.jdbcClient = jdbcClient;
 	}
 
-	List<Integer> importedFullYears() {
+	List<Integer> latestFullYears() {
 		int currentYear = Year.now().getValue();
 		return jdbcClient.sql("""
-				select distinct inspection_year
-				from failure_count
-				where inspection_year < :currentYear
+				select inspection_year
+				from (
+					select distinct inspection_year
+					from failure_count
+					where inspection_year < :currentYear
+					order by inspection_year desc
+					limit 3
+				) latest_years
 				order by inspection_year
 				""")
 			.param("currentYear", currentYear)

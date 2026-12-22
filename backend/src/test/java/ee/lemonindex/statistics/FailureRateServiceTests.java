@@ -46,7 +46,21 @@ class FailureRateServiceTests {
 	}
 
 	@Test
-	void poolsEveryImportedFullYear() {
+	void countsOnlyTheThreeLatestFullYears() {
+		insert("TOYOTA", "COROLLA", lastYear - 3, 8, 500, 400);
+		insert("TOYOTA", "COROLLA", lastYear - 2, 8, 100, 10);
+		insert("TOYOTA", "COROLLA", lastYear - 1, 8, 100, 10);
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
+
+		assertThat(corolla.years()).containsExactly(lastYear - 2, lastYear - 1, lastYear);
+		assertThat(corolla.registrationYearTotal().vehicles()).isEqualTo(300L);
+		assertThat(corolla.registrationYearTotal().failedVehicles()).isEqualTo(30L);
+	}
+
+	@Test
+	void poolsTheLatestFullYears() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 60, 6);
 		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 40, 4);
 		insert("TOYOTA", "COROLLA", threeYearsAgo, 8, 100, 10);
