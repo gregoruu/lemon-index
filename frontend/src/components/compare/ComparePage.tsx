@@ -64,6 +64,7 @@ export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Ca
       </DotBackground>
       <CarSlots
         slots={slots}
+        placedCars={placedCars}
         models={models}
         focusTarget={focusTarget}
         pinnedKey={pinnedKey}

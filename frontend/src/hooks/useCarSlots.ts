@@ -25,8 +25,10 @@ export function useCarSlots(cars: Car[]) {
   if (cars !== lastCars) {
     setLastCars(cars);
     setRequestedHref(loadedHref);
+    const changedFromOutside = loadedHref !== requestedHref;
     const slotsOutdated = hrefOf(slots) !== loadedHref;
-    if (slotsOutdated && waitingHref === undefined) {
+    if (slotsOutdated && (changedFromOutside || waitingHref === undefined)) {
+      setWaitingHref(undefined);
       setSlots(slotsOf(keysWithData));
       setFocusTarget(undefined);
     }
@@ -44,7 +46,12 @@ export function useCarSlots(cars: Car[]) {
         router.push(waitingHref, { scroll: false });
       }
     }, quickStepsPause);
-    return () => clearTimeout(timer);
+    const cancel = () => setWaitingHref(undefined);
+    window.addEventListener("popstate", cancel);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("popstate", cancel);
+    };
   }, [waitingHref, requestedHref, router]);
 
   function changeSlots(nextSlots: Slot[], nextFocusTarget: FocusTarget) {

@@ -2,11 +2,12 @@ import { CarSearch } from "@/components/compare/CarSearch";
 import { ChosenCar } from "@/components/compare/ChosenCar";
 import { ExampleComparisons } from "@/components/compare/ExampleComparisons";
 import type { FocusTarget } from "@/hooks/useCarSlots";
-import { chosenKeys, findChoice, maxCars, type CompareModel, type Slot } from "@/lib/compare";
+import { chosenKeys, findChoice, maxCars, type CompareModel, type PlacedCar, type Slot } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
 type CarSlotsProps = {
   slots: Slot[];
+  placedCars: PlacedCar[];
   models: CompareModel[];
   focusTarget: FocusTarget;
   pinnedKey: string | undefined;
@@ -20,6 +21,7 @@ type CarSlotsProps = {
 
 export function CarSlots({
   slots,
+  placedCars,
   models,
   focusTarget,
   pinnedKey,
@@ -49,6 +51,7 @@ export function CarSlots({
           return null;
         }
         const pinned = key === pinnedKey;
+        const loading = !placedCars.some((placedCar) => placedCar.slot === slot);
         const otherKeys = keys.filter((otherKey) => otherKey !== key);
         return (
           <ChosenCar
@@ -58,6 +61,7 @@ export function CarSlots({
             position={keys.indexOf(key) + 1}
             otherKeys={otherKeys}
             autoFocus={slot === focusTarget}
+            loading={loading}
             pinned={pinned}
             onTogglePin={() => onPin(pinned ? undefined : key)}
             onHover={(hovered) => onHover(hovered ? key : undefined)}
