@@ -17,50 +17,51 @@ import org.springframework.boot.DefaultApplicationArguments;
 
 class ImportCommandTests {
 
-	InspectionImporter inspectionImporter = mock(InspectionImporter.class);
+	InspectionImportService inspectionImportService = mock(InspectionImportService.class);
 
-	FaultImporter faultImporter = mock(FaultImporter.class);
+	FaultImportService faultImportService = mock(FaultImportService.class);
 
 	ApplicationArguments noArguments = new DefaultApplicationArguments();
 
 	@Test
 	void importsTheYearlyFile() {
 		ImportResult result = new ImportResult(2025, 10, 8);
-		given(inspectionImporter.importFile(Path.of("yv_2025.csv"))).willReturn(result);
-		ImportCommand command = new ImportCommand(inspectionImporter, faultImporter, "yv_2025.csv", "");
+		given(inspectionImportService.importFile(Path.of("yv_2025.csv"))).willReturn(result);
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "yv_2025.csv", "");
 
 		command.run(noArguments);
 
-		verify(inspectionImporter).importFile(Path.of("yv_2025.csv"));
-		verify(faultImporter, never()).importFile(any());
+		verify(inspectionImportService).importFile(Path.of("yv_2025.csv"));
+		verify(faultImportService, never()).importFile(any());
 	}
 
 	@Test
 	void importsTheFaultFile() {
-		ImportCommand command = new ImportCommand(inspectionImporter, faultImporter, "", "rike.csv");
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "", "rike.csv");
 
 		command.run(noArguments);
 
-		verify(faultImporter).importFile(Path.of("rike.csv"));
-		verify(inspectionImporter, never()).importFile(any());
+		verify(faultImportService).importFile(Path.of("rike.csv"));
+		verify(inspectionImportService, never()).importFile(any());
 	}
 
 	@Test
 	void importsTheFaultFileBeforeTheYearlyFile() {
 		ImportResult result = new ImportResult(2025, 10, 8);
-		given(inspectionImporter.importFile(Path.of("yv_2025.csv"))).willReturn(result);
-		ImportCommand command = new ImportCommand(inspectionImporter, faultImporter, "yv_2025.csv", "rike.csv");
+		given(inspectionImportService.importFile(Path.of("yv_2025.csv"))).willReturn(result);
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "yv_2025.csv",
+				"rike.csv");
 
 		command.run(noArguments);
 
-		InOrder importOrder = inOrder(faultImporter, inspectionImporter);
-		importOrder.verify(faultImporter).importFile(Path.of("rike.csv"));
-		importOrder.verify(inspectionImporter).importFile(Path.of("yv_2025.csv"));
+		InOrder importOrder = inOrder(faultImportService, inspectionImportService);
+		importOrder.verify(faultImportService).importFile(Path.of("rike.csv"));
+		importOrder.verify(inspectionImportService).importFile(Path.of("yv_2025.csv"));
 	}
 
 	@Test
 	void rejectsARunWithoutAFile() {
-		ImportCommand command = new ImportCommand(inspectionImporter, faultImporter, "", "");
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "", "");
 
 		assertThatThrownBy(() -> command.run(noArguments))
 			.hasMessage("Give --import.file, --import.fault-file or both");

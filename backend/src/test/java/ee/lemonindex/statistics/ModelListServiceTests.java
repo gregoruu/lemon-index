@@ -17,10 +17,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-class ModelListTests {
+class ModelListServiceTests {
 
 	@Autowired
-	ModelList modelList;
+	ModelListService modelListService;
 
 	@Autowired
 	JdbcClient jdbcClient;
@@ -45,7 +45,7 @@ class ModelListTests {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 200, 20);
 		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 100, 10);
 
-		List<ModelSummary> models = modelList.models();
+		List<ModelSummary> models = modelListService.models();
 
 		assertThat(models)
 			.extracting(ModelSummary::make, ModelSummary::model, ModelSummary::makeSlug, ModelSummary::modelSlug,
@@ -59,7 +59,7 @@ class ModelListTests {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 300, 30);
 		insert("VOLKSWAGEN", "GOLF", lastYear, 8, 150, 30);
 
-		ModelSummary corolla = modelList.models().getFirst();
+		ModelSummary corolla = modelListService.models().getFirst();
 
 		AgeBandRate eightToNine = corolla.ageBands().getFirst();
 		assertThat(eightToNine.ageBand()).isEqualTo("8-9");
@@ -73,7 +73,7 @@ class ModelListTests {
 		insert("TOYOTA", "YARIS", lastYear, 8, 99, 10);
 		insert("TOYOTA", "AYGO", lastYear, 2, 500, 10);
 
-		List<ModelSummary> models = modelList.models();
+		List<ModelSummary> models = modelListService.models();
 
 		assertThat(models).extracting(ModelSummary::modelSlug).containsExactly("corolla");
 	}
@@ -82,7 +82,7 @@ class ModelListTests {
 	void ignoresTheCurrentYear() {
 		insert("TOYOTA", "COROLLA", currentYear, 8, 500, 50);
 
-		List<ModelSummary> models = modelList.models();
+		List<ModelSummary> models = modelListService.models();
 
 		assertThat(models).isEmpty();
 	}
@@ -92,7 +92,7 @@ class ModelListTests {
 		insert("LAND ROVER", "DISCOVERY", lastYear, 8, 40, 4);
 		insert("LAND-ROVER", "DISCOVERY", lastYear, 8, 80, 8);
 
-		ModelSummary discovery = modelList.models().getFirst();
+		ModelSummary discovery = modelListService.models().getFirst();
 
 		assertThat(discovery.make()).isEqualTo("Land-Rover");
 		assertThat(discovery.makeSlug()).isEqualTo("land-rover");

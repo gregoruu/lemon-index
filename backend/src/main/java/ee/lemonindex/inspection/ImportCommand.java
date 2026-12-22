@@ -16,18 +16,18 @@ class ImportCommand implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(ImportCommand.class);
 
-	private final InspectionImporter inspectionImporter;
+	private final InspectionImportService inspectionImportService;
 
-	private final FaultImporter faultImporter;
+	private final FaultImportService faultImportService;
 
 	private final String file;
 
 	private final String faultFile;
 
-	ImportCommand(InspectionImporter inspectionImporter, FaultImporter faultImporter,
+	ImportCommand(InspectionImportService inspectionImportService, FaultImportService faultImportService,
 			@Value("${import.file:}") String file, @Value("${import.fault-file:}") String faultFile) {
-		this.inspectionImporter = inspectionImporter;
-		this.faultImporter = faultImporter;
+		this.inspectionImportService = inspectionImportService;
+		this.faultImportService = faultImportService;
 		this.file = file;
 		this.faultFile = faultFile;
 	}
@@ -47,14 +47,14 @@ class ImportCommand implements ApplicationRunner {
 
 	private void importFaults(Path faultPath) {
 		long start = System.nanoTime();
-		long rows = faultImporter.importFile(faultPath);
+		long rows = faultImportService.importFile(faultPath);
 		long millis = (System.nanoTime() - start) / 1_000_000;
 		log.info("Imported {}: {} faults, took {} ms", faultPath, rows, millis);
 	}
 
 	private void importInspections(Path path) {
 		long start = System.nanoTime();
-		ImportResult result = inspectionImporter.importFile(path);
+		ImportResult result = inspectionImportService.importFile(path);
 		long millis = (System.nanoTime() - start) / 1_000_000;
 		log.info("Imported {} (year {}): {} rows in file, {} saved, took {} ms", path, result.year(),
 				result.rowsInFile(), result.rowsImported(), millis);
