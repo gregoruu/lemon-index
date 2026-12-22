@@ -41,7 +41,7 @@ class InspectionImportServiceTests {
 	static final String VALID_ROW = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN";
 
 	@Autowired
-	InspectionImportService importer;
+	InspectionImportService inspectionImportService;
 
 	@Autowired
 	FaultImportService faultImportService;
@@ -66,7 +66,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void importsOnlyPassengerCars() {
-		ImportResult result = importer.importFile(sampleFile());
+		ImportResult result = inspectionImportService.importFile(sampleFile());
 
 		assertThat(result).isEqualTo(new ImportResult(2025, 20, 13));
 		assertThat(countRows(2025)).isEqualTo(13);
@@ -74,7 +74,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void convertsValues() {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 
 		assertThat(row(4)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORDUVALE",
 				"OV:100103882;OV:100104012", 4, 2002, "VOLVO", "S60", "M1", "SEDAAN"));
@@ -84,7 +84,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void quotedEmptyValuesAreStoredAsNull() throws IOException {
-		importer.importFile(file(List.of(HEADER,
+		inspectionImportService.importFile(file(List.of(HEADER,
 				"BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,\"\",1,2002,VOLVO,S60,M1,\"\"")));
 
 		assertThat(row(1)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORRAS", null, 1,
@@ -93,7 +93,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void savesARowThatHasOnlyMonthAndCategory() throws IOException {
-		importer.importFile(file(List.of(HEADER, ",,,2025-10,,,,,,,,M1,")));
+		inspectionImportService.importFile(file(List.of(HEADER, ",,,2025-10,,,,,,,,M1,")));
 
 		assertThat(allRows()).containsExactly(new InspectionRow(LocalDate.of(2025, 10, 1), null, null, null, null,
 				null, null, null, "M1", null));
@@ -104,7 +104,7 @@ class InspectionImportServiceTests {
 		String rowWithoutBodyType = "Tähva OÜ,HA,0904,2025-02,KORRALINE,KORRAS,,2,2017,FORD,FOCUS,M1,";
 		Path file = file(List.of(HEADER, VALID_ROW, rowWithoutBodyType), "\r\n");
 
-		ImportResult result = importer.importFile(file);
+		ImportResult result = inspectionImportService.importFile(file);
 
 		assertThat(result).isEqualTo(new ImportResult(2025, 2, 2));
 		assertThat(row(1)).isEqualTo(new InspectionRow(LocalDate.of(2025, 10, 1), "KORRALINE", "KORRAS", null, 1,
@@ -115,8 +115,8 @@ class InspectionImportServiceTests {
 
 	@Test
 	void reimportingAYearReplacesItsRows() {
-		importer.importFile(sampleFile());
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 
 		assertThat(countRows(2025)).isEqualTo(13);
 	}
@@ -127,7 +127,7 @@ class InspectionImportServiceTests {
 		try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
 			try {
 				Future<?> firstImport = startImportThatStaysOpen(executor, releaseFirstImport);
-				Future<ImportResult> secondImport = executor.submit(() -> importer.importFile(sampleFile()));
+				Future<ImportResult> secondImport = executor.submit(() -> inspectionImportService.importFile(sampleFile()));
 				waitUntilBlockedOrDone(secondImport);
 				releaseFirstImport.countDown();
 				firstImport.get(10, TimeUnit.SECONDS);
@@ -160,9 +160,9 @@ class InspectionImportServiceTests {
 
 	@Test
 	void importingAnotherYearKeepsOtherYears() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 
-		ImportResult result = importer.importFile(file(List.of(HEADER,
+		ImportResult result = inspectionImportService.importFile(file(List.of(HEADER,
 				"BSN Auto OÜ,MM,0878,2024-03,KORRALINE,KORRAS,,1,2010,TOYOTA,AVENSIS,M1,UNIVERSAAL",
 				"BSN Auto OÜ,MM,0878,2024-12,KORRALINE,KORRAS,,2,2012,FORD,FOCUS,M1,LUUKPÄRA")));
 
@@ -170,7 +170,7 @@ class InspectionImportServiceTests {
 		assertThat(countRows(2024)).isEqualTo(2);
 		assertThat(countRows(2025)).isEqualTo(13);
 
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 
 		assertThat(countRows(2024)).isEqualTo(2);
 		assertThat(countRows(2025)).isEqualTo(13);
@@ -178,7 +178,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void publishesTheImportedYear() {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 
 		assertThat(events.stream(InspectionYearImported.class)).containsExactly(new InspectionYearImported(2025));
 	}
@@ -188,13 +188,13 @@ class InspectionImportServiceTests {
 		String vanRow = VALID_ROW.replace(",M1,", ",N1,");
 		Path file = file(List.of(HEADER, vanRow));
 
-		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContaining("has no M1 or M1G rows");
+		assertThatThrownBy(() -> inspectionImportService.importFile(file)).hasMessageContaining("has no M1 or M1G rows");
 		assertThat(events.stream(InspectionYearImported.class)).isEmpty();
 	}
 
 	@Test
 	void rejectsAFileWithAWrongHeader() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String headerWithMakeAndModelSwapped = HEADER.replace("MARK,MUDEL", "MUDEL,MARK");
 		Path file = file(List.of(headerWithMakeAndModelSwapped, VALID_ROW));
 
@@ -203,7 +203,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsAnEmptyFile() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		Path file = file(List.of());
 
 		assertImportFailsAndChangesNothing(file, "Missing header column #1, expecting \"TEHNOYLEVAATUSPUNKT\"");
@@ -211,7 +211,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsAFileWithOnlyAHeader() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		Path file = file(List.of(HEADER));
 
 		assertImportFailsAndChangesNothing(file, "has no rows");
@@ -219,7 +219,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsAFileWithTwoYears() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String rowFrom2024 = VALID_ROW.replace("2025-10", "2024-12");
 		Path file = file(List.of(HEADER, VALID_ROW, rowFrom2024));
 
@@ -228,7 +228,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsAnInvalidFirstRegistrationYear() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String rowWithInvalidYear = VALID_ROW.replace(",2002,", ",abc,");
 		Path file = file(List.of(HEADER, rowWithInvalidYear));
 
@@ -237,7 +237,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsAnInvalidMonth() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String rowWithInvalidMonth = VALID_ROW.replace("2025-10", "abc-10");
 		Path file = file(List.of(HEADER, rowWithInvalidMonth));
 
@@ -246,7 +246,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsARowWithoutMonth() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String rowWithoutMonth = VALID_ROW.replace("2025-10", "");
 		Path file = file(List.of(HEADER, VALID_ROW, rowWithoutMonth));
 
@@ -255,7 +255,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsAFileWithoutPassengerCars() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String vanRow = VALID_ROW.replace(",M1,", ",N1,");
 		Path file = file(List.of(HEADER, vanRow));
 
@@ -264,7 +264,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsARowWithTooFewValues() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String lineWithOneValue = "\\.";
 		String rowFromNovember = VALID_ROW.replace("2025-10", "2025-11");
 		Path file = file(List.of(HEADER, VALID_ROW, lineWithOneValue, rowFromNovember));
@@ -274,7 +274,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsARowWithTooManyValues() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String rowWithExtraValue = VALID_ROW + ",X";
 		Path file = file(List.of(HEADER, VALID_ROW, rowWithExtraValue));
 
@@ -283,7 +283,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsARowShiftedByAnUnquotedCommaWhenItsLastValueIsEmpty() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String shiftedRow = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60, R-DESIGN,M1,";
 		Path file = file(List.of(HEADER, VALID_ROW, shiftedRow));
 
@@ -292,7 +292,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsAnUnclosedQuote() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String rowWithUnclosedQuote = VALID_ROW.replace(",MM,", ",\"MM,");
 		Path file = file(List.of(HEADER, VALID_ROW, rowWithUnclosedQuote));
 
@@ -301,7 +301,7 @@ class InspectionImportServiceTests {
 
 	@Test
 	void rejectsAFileThatIsNotUtf8() throws IOException {
-		importer.importFile(sampleFile());
+		inspectionImportService.importFile(sampleFile());
 		String content = HEADER + "\n" + VALID_ROW + "\n";
 		byte[] latin1Content = content.getBytes(StandardCharsets.ISO_8859_1);
 		Path file = tempDir.resolve("yv.csv");
@@ -313,7 +313,7 @@ class InspectionImportServiceTests {
 	void assertImportFailsAndChangesNothing(Path file, String... expectedMessageParts) {
 		List<InspectionRow> rowsBefore = allRows();
 
-		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContainingAll(expectedMessageParts);
+		assertThatThrownBy(() -> inspectionImportService.importFile(file)).hasMessageContainingAll(expectedMessageParts);
 		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(rowsBefore);
 	}
 
@@ -358,7 +358,7 @@ class InspectionImportServiceTests {
 
 	void importInOpenTransaction(CountDownLatch imported, CountDownLatch release) {
 		transactionTemplate.executeWithoutResult(status -> {
-			importer.importFile(sampleFile());
+			inspectionImportService.importFile(sampleFile());
 			imported.countDown();
 			awaitLatch(release, Duration.ofSeconds(30));
 		});

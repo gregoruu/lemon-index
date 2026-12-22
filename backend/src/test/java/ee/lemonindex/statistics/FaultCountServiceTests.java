@@ -28,7 +28,7 @@ class FaultCountServiceTests {
 			+ "YLEVAATUSOTSUS,RIKKED,SOIDUK_ID,ESMANE_REG_AASTA,MARK,MUDEL,KATEGOORIA,KERETYYP";
 
 	@Autowired
-	InspectionImportService importer;
+	InspectionImportService inspectionImportService;
 
 	@Autowired
 	FaultImportService faultImportService;
@@ -53,7 +53,7 @@ class FaultCountServiceTests {
 				row("2025-05", "KORRALINE", "KORDUVALE", "EOV:100104012", "2", "2015", "VOLVO", "S60"),
 				row("2025-07", "KORRALINE", "KORRAS", "", "3", "2010", "TOYOTA", "AVENSIS"));
 
-		importer.importFile(file);
+		inspectionImportService.importFile(file);
 
 		assertThat(allCounts()).containsExactlyInAnyOrder(
 				new FaultCountRow("VOLVO", "S60", 2025, 10, "4", 2),
@@ -66,7 +66,7 @@ class FaultCountServiceTests {
 	void leavesOutMinorFaults() throws IOException {
 		Path file = file(row("2025-03", "KORRALINE", "KORRAS", "VO:100103788", "1", "2015", "VOLVO", "S60"));
 
-		importer.importFile(file);
+		inspectionImportService.importFile(file);
 
 		assertThat(allCounts()).isEmpty();
 	}
@@ -77,7 +77,7 @@ class FaultCountServiceTests {
 				row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"),
 				row("2025-04", "KORDUV", "KORDUVALE", "OV:100103882", "1", "2015", "VOLVO", "S60"));
 
-		importer.importFile(file);
+		inspectionImportService.importFile(file);
 
 		assertThat(allCounts()).containsExactlyInAnyOrder(
 				new FaultCountRow("VOLVO", "S60", 2025, 10, "4", 1),
@@ -89,7 +89,7 @@ class FaultCountServiceTests {
 		Path file = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2012", "VOLKSWAGEN",
 				"PASSAT VARIANT"));
 
-		importer.importFile(file);
+		inspectionImportService.importFile(file);
 
 		List<FamilyRow> families = allFamilies();
 		FamilyRow passat = new FamilyRow("VOLKSWAGEN", "PASSAT VARIANT", "PASSAT", "volkswagen", "passat");
@@ -101,7 +101,7 @@ class FaultCountServiceTests {
 		Path file = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2018", "TESLA MOTORS",
 				"MODEL S"));
 
-		importer.importFile(file);
+		inspectionImportService.importFile(file);
 
 		List<FamilyRow> families = allFamilies();
 		FamilyRow modelS = new FamilyRow("TESLA MOTORS", "MODEL S", "MODEL S", "tesla", "model-s");
@@ -113,7 +113,7 @@ class FaultCountServiceTests {
 		Path file = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2012", "OPEL",
 				"ZAFIRA TOURER"));
 
-		importer.importFile(file);
+		inspectionImportService.importFile(file);
 
 		List<FamilyRow> families = allFamilies();
 		FamilyRow zafira = new FamilyRow("OPEL", "ZAFIRA TOURER", "ZAFIRA", "opel", "zafira");
@@ -123,10 +123,10 @@ class FaultCountServiceTests {
 	@Test
 	void reimportingAYearReplacesItsCounts() throws IOException {
 		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"));
-		importer.importFile(firstFile);
+		inspectionImportService.importFile(firstFile);
 		Path secondFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100103882", "1", "2015", "VOLVO", "S60"));
 
-		importer.importFile(secondFile);
+		inspectionImportService.importFile(secondFile);
 
 		assertThat(allCounts()).containsExactlyInAnyOrder(
 				new FaultCountRow("VOLVO", "S60", 2025, 10, "5", 1),
@@ -137,10 +137,10 @@ class FaultCountServiceTests {
 	void importingAnotherYearKeepsItsCounts() throws IOException {
 		Path fileFrom2024 = file(row("2024-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO",
 				"S60"));
-		importer.importFile(fileFrom2024);
+		inspectionImportService.importFile(fileFrom2024);
 		Path fileFrom2025 = file(row("2025-03", "KORRALINE", "KORRAS", "", "1", "2015", "VOLVO", "S60"));
 
-		importer.importFile(fileFrom2025);
+		inspectionImportService.importFile(fileFrom2025);
 
 		assertThat(allCounts()).containsExactlyInAnyOrder(
 				new FaultCountRow("VOLVO", "S60", 2024, 9, "4", 1),
@@ -150,13 +150,13 @@ class FaultCountServiceTests {
 	@Test
 	void anUnknownFaultIdRollsBackTheImport() throws IOException {
 		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"));
-		importer.importFile(firstFile);
+		inspectionImportService.importFile(firstFile);
 		Path secondFile = file(
 				row("2025-03", "KORRALINE", "KORRAS", "", "1", "2015", "VOLVO", "S60"),
 				row("2025-05", "KORRALINE", "KORDUVALE", "OV:100103882", "2", "2010", "TOYOTA", "AVENSIS"),
 				row("2025-08", "KORRALINE", "KORDUVALE", "OV:999", "3", "2012", "BMW", "320D"));
 
-		assertThatThrownBy(() -> importer.importFile(secondFile)).hasMessageContaining("Fault id 999");
+		assertThatThrownBy(() -> inspectionImportService.importFile(secondFile)).hasMessageContaining("Fault id 999");
 		assertThat(allCounts()).containsExactlyInAnyOrder(
 				new FaultCountRow("VOLVO", "S60", 2025, 10, "4", 1),
 				new FaultCountRow("VOLVO", "S60", 2025, 10, "4.5", 1));

@@ -26,8 +26,8 @@ class FailureCountService {
 
 	private final ModelFamilies modelFamilies;
 
-	FailureCountService(PeriodicInspectionService periodicInspectionService, FailureCountRepository failureCountRepository,
-			ModelFamilies modelFamilies) {
+	FailureCountService(PeriodicInspectionService periodicInspectionService,
+			FailureCountRepository failureCountRepository, ModelFamilies modelFamilies) {
 		this.periodicInspectionService = periodicInspectionService;
 		this.failureCountRepository = failureCountRepository;
 		this.modelFamilies = modelFamilies;

@@ -49,7 +49,8 @@ class ImportCommandTests {
 	void importsTheFaultFileBeforeTheYearlyFile() {
 		ImportResult result = new ImportResult(2025, 10, 8);
 		given(inspectionImportService.importFile(Path.of("yv_2025.csv"))).willReturn(result);
-		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "yv_2025.csv", "rike.csv");
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "yv_2025.csv",
+				"rike.csv");
 
 		command.run(noArguments);
 
