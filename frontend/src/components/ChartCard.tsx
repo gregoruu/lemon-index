@@ -38,7 +38,7 @@ export function ChartCard({ failureRates, makeSlug, modelSlug }: ChartCardProps)
 
 function NoResults() {
   return (
-    <p className="flex h-[clamp(360px,100svh_-_380px,620px)] items-center justify-center text-center text-ink-secondary">
+    <p className="flex h-[clamp(360px,100svh_-_424px,620px)] items-center justify-center text-center text-ink-secondary">
       {strings.modelPage.noAgeBands}
     </p>
   );
