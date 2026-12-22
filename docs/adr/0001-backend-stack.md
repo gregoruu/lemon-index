@@ -1,18 +1,15 @@
-# 1. Backend stack
+# 1. One backend and a separate site
 
 ## Context
-lemon-index turns Transpordiamet's yearly vehicle-inspection CSV files
-(~740k rows per year) into model-level reliability figures for a public website.
-The work is mostly data loading, SQL aggregation and a read-only HTTP API.
+The project is mostly data loading, statistics and a read-only API. Model pages
+must be found by search engines, so they have to arrive as finished HTML.
 
 ## Decision
-- All logic (import, name normalisation, statistics, API) lives in one
-  Spring Boot 4 application on Java 25.
-- PostgreSQL 17 stores the data; bulk loading uses COPY and statistics are
-  computed in SQL.
-- The backend is a modular monolith: one deployable, split into modules by package.
-- Next.js is a separate app that only renders pages from the API.
+- One Spring Boot application does the import, the statistics and the API. It is a
+  modular monolith: one deployable, split into modules by package.
+- A separate Next.js app renders the pages on the server. It only presents data:
+  rules and statistics stay in the backend.
 
 ## Consequences
-- One backend to build, test and deploy; module boundaries are checked by tests.
-- The frontend holds no business logic, so it can be replaced without touching statistics.
+- There are two deployables, and the site can be replaced without touching the
+  statistics.
