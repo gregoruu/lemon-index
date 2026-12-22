@@ -1,20 +1,18 @@
 import type { ReactNode } from "react";
-import type { AgeBandFailureRate } from "@/lib/api/models";
+import { intervalText } from "@/lib/failureRateChart";
 import { formatCount, formatPercent } from "@/lib/format";
+import type { YearSpan } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
-export function FailureRateTable({
-  ageBands,
-}: {
-  ageBands: AgeBandFailureRate[];
-}) {
+export function FailureRateTable({ spans }: { spans: YearSpan[] }) {
   const headers = strings.failureRateTable;
+  const newestFirst = spans.toReversed();
   return (
     <div className="overflow-x-auto">
       <table className="w-full tabular-nums">
         <thead>
           <tr className="border-b">
-            <ColumnHeader>{headers.ageBand}</ColumnHeader>
+            <ColumnHeader>{headers.firstRegistered}</ColumnHeader>
             <ColumnHeader>{headers.failureRate}</ColumnHeader>
             <ColumnHeader>{headers.confidenceInterval}</ColumnHeader>
             <ColumnHeader>{headers.averageFailureRate}</ColumnHeader>
@@ -23,8 +21,8 @@ export function FailureRateTable({
           </tr>
         </thead>
         <tbody>
-          {ageBands.map((ageBand) => (
-            <AgeBandRow key={ageBand.ageBand} ageBand={ageBand} />
+          {newestFirst.map((span) => (
+            <YearRow key={span.to} span={span} />
           ))}
         </tbody>
       </table>
@@ -32,18 +30,17 @@ export function FailureRateTable({
   );
 }
 
-function AgeBandRow({ ageBand }: { ageBand: AgeBandFailureRate }) {
-  const failureRate = formatPercent(ageBand.failureRate);
-  const lower = formatPercent(ageBand.lower);
-  const upper = formatPercent(ageBand.upper);
-  const confidenceInterval = `${lower}–${upper}`;
-  const averageFailureRate = formatPercent(ageBand.averageFailureRate);
-  const vehicles = formatCount(ageBand.vehicles);
-  const comparison = strings.comparison[ageBand.comparison];
+function YearRow({ span }: { span: YearSpan }) {
+  const { label, rate } = span;
+  const failureRate = formatPercent(rate.failureRate);
+  const confidenceInterval = intervalText(rate);
+  const averageFailureRate = formatPercent(rate.averageFailureRate);
+  const vehicles = formatCount(rate.vehicles);
+  const comparison = strings.comparison[rate.comparison];
   return (
     <tr className="border-b">
-      <th scope="row" className="p-2 text-left font-normal">
-        {ageBand.ageBand}
+      <th scope="row" className="p-2 text-left font-normal whitespace-nowrap">
+        {label}
       </th>
       <NumberCell>{failureRate}</NumberCell>
       <NumberCell>{confidenceInterval}</NumberCell>

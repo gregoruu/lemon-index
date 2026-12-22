@@ -37,6 +37,7 @@ const threeSeries: ModelFailureRates = {
   make: "BMW",
   model: "3 SERIES",
   years: [2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  registrationYears: [],
   ageBands: [sixteenPlus],
   generations: [e90, g20],
 };
@@ -79,16 +80,9 @@ test("describes what the page shows", () => {
   render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" modelSlug="3-series" />);
 
   const description = screen.getByText(
-    "How often the BMW 3 SERIES E90 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
+    "How often the BMW 3 SERIES E90 fails its periodic inspection, compared with the average car first registered in the same year.",
   );
   expect(description).toBeTruthy();
-});
-
-test("gives the number of inspection results", () => {
-  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
-
-  const results = factValue("Inspection results");
-  expect(results).toBe("6,159");
 });
 
 test("gives the first and the last inspection year", () => {
@@ -126,7 +120,7 @@ test("reserves the space of the longest title among the other pages of the model
   const reservedTexts = Array.from(reserved, (element) => element.textContent);
   expect(reservedTexts).toContain("BMW 3 SERIES G20");
   expect(reservedTexts).toContain(
-    "How often the BMW 3 SERIES G20 fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.",
+    "How often the BMW 3 SERIES G20 fails its periodic inspection, compared with the average car first registered in the same year.",
   );
 });
 

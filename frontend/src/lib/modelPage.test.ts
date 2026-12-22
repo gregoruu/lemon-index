@@ -44,6 +44,7 @@ test("names the model by its make and model", () => {
     make: "BMW",
     model: "3 SERIES",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [e90, g20],
   };
@@ -58,6 +59,7 @@ test("adds the generation code to the name of a generation", () => {
     make: "BMW",
     model: "3 SERIES",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [e90, g20],
     generation: e90,
@@ -135,6 +137,7 @@ test("gives every generation as another page of the model page", () => {
     make: "BMW",
     model: "3 SERIES",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [e90, g20],
   };
@@ -149,6 +152,7 @@ test("gives the model page and the other generations as other pages of a generat
     make: "BMW",
     model: "3 SERIES",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [e90, g20],
     generation: e90,
@@ -164,6 +168,7 @@ test("gives no other pages for a model without generations", () => {
     make: "LADA",
     model: "NIVA",
     years: [2024, 2025],
+    registrationYears: [],
     ageBands: [],
     generations: [],
   };

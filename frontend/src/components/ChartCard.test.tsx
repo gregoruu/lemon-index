@@ -19,6 +19,7 @@ const threeSeries: ModelFailureRates = {
   make: "BMW",
   model: "3 SERIES",
   years: [2024, 2025],
+  registrationYears: [],
   ageBands: [],
   generations: [e90],
 };
@@ -29,15 +30,16 @@ const niva: ModelFailureRates = {
   make: "LADA",
   model: "NIVA",
   years: [2024, 2025],
+  registrationYears: [],
   ageBands: [],
   generations: [],
 };
 
-test("says there are no results in place of the chart when no age band has enough cars", () => {
+test("says there are no results in place of the chart when no registration year has enough cars", () => {
   render(<ChartCard failureRates={threeSeriesE90} makeSlug="bmw" modelSlug="3-series" />);
 
   const noResults = screen.getByText(
-    "No age group has at least 100 inspection results yet, so there are no results to show.",
+    "Fewer than 100 inspection results, so there is nothing to show yet.",
   );
   expect(noResults).toBeTruthy();
 });
