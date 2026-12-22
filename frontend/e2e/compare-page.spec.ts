@@ -107,19 +107,69 @@ test("fits a narrow screen with three cars", async ({ page }) => {
   expect(contentWidth).toBe(320);
 });
 
-test("removes two of three cars in a row", async ({ page }) => {
+test("shows the last choice when two cars are removed in a row", async ({ page }) => {
+  let releaseFirstAnswer = () => {};
+  const firstAnswerReleased = new Promise<void>((resolve) => {
+    releaseFirstAnswer = resolve;
+  });
+  function isFirstChoice(url: URL) {
+    return url.searchParams.get("cars") === "lada/niva,audi/a4";
+  }
   await page.goto("/compare?cars=toyota/corolla-verso,lada/niva,audi/a4");
+  await page.route(isFirstChoice, async (route) => {
+    await firstAnswerReleased;
+    await route.continue();
+  });
 
+  const firstRequest = page.waitForRequest((request) => isFirstChoice(new URL(request.url())));
   await page.getByRole("button", { name: "Remove Toyota Corolla Verso" }).click();
+  await firstRequest;
   await page.getByRole("button", { name: "Remove Audi A4" }).click();
+  const firstAnswer = page.waitForEvent("requestfinished", (request) =>
+    isFirstChoice(new URL(request.url())),
+  );
+  releaseFirstAnswer();
+  await firstAnswer;
 
+  const carHeaders = page.getByRole("columnheader");
   await expect(page).toHaveURL("/compare?cars=lada/niva");
+  await expect(page).toHaveTitle("Lada Niva | Lemon Index");
+  await expect(carHeaders).toHaveText(["Age", "Lada Niva"]);
+
+  await page.goBack();
+  await expect(page).toHaveURL("/compare?cars=toyota/corolla-verso,lada/niva,audi/a4");
+  await expect(carHeaders).toHaveText(["Age", "Toyota Corolla Verso", "Lada Niva", "Audi A4"]);
+
+  await page.goForward();
+  await expect(page).toHaveURL("/compare?cars=lada/niva");
+  await expect(carHeaders).toHaveText(["Age", "Lada Niva"]);
+});
+
+test("leaves a listed car without details out of the title and the page", async ({ page }) => {
+  await page.goto("/compare?cars=volvo/v70,lada/niva");
+
   await expect(page).toHaveTitle("Lada Niva | Lemon Index");
   const removeButtons = page.getByRole("button", { name: /^Remove/ });
   await expect(removeButtons).toHaveCount(1);
   await expect(removeButtons).toHaveAccessibleName("Remove Lada Niva");
-  const carHeader = page.getByRole("columnheader", { name: "Lada Niva" });
-  await expect(carHeader).toBeVisible();
+});
+
+test("keeps the end labels of neighbouring ages apart on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/compare?cars=nissan/qashqai-plus-2,chrysler/town-country");
+
+  const labels = page.locator(".compare-end-label text");
+  await expect(labels).toHaveText(["Qashqai+2", "Town & C…"]);
+  const [first, second] = await labels.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return { left, right, top, bottom };
+    }),
+  );
+  expect(second.left).toBeLessThan(first.right);
+  const upper = first.top < second.top ? first : second;
+  const lower = first.top < second.top ? second : first;
+  expect(lower.top).toBeGreaterThanOrEqual(upper.bottom - 1);
 });
 
 test("empties the places when the navigation replaces a pending choice", async ({ page }) => {
