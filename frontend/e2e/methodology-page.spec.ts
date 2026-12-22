@@ -53,3 +53,15 @@ test("fits a narrow screen without scrolling sideways", async ({ page }) => {
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBe(320);
 });
+
+test("lets the keyboard reach the example table on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/methodology");
+
+  const licence = page.getByRole("link", { name: "CC BY 4.0 licence" });
+  await licence.focus();
+  await page.keyboard.press("Tab");
+
+  const examples = page.getByRole("region", { name: "Examples from 2019–2025" });
+  await expect(examples).toBeFocused();
+});

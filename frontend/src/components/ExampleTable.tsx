@@ -5,7 +5,7 @@ export function ExampleTable() {
   const texts = strings.methodology.sampleSize;
   const headers = strings.failureRateTable;
   return (
-    <div className="overflow-x-auto">
+    <div role="region" aria-label={texts.examplesCaption} tabIndex={0} className="overflow-x-auto">
       <table className="w-full text-sm tabular-nums">
         <caption className="py-2 text-left text-ink-secondary">{texts.examplesCaption}</caption>
         <thead>

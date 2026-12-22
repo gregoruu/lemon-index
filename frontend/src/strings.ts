@@ -200,7 +200,7 @@ export const strings = {
       minimum:
         "An age group is shown only when it has at least 100 inspection results. With 20 results, a single car would move the rate by 5 percentage points.",
       interval:
-        "Each rate has a 95% confidence interval (Wilson score). It shows how far the rate could be off by chance, and it is wider when there are fewer results.",
+        "Each failure rate has a 95% confidence interval (Wilson score). It shows how far the rate could be off by chance. At the same rate, fewer results give a wider interval.",
       comparison:
         "In an age group, a model is better than average when its whole interval is below the average, and worse when its whole interval is above. Otherwise it is about average.",
       examplesCaption: "Examples from 2019–2025, with the 95% confidence interval under each rate",
