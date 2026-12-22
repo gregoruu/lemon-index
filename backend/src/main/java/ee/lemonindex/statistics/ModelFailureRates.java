@@ -12,6 +12,8 @@ public record ModelFailureRates(
 		@Schema(requiredMode = REQUIRED) String model,
 		@Schema(requiredMode = REQUIRED) List<Integer> years,
 		@Schema(requiredMode = REQUIRED) List<AgeBandFailureRate> ageBands,
+		@Schema(requiredMode = REQUIRED) List<RegistrationYearFailureRate> registrationYears,
+		@JsonInclude(JsonInclude.Include.NON_NULL) RegistrationYearFailureRate registrationYearTotal,
 		@JsonInclude(JsonInclude.Include.NON_NULL) OverallComparison overall,
 		@JsonInclude(JsonInclude.Include.NON_NULL) List<FaultGroup> faultGroups,
 		@Schema(requiredMode = REQUIRED) List<Generation> generations,

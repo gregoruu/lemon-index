@@ -386,6 +386,15 @@
           "overall" : {
             "$ref" : "#/components/schemas/OverallComparison"
           },
+          "registrationYearTotal" : {
+            "$ref" : "#/components/schemas/RegistrationYearFailureRate"
+          },
+          "registrationYears" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RegistrationYearFailureRate"
+            }
+          },
           "years" : {
             "type" : "array",
             "items" : {
@@ -394,7 +403,7 @@
             }
           }
         },
-        "required" : [ "ageBands", "generations", "make", "model", "years" ]
+        "required" : [ "ageBands", "generations", "make", "model", "registrationYears", "years" ]
       },
       "ModelSummary" : {
         "type" : "object",
@@ -459,6 +468,48 @@
           }
         },
         "required" : [ "comparison", "expectedFailedVehicles", "failedVehicles", "lower", "ratio", "upper" ]
+      },
+      "RegistrationYearFailureRate" : {
+        "type" : "object",
+        "properties" : {
+          "averageFailureRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "comparison" : {
+            "type" : "string",
+            "enum" : [ "BETTER", "ABOUT_AVERAGE", "WORSE" ]
+          },
+          "failedVehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "failureRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fromYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lower" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "toYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "upper" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "vehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "averageFailureRate", "comparison", "failedVehicles", "failureRate", "fromYear", "lower", "toYear", "upper", "vehicles" ]
       }
     }
   }

@@ -29,6 +29,7 @@ test("returns the age bands of a known model", async () => {
     model: "COROLLA",
     years: [2024, 2025],
     generations: [],
+    registrationYears: [],
     ageBands: [
       {
         ageBand: "8-9",
@@ -91,6 +92,7 @@ test("returns the age bands of a known generation", async () => {
     years: [2024, 2025],
     generations: [e90],
     generation: e90,
+    registrationYears: [],
     ageBands: [],
   };
   const knownGeneration = http.get(

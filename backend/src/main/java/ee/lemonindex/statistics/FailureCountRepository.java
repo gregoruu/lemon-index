@@ -70,20 +70,16 @@ class FailureCountRepository {
 			.list();
 	}
 
-	List<YearAgeCount> countsByYearAndAge(String makeSlug, String familySlug, List<Integer> years,
-			FirstRegistrationYears registrationYears) {
+	List<YearAgeCount> countsByYearAndAge(String makeSlug, String familySlug, List<Integer> years) {
 		return jdbcClient.sql("""
 				select inspection_year, vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
 				from failure_count
 				where make_slug = :makeSlug and family_slug = :familySlug and inspection_year in (:years)
-					and inspection_year - vehicle_age between :firstRegistrationYear and :lastRegistrationYear
 				group by inspection_year, vehicle_age
 				""")
 			.param("makeSlug", makeSlug)
 			.param("familySlug", familySlug)
 			.param("years", years)
-			.param("firstRegistrationYear", registrationYears.from())
-			.param("lastRegistrationYear", registrationYears.to())
 			.query(YearAgeCount.class)
 			.list();
 	}

@@ -80,23 +80,39 @@ public class FailureRateService {
 
 	private ModelFailureRates failureRates(String makeSlug, String familySlug, List<Integer> years, Spelling spelling,
 			Generation generation) {
-		FirstRegistrationYears registrationYears = registrationYearsOf(generation);
-		List<YearAgeCount> modelCounts = failureCountRepository.countsByYearAndAge(makeSlug, familySlug, years,
-				registrationYears);
+		FirstRegistrationYears pageYears = registrationYearsOf(generation);
+		List<YearAgeCount> modelCounts = failureCountRepository.countsByYearAndAge(makeSlug, familySlug, years);
+		List<YearAgeCount> pageCounts = countsOf(pageYears, modelCounts);
 		List<YearAgeCount> allCounts = failureCountRepository.allModelCountsByYearAndAge(years);
-		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
+		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(pageCounts, allCounts);
 		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
-		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, familySlug, years, registrationYears, ageBands,
-				modelCounts, allCounts);
+		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, familySlug, years, pageYears, ageBands,
+				pageCounts, allCounts);
 		String rawMake = spelling.make();
 		String family = spelling.family();
 		String make = modelFamilies.makeDisplayName(rawMake);
 		String model = modelFamilies.displayName(rawMake, family);
 		List<Generation> familyGenerations = familyGenerations(spelling);
+		List<RegistrationYearFailureRate> registrationYears = RegistrationYearCalculator.registrationYears(modelCounts,
+				allCounts, familyGenerations);
+		RegistrationYearFailureRate registrationYearTotal = registrationYearTotal(pageYears, registrationYears);
 		OverallComparison overallOrNull = overall.orElse(null);
 		List<FaultGroup> faultGroupsOrNull = faultGroups.orElse(null);
-		return new ModelFailureRates(make, model, years, ageBands, overallOrNull, faultGroupsOrNull, familyGenerations,
-				generation);
+		return new ModelFailureRates(make, model, years, ageBands, registrationYears, registrationYearTotal,
+				overallOrNull, faultGroupsOrNull, familyGenerations, generation);
+	}
+
+	private static List<YearAgeCount> countsOf(FirstRegistrationYears pageYears, List<YearAgeCount> modelCounts) {
+		return modelCounts.stream().filter(count -> pageYears.contains(count.registrationYear())).toList();
+	}
+
+	private static RegistrationYearFailureRate registrationYearTotal(FirstRegistrationYears pageYears,
+			List<RegistrationYearFailureRate> registrationYears) {
+		List<RegistrationYearFailureRate> pageRates = registrationYears.stream()
+			.filter(rate -> pageYears.contains(rate.toYear()))
+			.toList();
+		Optional<RegistrationYearFailureRate> total = RegistrationYearCalculator.total(pageRates);
+		return total.orElse(null);
 	}
 
 	private static FirstRegistrationYears registrationYearsOf(Generation generation) {

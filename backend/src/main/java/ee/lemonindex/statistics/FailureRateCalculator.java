@@ -95,7 +95,7 @@ class FailureRateCalculator {
 		return expectedByBand;
 	}
 
-	private static Map<YearAge, Double> averageFailureRates(List<YearAgeCount> allCounts) {
+	static Map<YearAge, Double> averageFailureRates(List<YearAgeCount> allCounts) {
 		Map<YearAge, Double> averageFailureRates = new HashMap<>();
 		for (YearAgeCount count : allCounts) {
 			YearAge yearAge = count.yearAge();

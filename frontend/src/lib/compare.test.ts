@@ -134,6 +134,7 @@ test("gives a car only the rounded numbers of the page", () => {
     model: "9-3",
     years: [2024, 2025],
     generations: [],
+    registrationYears: [],
     ageBands: [
       {
         ageBand: "16+",

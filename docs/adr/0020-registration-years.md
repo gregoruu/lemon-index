@@ -1,0 +1,24 @@
+# 20. Registration years on the model page
+
+## Context
+Owners know when their car was first registered, not how old it is, and the
+oldest age band (16+) holds many years of a long-sold model. A single
+registration year of a rare model has too few inspections for a rate.
+
+## Decision
+- The model response lists `registrationYears` next to `ageBands`: the results of
+  every imported full year at the age of 4 or more, by first registration year.
+- From the newest year back, a year with 100 results stands alone and a smaller
+  one is joined with older years until there are 100. The years left over at the
+  end join the last group. Years of two generations are never joined, and a
+  generation with fewer than 100 results has no group.
+- The average car of a group is weighted by the model's own inspection years and
+  ages, as in ADR 0013.
+- A generation response lists the years of the whole model too, so its page can
+  show the generation against the others. `registrationYearTotal` sums only the
+  years of the page.
+
+## Consequences
+- The line falls towards the newest years mostly because those cars are younger.
+  Only the distance to the average car compares two years fairly.
+- The page has no 16+ band any more; comparing models stays by age.

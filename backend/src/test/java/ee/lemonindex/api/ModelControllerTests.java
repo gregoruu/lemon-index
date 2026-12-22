@@ -18,6 +18,7 @@ import ee.lemonindex.statistics.ModelFailureRates;
 import ee.lemonindex.statistics.ModelListService;
 import ee.lemonindex.statistics.ModelSummary;
 import ee.lemonindex.statistics.OverallComparison;
+import ee.lemonindex.statistics.RegistrationYearFailureRate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -78,6 +79,11 @@ class ModelControllerTests {
 				Comparison.ABOUT_AVERAGE);
 		List<AgeBandFailureRate> ageBands = List.of(eightToNine);
 		List<Integer> years = List.of(2024, 2025);
+		RegistrationYearFailureRate twentySixteen = new RegistrationYearFailureRate(2016, 2016, 640, 96, 0.15, 0.12,
+				0.18, 0.17, Comparison.ABOUT_AVERAGE);
+		List<RegistrationYearFailureRate> registrationYears = List.of(twentySixteen);
+		RegistrationYearFailureRate total = new RegistrationYearFailureRate(2016, 2017, 700, 105, 0.15, 0.13, 0.17,
+				0.18, Comparison.BETTER);
 		OverallComparison overall = new OverallComparison(96, 108.8, 0.88, 0.71, 1.08, Comparison.ABOUT_AVERAGE);
 		FaultSubgroup parkingBrake = new FaultSubgroup("1.4", 30, 640, 0.047, 0.037, 0.031, 0.067);
 		List<FaultSubgroup> brakeSubgroups = List.of(parkingBrake);
@@ -86,8 +92,8 @@ class ModelControllerTests {
 		Generation e210 = new Generation("E210", "e210", 2019, null,
 				"https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)");
 		List<Generation> generations = List.of(e210);
-		ModelFailureRates corolla = new ModelFailureRates("Toyota", "Corolla", years, ageBands, overall,
-				faultGroups, generations, null);
+		ModelFailureRates corolla = new ModelFailureRates("Toyota", "Corolla", years, ageBands,
+				registrationYears, total, overall, faultGroups, generations, null);
 		Optional<ModelFailureRates> found = Optional.of(corolla);
 		given(failureRateService.forModel("toyota", "corolla")).willReturn(found);
 
@@ -111,6 +117,30 @@ class ModelControllerTests {
 				      "comparison": "ABOUT_AVERAGE"
 				    }
 				  ],
+				  "registrationYears": [
+				    {
+				      "fromYear": 2016,
+				      "toYear": 2016,
+				      "vehicles": 640,
+				      "failedVehicles": 96,
+				      "failureRate": 0.15,
+				      "lower": 0.12,
+				      "upper": 0.18,
+				      "averageFailureRate": 0.17,
+				      "comparison": "ABOUT_AVERAGE"
+				    }
+				  ],
+				  "registrationYearTotal": {
+				    "fromYear": 2016,
+				    "toYear": 2017,
+				    "vehicles": 700,
+				    "failedVehicles": 105,
+				    "failureRate": 0.15,
+				    "lower": 0.13,
+				    "upper": 0.17,
+				    "averageFailureRate": 0.18,
+				    "comparison": "BETTER"
+				  },
 				  "overall": {
 				    "failedVehicles": 96,
 				    "expectedFailedVehicles": 108.8,
@@ -156,10 +186,11 @@ class ModelControllerTests {
 	@Test
 	void leavesOutTheOverallComparisonAndFaultGroupsWhenNoAgeBandIsShown() {
 		List<AgeBandFailureRate> noAgeBands = List.of();
+		List<RegistrationYearFailureRate> noRegistrationYears = List.of();
 		List<Integer> years = List.of(2025);
 		List<Generation> noGenerations = List.of();
-		ModelFailureRates saab = new ModelFailureRates("Saab", "9-5", years, noAgeBands, null, null, noGenerations,
-				null);
+		ModelFailureRates saab = new ModelFailureRates("Saab", "9-5", years, noAgeBands,
+				noRegistrationYears, null, null, null, noGenerations, null);
 		Optional<ModelFailureRates> found = Optional.of(saab);
 		given(failureRateService.forModel("saab", "9-5")).willReturn(found);
 
@@ -172,6 +203,7 @@ class ModelControllerTests {
 				  "model": "9-5",
 				  "years": [2025],
 				  "ageBands": [],
+				  "registrationYears": [],
 				  "generations": []
 				}
 				""");
@@ -190,12 +222,13 @@ class ModelControllerTests {
 	@Test
 	void returnsTheFailureRatesOfAGeneration() {
 		List<AgeBandFailureRate> noAgeBands = List.of();
+		List<RegistrationYearFailureRate> noRegistrationYears = List.of();
 		List<Integer> years = List.of(2025);
 		Generation e46 = new Generation("E46", "e46", 1998, 2004, "https://en.wikipedia.org/wiki/BMW_3_Series_(E46)");
 		Generation e90 = new Generation("E90", "e90", 2005, 2011, "https://en.wikipedia.org/wiki/BMW_3_Series_(E90)");
 		List<Generation> generations = List.of(e46, e90);
-		ModelFailureRates threeSeries = new ModelFailureRates("BMW", "3 Series", years, noAgeBands, null, null,
-				generations, e90);
+		ModelFailureRates threeSeries = new ModelFailureRates("BMW", "3 Series", years, noAgeBands,
+				noRegistrationYears, null, null, null, generations, e90);
 		Optional<ModelFailureRates> found = Optional.of(threeSeries);
 		given(failureRateService.forGeneration("bmw", "3-series", "e90")).willReturn(found);
 
@@ -208,6 +241,7 @@ class ModelControllerTests {
 				  "model": "3 Series",
 				  "years": [2025],
 				  "ageBands": [],
+				  "registrationYears": [],
 				  "generations": [
 				    {
 				      "code": "E46",
