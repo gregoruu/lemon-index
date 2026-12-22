@@ -212,3 +212,13 @@ test("finds a make of two words by the start of each", () => {
 
   expect(firstHref).toBe("/models/land-rover");
 });
+
+test("lists no half-typed codes when the query names a model", () => {
+  const xv = model("Subaru", "XV", "subaru", "xv");
+  const camry = model("Toyota", "Camry", "toyota", "camry", ["XV40", "XV50"]);
+
+  const results = searchHome([camry, xv], "xv", 8);
+
+  const hrefs = results.map(resultHref);
+  expect(hrefs).toEqual(["/models/subaru/xv"]);
+});

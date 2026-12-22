@@ -55,12 +55,14 @@ export function searchHome(
   const makes = matchMakes(models, queryWords);
   const { wholeWordMatches, partialMatches } = matchModels(models, queryWords);
   const { fullCodeMatches, partialCodeMatches } = matchGenerations(models, queryWords);
+  const namesAModel = wholeWordMatches.length > 0;
+  const shownPartialCodeMatches = namesAModel ? [] : partialCodeMatches;
   const ranked = [
     ...makes,
     ...wholeWordMatches.map(modelResult),
     ...fullCodeMatches,
     ...partialMatches.map(modelResult),
-    ...partialCodeMatches,
+    ...shownPartialCodeMatches,
   ];
   return ranked.slice(0, limit);
 }
