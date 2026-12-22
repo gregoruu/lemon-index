@@ -174,6 +174,7 @@ export const strings = {
     noAgeBands:
       "No age group has at least 100 inspection results yet, so there are no results to show.",
     compare: "Compare",
+    allMakeModels: (make: string) => `All ${make} models`,
     description: (name: string) =>
       `How often the ${name} fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.`,
     inspectionResults: "Inspection results",

@@ -9,6 +9,7 @@ import {
   firstRegistered,
   inspectionResults,
   inspectionYears,
+  makePath,
   nameOf,
   otherPageGenerations,
 } from "@/lib/modelPage";
@@ -24,7 +25,7 @@ export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPage
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
   const hasMakePage = failureRates.ageBands.length > 0 || generation !== undefined;
-  const makeHref = hasMakePage ? `/models/${makeSlug}` : undefined;
+  const makeHref = hasMakePage ? makePath(makeSlug) : undefined;
   const otherPages = otherPageGenerations(failureRates);
   const results = inspectionResults(failureRates.ageBands);
   const resultsText = formatCount(results);
@@ -35,9 +36,12 @@ export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPage
   return (
     <DotBackground className="-mx-4 px-4 pt-1">
       <header className="space-y-3">
-        <div className="flex justify-between gap-4 text-sm">
+        <div className="flex flex-col justify-between gap-x-6 gap-y-2 sm:flex-row sm:items-baseline">
           <Breadcrumb make={make} makeHref={makeHref} />
-          {canCompare && <Link href={compareAddress}>{texts.compare}</Link>}
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            {makeHref && <Link href={makeHref}>{texts.allMakeModels(make)}</Link>}
+            {canCompare && <Link href={compareAddress}>{texts.compare}</Link>}
+          </div>
         </div>
         <div className="grid">
           <h1 className="text-4xl font-semibold tracking-tight [grid-area:1/1]">

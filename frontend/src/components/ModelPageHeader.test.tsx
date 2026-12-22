@@ -135,8 +135,15 @@ test("does not link the make when the model has no results to show", () => {
 
   render(<ModelPageHeader failureRates={withoutResults} makeSlug="bmw" modelSlug="3-series" />);
 
-  const makeLink = screen.queryByRole("link", { name: "BMW" });
-  expect(makeLink).toBeNull();
+  const makeLinks = screen.queryAllByRole("link", { name: /BMW/ });
+  expect(makeLinks).toEqual([]);
+});
+
+test("links to all models of the make", () => {
+  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
+
+  const allModels = screen.getByRole("link", { name: "All BMW models" });
+  expect(allModels.getAttribute("href")).toBe("/models/bmw");
 });
 
 test("links to the comparison of the model", () => {

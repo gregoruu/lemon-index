@@ -1,4 +1,4 @@
-import type { AgeBandFailureRate, Generation, ModelFailureRates } from "@/lib/api/models";
+import type { AgeBandFailureRate, Generation, GenerationSummary, ModelFailureRates } from "@/lib/api/models";
 import { strings } from "@/strings";
 
 export function pageName(failureRates: ModelFailureRates): string {
@@ -50,12 +50,16 @@ export function firstRegistered(generation: Generation | undefined): string {
   return texts.yearRange(generation.fromYear, generation.toYear);
 }
 
-export function generationYears(generation: Generation): string {
+export function generationYears(generation: GenerationSummary): string {
   const texts = strings.modelPage;
   if (generation.toYear === undefined) {
     return texts.openYearRange(generation.fromYear);
   }
   return texts.yearRange(generation.fromYear, generation.toYear);
+}
+
+export function makePath(makeSlug: string): string {
+  return `/models/${makeSlug}`;
 }
 
 export function modelPath(makeSlug: string, modelSlug: string): string {
