@@ -28,7 +28,7 @@ test("says when no model matches", async ({ page }) => {
   const search = page.getByRole("combobox", { name: "Search for a make, model or generation" });
   await search.fill("xyz");
 
-  const message = page.getByText("No model with enough inspections matches “xyz”.");
+  const message = page.getByText("Nothing with enough inspections matches “xyz”.");
   await expect(message).toBeVisible();
 });
 

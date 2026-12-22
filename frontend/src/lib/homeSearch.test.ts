@@ -34,6 +34,9 @@ const models = [
   model("Mazda", "3", "mazda", "3", ["BM"]),
   model("Škoda", "Octavia", "skoda", "octavia", ["1Z"]),
   model("Mitsubishi", "Lancer", "mitsubishi", "lancer"),
+  model("Land Rover", "Discovery", "land-rover", "discovery", ["Series II"]),
+  model("Toyota", "C-HR", "toyota", "c-hr"),
+  model("Chrysler", "Voyager", "chrysler", "voyager"),
   model("MINI", "Cooper", "mini", "cooper", ["R50"]),
 ];
 
@@ -177,4 +180,35 @@ test("finds a numbered generation written as an ordinal", () => {
 
 test("lists no generations for a number alone", () => {
   expect(hrefsFound("5")).toEqual(["/models/bmw/5-series"]);
+});
+
+test("finds a Roman numeral by its number", () => {
+  const megane = model("Renault", "Megane", "renault", "megane", ["I", "II"]);
+
+  const results = searchHome([megane], "megane 2", 8);
+
+  const hrefs = results.map(resultHref);
+  expect(hrefs).toEqual(["/models/renault/megane/ii"]);
+});
+
+test("finds a series numeral by its number", () => {
+  expect(hrefsFound("discovery 2")).toEqual(["/models/land-rover/discovery/series-ii"]);
+});
+
+test("finds a numbered generation by its Roman numeral", () => {
+  expect(hrefsFound("golf iv")).toEqual(["/models/volkswagen/golf/mk4"]);
+});
+
+test("finds a generation written with the word gen", () => {
+  expect(hrefsFound("xc90 gen 2")).toEqual(["/models/volvo/xc90/2nd-gen"]);
+});
+
+test("does not read a hyphenated model as the start of a make", () => {
+  expect(hrefsFound("c-hr")).toEqual(["/models/toyota/c-hr"]);
+});
+
+test("finds a make of two words by the start of each", () => {
+  const [firstHref] = hrefsFound("land ro");
+
+  expect(firstHref).toBe("/models/land-rover");
 });

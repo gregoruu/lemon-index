@@ -187,7 +187,7 @@ test("says when no model matches", () => {
   fireEvent.keyDown(input, { key: "Enter" });
 
   const message = screen.getByRole("status");
-  expect(message.textContent).toBe("No model with enough inspections matches “xyz”.");
+  expect(message.textContent).toBe("Nothing with enough inspections matches “xyz”.");
   expect(input.getAttribute("aria-expanded")).toBe("false");
   expect(push).not.toHaveBeenCalled();
 });

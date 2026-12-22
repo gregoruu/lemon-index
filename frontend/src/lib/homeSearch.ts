@@ -82,16 +82,22 @@ function modelResult(model: HomeSearchModel): ModelResult {
 
 function matchMakes(models: HomeSearchModel[], queryWords: string[]): MakeResult[] {
   const mostMakesShown = 3;
-  const typedName = queryWords.join("");
   const makes = new Map<string, MakeResult>();
   for (const { make, makeSlug } of models) {
-    const makeName = wordsOf(make).join("");
-    if (makeName.startsWith(typedName)) {
+    if (startsMakeName(make, queryWords)) {
       const modelCount = (makes.get(makeSlug)?.modelCount ?? 0) + 1;
       makes.set(makeSlug, { kind: "make", make, makeSlug, modelCount });
     }
   }
   return [...makes.values()].slice(0, mostMakesShown);
+}
+
+function startsMakeName(make: string, queryWords: string[]): boolean {
+  const makeWords = wordsOf(make);
+  if (queryWords.length === 1) {
+    return makeWords.join("").startsWith(queryWords[0]);
+  }
+  return queryWords.every((queryWord, index) => makeWords[index]?.startsWith(queryWord));
 }
 
 function matchGenerations(models: HomeSearchModel[], queryWords: string[]): GenerationMatches {
@@ -114,9 +120,11 @@ function matchGenerations(models: HomeSearchModel[], queryWords: string[]): Gene
 }
 
 function splitsOf(queryWords: string[]): QuerySplit[] {
+  const mostCodeWords = 3;
   const splits: QuerySplit[] = [];
   for (let start = 0; start < queryWords.length; start++) {
-    for (let end = start + 1; end <= queryWords.length; end++) {
+    const lastEnd = Math.min(start + mostCodeWords, queryWords.length);
+    for (let end = start + 1; end <= lastEnd; end++) {
       const typedCode = queryWords.slice(start, end).join("");
       const otherWords = [...queryWords.slice(0, start), ...queryWords.slice(end)];
       const codeIsLast = end === queryWords.length;
@@ -133,17 +141,23 @@ function canNameAGenerationOf(model: HomeSearchModel, split: QuerySplit): boolea
 }
 
 function isFullCode(model: HomeSearchModel, split: QuerySplit, code: string): boolean {
-  if (split.typedCode === generationNumber(code)) {
+  const number = generationNumber(code);
+  if (number !== undefined && generationNumber(split.typedCode) === number) {
     return namesTheModel(model, split);
   }
   const hasDigit = /\d/.test(code);
   return split.typedCode === code && (hasDigit || namesTheModel(model, split));
 }
 
-function generationNumber(code: string): string | undefined {
-  const numberedCode = /^mk(\d+)$|^(\d+)(?:st|nd|rd|th)gen$/;
-  const match = numberedCode.exec(code);
-  return match?.[1] ?? match?.[2];
+function generationNumber(code: string): number | undefined {
+  const romanNumbers = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];
+  const numberedCode = /^(?:mk|mark|series|gen)?(\d+|[iv]+)(?:st|nd|rd|th)?(?:gen)?$/;
+  const written = numberedCode.exec(code)?.[1];
+  if (written === undefined) {
+    return undefined;
+  }
+  const romanIndex = romanNumbers.indexOf(written);
+  return romanIndex === -1 ? Number(written) : romanIndex + 1;
 }
 
 function isPartialCode(split: QuerySplit, code: string): boolean {

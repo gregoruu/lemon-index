@@ -16,7 +16,7 @@ export const strings = {
     results: "Search results",
     inspectionResults: " inspection results",
     modelCount: (count: number) => (count === 1 ? "1 model" : `${count} models`),
-    noMatch: (query: string) => `No model with enough inspections matches “${query}”.`,
+    noMatch: (query: string) => `Nothing with enough inspections matches “${query}”.`,
   },
   failureRateTable: {
     ageBand: "Age (years)",
