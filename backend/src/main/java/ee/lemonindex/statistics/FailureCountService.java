@@ -9,28 +9,27 @@ import java.util.stream.Stream;
 
 import ee.lemonindex.inspection.InspectionYearImported;
 import ee.lemonindex.inspection.PeriodicInspection;
-import ee.lemonindex.inspection.PeriodicInspections;
+import ee.lemonindex.inspection.PeriodicInspectionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
-@Component
-class FailureCountUpdater {
+@Service
+class FailureCountService {
 
-	private static final Logger log = LoggerFactory.getLogger(FailureCountUpdater.class);
+	private static final Logger log = LoggerFactory.getLogger(FailureCountService.class);
 
-	private final PeriodicInspections periodicInspections;
+	private final PeriodicInspectionService periodicInspectionService;
 
-	private final JdbcClient jdbcClient;
+	private final FailureCountRepository failureCountRepository;
 
 	private final ModelFamilies modelFamilies;
 
-	FailureCountUpdater(PeriodicInspections periodicInspections, JdbcClient jdbcClient,
+	FailureCountService(PeriodicInspectionService periodicInspectionService, FailureCountRepository failureCountRepository,
 			ModelFamilies modelFamilies) {
-		this.periodicInspections = periodicInspections;
-		this.jdbcClient = jdbcClient;
+		this.periodicInspectionService = periodicInspectionService;
+		this.failureCountRepository = failureCountRepository;
 		this.modelFamilies = modelFamilies;
 	}
 
@@ -38,59 +37,40 @@ class FailureCountUpdater {
 	void recountYear(InspectionYearImported event) {
 		int year = event.year();
 		Map<ModelAge, FailureCount> counts = countYear(year);
-		deleteYear(year);
-		insert(year, counts);
+		List<FailureCountRow> rows = rows(year, counts);
+		failureCountRepository.deleteYear(year);
+		failureCountRepository.saveAll(rows);
 		logNamesWithoutFamily(year, counts);
 	}
 
 	private Map<ModelAge, FailureCount> countYear(int year) {
 		FailureCounter counter = new FailureCounter(year);
-		try (Stream<PeriodicInspection> inspections = periodicInspections.inYear(year)) {
+		try (Stream<PeriodicInspection> inspections = periodicInspectionService.inYear(year)) {
 			inspections.forEach(counter::add);
 		}
 		return counter.countsByModelAndAge();
 	}
 
-	private void deleteYear(int year) {
-		jdbcClient.sql("delete from failure_count where inspection_year = :year")
-			.param("year", year)
-			.update();
-	}
-
-	private void insert(int year, Map<ModelAge, FailureCount> counts) {
-		if (counts.isEmpty()) {
-			return;
-		}
-		JdbcClient.BatchSpec batch = jdbcClient.sql("""
-				insert into failure_count (make, model, family, make_slug, family_slug, inspection_year,
-					vehicle_age, vehicles, failed_vehicles)
-				values (:make, :model, :family, :makeSlug, :familySlug, :inspectionYear,
-					:vehicleAge, :vehicles, :failedVehicles)
-				""").batch();
+	private List<FailureCountRow> rows(int year, Map<ModelAge, FailureCount> counts) {
+		List<FailureCountRow> rows = new ArrayList<>();
 		for (Map.Entry<ModelAge, FailureCount> modelAgeCount : counts.entrySet()) {
 			ModelAge modelAge = modelAgeCount.getKey();
 			FailureCount count = modelAgeCount.getValue();
-			batch.entry(entry -> addParameters(entry, year, modelAge, count));
+			FailureCountRow row = row(year, modelAge, count);
+			rows.add(row);
 		}
-		batch.update();
+		return rows;
 	}
 
-	private void addParameters(JdbcClient.BatchEntry entry, int year, ModelAge modelAge, FailureCount count) {
+	private FailureCountRow row(int year, ModelAge modelAge, FailureCount count) {
 		String make = modelAge.make();
 		String model = modelAge.model();
 		String family = modelFamilies.familyOf(make, model);
 		String canonicalMake = modelFamilies.canonicalMake(make);
 		String makeSlug = Slug.of(canonicalMake);
 		String familySlug = Slug.of(family);
-		entry.param("make", make);
-		entry.param("model", model);
-		entry.param("family", family);
-		entry.param("makeSlug", makeSlug);
-		entry.param("familySlug", familySlug);
-		entry.param("inspectionYear", year);
-		entry.param("vehicleAge", modelAge.vehicleAge());
-		entry.param("vehicles", count.vehicles());
-		entry.param("failedVehicles", count.failedVehicles());
+		return new FailureCountRow(make, model, family, makeSlug, familySlug, year, modelAge.vehicleAge(),
+				count.vehicles(), count.failedVehicles());
 	}
 
 	private void logNamesWithoutFamily(int year, Map<ModelAge, FailureCount> counts) {

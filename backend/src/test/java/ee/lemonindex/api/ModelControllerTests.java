@@ -9,12 +9,12 @@ import java.util.Optional;
 import ee.lemonindex.statistics.AgeBandFailureRate;
 import ee.lemonindex.statistics.AgeBandRate;
 import ee.lemonindex.statistics.Comparison;
-import ee.lemonindex.statistics.FailureRates;
+import ee.lemonindex.statistics.FailureRateService;
 import ee.lemonindex.statistics.FaultGroup;
 import ee.lemonindex.statistics.FaultSubgroup;
 import ee.lemonindex.statistics.Generation;
 import ee.lemonindex.statistics.ModelFailureRates;
-import ee.lemonindex.statistics.ModelList;
+import ee.lemonindex.statistics.ModelListService;
 import ee.lemonindex.statistics.ModelSummary;
 import ee.lemonindex.statistics.OverallComparison;
 import org.junit.jupiter.api.Test;
@@ -32,10 +32,10 @@ class ModelControllerTests {
 	MockMvcTester mvc;
 
 	@MockitoBean
-	FailureRates failureRates;
+	FailureRateService failureRateService;
 
 	@MockitoBean
-	ModelList modelList;
+	ModelListService modelListService;
 
 	@Test
 	void returnsTheModelList() {
@@ -43,7 +43,7 @@ class ModelControllerTests {
 		List<AgeBandRate> ageBands = List.of(eightToNine);
 		ModelSummary corolla = new ModelSummary("Toyota", "Corolla", "toyota", "corolla", 640, ageBands);
 		List<ModelSummary> models = List.of(corolla);
-		given(modelList.models()).willReturn(models);
+		given(modelListService.models()).willReturn(models);
 
 		MvcTestResult result = mvc.get().uri("/api/models").exchange();
 
@@ -81,7 +81,7 @@ class ModelControllerTests {
 		ModelFailureRates corolla = new ModelFailureRates("Toyota", "Corolla", years, ageBands, overall,
 				faultGroups, generations, null);
 		Optional<ModelFailureRates> found = Optional.of(corolla);
-		given(failureRates.forModel("toyota", "corolla")).willReturn(found);
+		given(failureRateService.forModel("toyota", "corolla")).willReturn(found);
 
 		MvcTestResult result = mvc.get().uri("/api/models/toyota/corolla").exchange();
 
@@ -153,7 +153,7 @@ class ModelControllerTests {
 		ModelFailureRates saab = new ModelFailureRates("Saab", "9-5", years, noAgeBands, null, null, noGenerations,
 				null);
 		Optional<ModelFailureRates> found = Optional.of(saab);
-		given(failureRates.forModel("saab", "9-5")).willReturn(found);
+		given(failureRateService.forModel("saab", "9-5")).willReturn(found);
 
 		MvcTestResult result = mvc.get().uri("/api/models/saab/9-5").exchange();
 
@@ -172,7 +172,7 @@ class ModelControllerTests {
 	@Test
 	void returnsNotFoundForAnUnknownModel() {
 		Optional<ModelFailureRates> notFound = Optional.empty();
-		given(failureRates.forModel("toyota", "unknown")).willReturn(notFound);
+		given(failureRateService.forModel("toyota", "unknown")).willReturn(notFound);
 
 		MvcTestResult result = mvc.get().uri("/api/models/toyota/unknown").exchange();
 
@@ -189,7 +189,7 @@ class ModelControllerTests {
 		ModelFailureRates threeSeries = new ModelFailureRates("BMW", "3 Series", years, noAgeBands, null, null,
 				generations, e90);
 		Optional<ModelFailureRates> found = Optional.of(threeSeries);
-		given(failureRates.forGeneration("bmw", "3-series", "e90")).willReturn(found);
+		given(failureRateService.forGeneration("bmw", "3-series", "e90")).willReturn(found);
 
 		MvcTestResult result = mvc.get().uri("/api/models/bmw/3-series/e90").exchange();
 
@@ -230,7 +230,7 @@ class ModelControllerTests {
 	@Test
 	void returnsNotFoundForAnUnknownGeneration() {
 		Optional<ModelFailureRates> notFound = Optional.empty();
-		given(failureRates.forGeneration("bmw", "3-series", "e21")).willReturn(notFound);
+		given(failureRateService.forGeneration("bmw", "3-series", "e21")).willReturn(notFound);
 
 		MvcTestResult result = mvc.get().uri("/api/models/bmw/3-series/e21").exchange();
 

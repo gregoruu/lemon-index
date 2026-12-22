@@ -20,7 +20,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-class FaultImporterTests {
+class FaultImportServiceTests {
 
 	static final String HEADER = "ID,NIMETUS,TYYP,RIKKE_LIIK,VANEM_ID,VO,OV,EOV,KUVAMISE_JARJEKORD,ALGUS,LOPP,KOOD,"
 			+ "KEHTIV_RIKE_ID";
@@ -29,7 +29,7 @@ class FaultImporterTests {
 			+ "2022-06-29 14:41:13,,5.3.4.3.,";
 
 	@Autowired
-	FaultImporter importer;
+	FaultImportService importer;
 
 	@Autowired
 	JdbcClient jdbcClient;

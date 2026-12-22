@@ -33,7 +33,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @RecordApplicationEvents
-class InspectionImporterTests {
+class InspectionImportServiceTests {
 
 	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
 			+ "YLEVAATUSOTSUS,RIKKED,SOIDUK_ID,ESMANE_REG_AASTA,MARK,MUDEL,KATEGOORIA,KERETYYP";
@@ -41,10 +41,10 @@ class InspectionImporterTests {
 	static final String VALID_ROW = "BSN Auto OÜ,MM,0878,2025-10,KORRALINE,KORRAS,,1,2002,VOLVO,S60,M1,SEDAAN";
 
 	@Autowired
-	InspectionImporter importer;
+	InspectionImportService importer;
 
 	@Autowired
-	FaultImporter faultImporter;
+	FaultImportService faultImportService;
 
 	@Autowired
 	JdbcClient jdbcClient;
@@ -61,7 +61,7 @@ class InspectionImporterTests {
 	@BeforeEach
 	void emptyTableAndImportFaults() {
 		jdbcClient.sql("truncate inspection").update();
-		faultImporter.importFile(resource("/rike_sample.csv"));
+		faultImportService.importFile(resource("/rike_sample.csv"));
 	}
 
 	@Test

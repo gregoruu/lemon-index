@@ -1,33 +1,35 @@
 package ee.lemonindex.statistics;
 
-import java.time.Year;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-@Component
-public class FailureRates {
+@Service
+public class FailureRateService {
 
-	private final JdbcClient jdbcClient;
+	private final FailureCountRepository failureCountRepository;
+
+	private final FaultCountRepository faultCountRepository;
 
 	private final ModelFamilies modelFamilies;
 
 	private final Generations generations;
 
-	FailureRates(JdbcClient jdbcClient, ModelFamilies modelFamilies, Generations generations) {
-		this.jdbcClient = jdbcClient;
+	FailureRateService(FailureCountRepository failureCountRepository, FaultCountRepository faultCountRepository,
+			ModelFamilies modelFamilies, Generations generations) {
+		this.failureCountRepository = failureCountRepository;
+		this.faultCountRepository = faultCountRepository;
 		this.modelFamilies = modelFamilies;
 		this.generations = generations;
 	}
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Optional<ModelFailureRates> forModel(String makeSlug, String familySlug) {
-		List<Integer> years = importedFullYears();
+		List<Integer> years = failureCountRepository.importedFullYears();
 		if (years.isEmpty()) {
 			return Optional.empty();
 		}
@@ -42,7 +44,7 @@ public class FailureRates {
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Optional<ModelFailureRates> forGeneration(String makeSlug, String familySlug, String generationSlug) {
-		List<Integer> years = importedFullYears();
+		List<Integer> years = failureCountRepository.importedFullYears();
 		if (years.isEmpty()) {
 			return Optional.empty();
 		}
@@ -79,8 +81,9 @@ public class FailureRates {
 	private ModelFailureRates failureRates(String makeSlug, String familySlug, List<Integer> years, Spelling spelling,
 			Generation generation) {
 		FirstRegistrationYears registrationYears = registrationYearsOf(generation);
-		List<YearAgeCount> modelCounts = countsByYearAndAge(makeSlug, familySlug, years, registrationYears);
-		List<YearAgeCount> allCounts = allModelCountsByYearAndAge(years);
+		List<YearAgeCount> modelCounts = failureCountRepository.countsByYearAndAge(makeSlug, familySlug, years,
+				registrationYears);
+		List<YearAgeCount> allCounts = failureCountRepository.allModelCountsByYearAndAge(years);
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
 		Optional<OverallComparison> overall = FailureRateCalculator.overall(ageBands);
 		Optional<List<FaultGroup>> faultGroups = faultGroups(makeSlug, familySlug, years, registrationYears, ageBands,
@@ -109,106 +112,18 @@ public class FailureRates {
 		if (ageBands.isEmpty()) {
 			return Optional.empty();
 		}
-		List<CodeAgeCount> modelFaultCounts = faultCountsByYearCodeAndAge(makeSlug, familySlug, years,
-				registrationYears);
-		List<CodeAgeCount> allFaultCounts = allModelFaultCountsByYearCodeAndAge(years);
+		List<CodeAgeCount> modelFaultCounts = faultCountRepository.countsByYearCodeAndAge(makeSlug, familySlug,
+				years, registrationYears);
+		List<CodeAgeCount> allFaultCounts = faultCountRepository.allModelCountsByYearCodeAndAge(years);
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, modelCounts, allCounts,
 				modelFaultCounts, allFaultCounts);
 		return Optional.of(faultGroups);
 	}
 
-	private List<Integer> importedFullYears() {
-		int currentYear = Year.now().getValue();
-		return jdbcClient.sql("""
-				select distinct inspection_year
-				from failure_count
-				where inspection_year < :currentYear
-				order by inspection_year
-				""")
-			.param("currentYear", currentYear)
-			.query(Integer.class)
-			.list();
-	}
-
 	private Optional<Spelling> mostCommonSpelling(String makeSlug, String familySlug, List<Integer> years) {
-		List<Spelling> spellings = spellings(makeSlug, familySlug, years);
+		List<Spelling> spellings = failureCountRepository.spellings(makeSlug, familySlug, years);
 		Comparator<Spelling> byVehicles = Comparator.comparingLong(Spelling::vehicles);
 		return spellings.stream().max(byVehicles);
-	}
-
-	private List<Spelling> spellings(String makeSlug, String familySlug, List<Integer> years) {
-		return jdbcClient.sql("""
-				select make, family, sum(vehicles) as vehicles
-				from failure_count
-				where make_slug = :makeSlug and family_slug = :familySlug and inspection_year in (:years)
-				group by make, family
-				order by make, family
-				""")
-			.param("makeSlug", makeSlug)
-			.param("familySlug", familySlug)
-			.param("years", years)
-			.query(Spelling.class)
-			.list();
-	}
-
-	private List<YearAgeCount> countsByYearAndAge(String makeSlug, String familySlug, List<Integer> years,
-			FirstRegistrationYears registrationYears) {
-		return jdbcClient.sql("""
-				select inspection_year, vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
-				from failure_count
-				where make_slug = :makeSlug and family_slug = :familySlug and inspection_year in (:years)
-					and inspection_year - vehicle_age between :firstRegistrationYear and :lastRegistrationYear
-				group by inspection_year, vehicle_age
-				""")
-			.param("makeSlug", makeSlug)
-			.param("familySlug", familySlug)
-			.param("years", years)
-			.param("firstRegistrationYear", registrationYears.from())
-			.param("lastRegistrationYear", registrationYears.to())
-			.query(YearAgeCount.class)
-			.list();
-	}
-
-	private List<YearAgeCount> allModelCountsByYearAndAge(List<Integer> years) {
-		return jdbcClient.sql("""
-				select inspection_year, vehicle_age, sum(vehicles) as vehicles, sum(failed_vehicles) as failed_vehicles
-				from failure_count
-				where inspection_year in (:years)
-				group by inspection_year, vehicle_age
-				""")
-			.param("years", years)
-			.query(YearAgeCount.class)
-			.list();
-	}
-
-	private List<CodeAgeCount> faultCountsByYearCodeAndAge(String makeSlug, String familySlug, List<Integer> years,
-			FirstRegistrationYears registrationYears) {
-		return jdbcClient.sql("""
-				select inspection_year, code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
-				from fault_count
-				where make_slug = :makeSlug and family_slug = :familySlug and inspection_year in (:years)
-					and inspection_year - vehicle_age between :firstRegistrationYear and :lastRegistrationYear
-				group by inspection_year, code, vehicle_age
-				""")
-			.param("makeSlug", makeSlug)
-			.param("familySlug", familySlug)
-			.param("years", years)
-			.param("firstRegistrationYear", registrationYears.from())
-			.param("lastRegistrationYear", registrationYears.to())
-			.query(CodeAgeCount.class)
-			.list();
-	}
-
-	private List<CodeAgeCount> allModelFaultCountsByYearCodeAndAge(List<Integer> years) {
-		return jdbcClient.sql("""
-				select inspection_year, code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
-				from fault_count
-				where inspection_year in (:years)
-				group by inspection_year, code, vehicle_age
-				""")
-			.param("years", years)
-			.query(CodeAgeCount.class)
-			.list();
 	}
 
 }

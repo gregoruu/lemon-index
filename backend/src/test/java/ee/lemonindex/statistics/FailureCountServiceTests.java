@@ -10,8 +10,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 import ee.lemonindex.TestcontainersConfiguration;
-import ee.lemonindex.inspection.InspectionImporter;
-import ee.lemonindex.inspection.PeriodicInspections;
+import ee.lemonindex.inspection.InspectionImportService;
+import ee.lemonindex.inspection.PeriodicInspectionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,19 +27,19 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @ExtendWith(OutputCaptureExtension.class)
-class FailureCountUpdaterTests {
+class FailureCountServiceTests {
 
 	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
 			+ "YLEVAATUSOTSUS,RIKKED,SOIDUK_ID,ESMANE_REG_AASTA,MARK,MUDEL,KATEGOORIA,KERETYYP";
 
 	@Autowired
-	InspectionImporter importer;
+	InspectionImportService importer;
 
 	@Autowired
 	JdbcClient jdbcClient;
 
 	@MockitoSpyBean
-	PeriodicInspections periodicInspections;
+	PeriodicInspectionService periodicInspectionService;
 
 	@TempDir
 	Path tempDir;
@@ -226,7 +226,7 @@ class FailureCountUpdaterTests {
 		Path secondFile = file(
 				row("2025-03", "KORRALINE", "KORRAS", "1", "2015", "VOLVO", "S60"),
 				row("2025-08", "KORRALINE", "KORRAS", "2", "2010", "TOYOTA", "AVENSIS"));
-		doThrow(new IllegalStateException("counting failed")).when(periodicInspections).inYear(2025);
+		doThrow(new IllegalStateException("counting failed")).when(periodicInspectionService).inYear(2025);
 
 		assertThatThrownBy(() -> importer.importFile(secondFile)).hasMessage("counting failed");
 		assertThat(allCounts()).containsExactly(new FailureCountRow("VOLVO", "S60", 2025, 10, 1, 1));

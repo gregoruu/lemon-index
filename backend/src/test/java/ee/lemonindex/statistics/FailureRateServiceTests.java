@@ -18,10 +18,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-class FailureRatesTests {
+class FailureRateServiceTests {
 
 	@Autowired
-	FailureRates failureRates;
+	FailureRateService failureRateService;
 
 	@Autowired
 	JdbcClient jdbcClient;
@@ -51,7 +51,7 @@ class FailureRatesTests {
 		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 40, 4);
 		insert("TOYOTA", "COROLLA", threeYearsAgo, 8, 100, 10);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		assertThat(corolla.years()).containsExactly(threeYearsAgo, twoYearsAgo, lastYear);
 		assertThat(corolla.ageBands())
@@ -65,7 +65,7 @@ class FailureRatesTests {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 60, 6);
 		insert("TOYOTA", "COROLLA", twoYearsAgo, 8, 40, 4);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		assertThat(corolla.years()).containsExactly(twoYearsAgo, lastYear);
 		assertThat(corolla.ageBands())
@@ -78,7 +78,7 @@ class FailureRatesTests {
 		insert("TOYOTA", "COROLLA", currentYear, 8, 500, 500);
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		assertThat(corolla.years()).containsExactly(lastYear);
 		assertThat(corolla.ageBands())
@@ -90,7 +90,7 @@ class FailureRatesTests {
 	void returnsNothingWhenNoFullYearIsImported() {
 		insert("TOYOTA", "COROLLA", currentYear, 8, 100, 10);
 
-		Optional<ModelFailureRates> corolla = failureRates.forModel("toyota", "corolla");
+		Optional<ModelFailureRates> corolla = failureRateService.forModel("toyota", "corolla");
 
 		assertThat(corolla).isEmpty();
 	}
@@ -99,7 +99,7 @@ class FailureRatesTests {
 	void returnsNothingForAnUnknownModel() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
 
-		Optional<ModelFailureRates> unknown = failureRates.forModel("toyota", "unknown");
+		Optional<ModelFailureRates> unknown = failureRateService.forModel("toyota", "unknown");
 
 		assertThat(unknown).isEmpty();
 	}
@@ -109,7 +109,7 @@ class FailureRatesTests {
 		insert("BMW", "520D", lastYear, 4, 65, 2);
 		insert("BMW", "520D", lastYear, 10, 99, 9);
 
-		Optional<ModelFailureRates> bmw = failureRates.forModel("bmw", "5-series");
+		Optional<ModelFailureRates> bmw = failureRateService.forModel("bmw", "5-series");
 
 		List<Integer> years = List.of(lastYear);
 		List<AgeBandFailureRate> noAgeBands = List.of();
@@ -123,7 +123,7 @@ class FailureRatesTests {
 	void returnsNothingForTheRawName() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
 
-		Optional<ModelFailureRates> corolla = failureRates.forModel("TOYOTA", "COROLLA");
+		Optional<ModelFailureRates> corolla = failureRateService.forModel("TOYOTA", "COROLLA");
 
 		assertThat(corolla).isEmpty();
 	}
@@ -132,7 +132,7 @@ class FailureRatesTests {
 	void returnsNothingForTheSlugOfARawSpelling() {
 		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 100, 10);
 
-		Optional<ModelFailureRates> passatVariant = failureRates.forModel("volkswagen", "passat-variant");
+		Optional<ModelFailureRates> passatVariant = failureRateService.forModel("volkswagen", "passat-variant");
 
 		assertThat(passatVariant).isEmpty();
 	}
@@ -142,7 +142,7 @@ class FailureRatesTests {
 		insert("VOLKSWAGEN", "PASSAT", lastYear, 8, 90, 9);
 		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 10, 1);
 
-		ModelFailureRates passat = failureRates.forModel("volkswagen", "passat").orElseThrow();
+		ModelFailureRates passat = failureRateService.forModel("volkswagen", "passat").orElseThrow();
 
 		List<AgeBandFailureRate> ageBands = passat.ageBands();
 		assertThat(ageBands)
@@ -154,7 +154,7 @@ class FailureRatesTests {
 	void namesTheMakeAndModelByTheDisplayNamesOfTheFamily() {
 		insert("VOLKSWAGEN", "PASSAT VARIANT", lastYear, 8, 100, 10);
 
-		ModelFailureRates passat = failureRates.forModel("volkswagen", "passat").orElseThrow();
+		ModelFailureRates passat = failureRateService.forModel("volkswagen", "passat").orElseThrow();
 
 		assertThat(passat.make()).isEqualTo("Volkswagen");
 		assertThat(passat.model()).isEqualTo("Passat");
@@ -164,7 +164,7 @@ class FailureRatesTests {
 	void namesTheModelByTheListedDisplayName() {
 		insert("HYUNDAI", "I30 CW", lastYear, 8, 100, 10);
 
-		ModelFailureRates i30 = failureRates.forModel("hyundai", "i30").orElseThrow();
+		ModelFailureRates i30 = failureRateService.forModel("hyundai", "i30").orElseThrow();
 
 		assertThat(i30.model()).isEqualTo("i30");
 	}
@@ -174,7 +174,7 @@ class FailureRatesTests {
 		insert("TESLA MOTORS", "MODEL S", lastYear, 8, 60, 6);
 		insert("TESLA", "MODEL S", lastYear, 8, 40, 4);
 
-		ModelFailureRates modelS = failureRates.forModel("tesla", "model-s").orElseThrow();
+		ModelFailureRates modelS = failureRateService.forModel("tesla", "model-s").orElseThrow();
 
 		assertThat(modelS.make()).isEqualTo("Tesla");
 		assertThat(modelS.ageBands())
@@ -186,7 +186,7 @@ class FailureRatesTests {
 	void namesTheMakeByTheListedDisplayName() {
 		insert("KIA", "SPORTAGE", lastYear, 8, 100, 10);
 
-		ModelFailureRates sportage = failureRates.forModel("kia", "sportage").orElseThrow();
+		ModelFailureRates sportage = failureRateService.forModel("kia", "sportage").orElseThrow();
 
 		assertThat(sportage.make()).isEqualTo("Kia");
 	}
@@ -195,7 +195,7 @@ class FailureRatesTests {
 	void findsABmwIUnderBmw() {
 		insert("BMW I", "I3", lastYear, 8, 100, 10);
 
-		ModelFailureRates i3 = failureRates.forModel("bmw", "i3").orElseThrow();
+		ModelFailureRates i3 = failureRateService.forModel("bmw", "i3").orElseThrow();
 
 		assertThat(i3.make()).isEqualTo("BMW");
 	}
@@ -207,7 +207,7 @@ class FailureRatesTests {
 		insert("RENAULT", "ARKANA / MEGANE CONQUEST", twoYearsAgo, 5, 40, 2);
 		insert("RENAULT", "ARKANA / MEGANE CONQUEST (*)", currentYear, 4, 500, 50);
 
-		ModelFailureRates arkana = failureRates.forModel("renault", "arkana-megane-conquest").orElseThrow();
+		ModelFailureRates arkana = failureRateService.forModel("renault", "arkana-megane-conquest").orElseThrow();
 
 		String model = arkana.model();
 		assertThat(model).isEqualTo("Arkana / Megane Conquest");
@@ -220,7 +220,7 @@ class FailureRatesTests {
 		insert("LADA", "NIVA", lastYear, 8, 10, 10);
 		insert("VOLVO", "S60", lastYear, 12, 500, 500);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		assertThat(corolla.ageBands()).hasSize(1);
 		AgeBandFailureRate eightToNine = corolla.ageBands().getFirst();
@@ -232,7 +232,7 @@ class FailureRatesTests {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 5);
 		insert("VOLVO", "S60", lastYear, 8, 900, 295);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		assertThat(corolla.ageBands())
 			.extracting(AgeBandFailureRate::ageBand, AgeBandFailureRate::comparison)
@@ -246,7 +246,7 @@ class FailureRatesTests {
 		insert("VOLVO", "S60", lastYear, 8, 900, 295);
 		insert("VOLVO", "S60", lastYear, 12, 900, 390);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		OverallComparison overall = corolla.overall();
 		assertThat(overall.failedVehicles()).isEqualTo(15L);
@@ -262,7 +262,7 @@ class FailureRatesTests {
 		insert("VOLVO", "S60", twoYearsAgo, 8, 900, 90);
 		insert("VOLVO", "S60", currentYear, 8, 400, 400);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		assertThat(corolla.ageBands()).hasSize(1);
 		AgeBandFailureRate eightToNine = corolla.ageBands().getFirst();
@@ -278,7 +278,7 @@ class FailureRatesTests {
 		insertFault("VOLVO", "S60", lastYear, 8, "2", 10);
 		insertFault("VOLVO", "S60", lastYear, 8, "2.1", 10);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		FaultGroup steering = corolla.faultGroups().getFirst();
 		assertThat(steering.code()).isEqualTo("2");
@@ -292,7 +292,7 @@ class FailureRatesTests {
 	void givesEveryFaultGroupEvenWithoutFaults() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		assertThat(corolla.faultGroups()).extracting(FaultGroup::code)
 			.containsExactly("0", "1", "2", "3", "4", "5", "6", "7", "8");
@@ -305,7 +305,7 @@ class FailureRatesTests {
 		insertFault("TOYOTA", "COROLLA", lastYear, 8, "4", 5);
 		insertFault("TOYOTA", "COROLLA", currentYear, 8, "4", 50);
 
-		ModelFailureRates corolla = failureRates.forModel("toyota", "corolla").orElseThrow();
+		ModelFailureRates corolla = failureRateService.forModel("toyota", "corolla").orElseThrow();
 
 		FaultGroup lights = corolla.faultGroups().getFirst();
 		assertThat(lights.code()).isEqualTo("4");
@@ -320,7 +320,7 @@ class FailureRatesTests {
 		insertFault("AUDI", "A5 COUPE", lastYear, 8, "6", 4);
 		insertFault("AUDI", "A5 COUPÉ", lastYear, 8, "6", 1);
 
-		ModelFailureRates a5 = failureRates.forModel("audi", "a5").orElseThrow();
+		ModelFailureRates a5 = failureRateService.forModel("audi", "a5").orElseThrow();
 
 		FaultGroup body = a5.faultGroups().getFirst();
 		assertThat(body.code()).isEqualTo("6");
@@ -332,7 +332,7 @@ class FailureRatesTests {
 		insert("BMW", "520D", lastYear, 10, 99, 9);
 		insertFault("BMW", "520D", lastYear, 10, "1", 3);
 
-		ModelFailureRates bmw = failureRates.forModel("bmw", "5-series").orElseThrow();
+		ModelFailureRates bmw = failureRateService.forModel("bmw", "5-series").orElseThrow();
 
 		assertThat(bmw.faultGroups()).isNull();
 	}
@@ -344,7 +344,7 @@ class FailureRatesTests {
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2011, 200, 20);
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2012, 800, 80);
 
-		ModelFailureRates e90 = failureRates.forGeneration("bmw", "3-series", "e90").orElseThrow();
+		ModelFailureRates e90 = failureRateService.forGeneration("bmw", "3-series", "e90").orElseThrow();
 
 		long vehicles = e90.ageBands().stream().mapToLong(AgeBandFailureRate::vehicles).sum();
 		assertThat(vehicles).isEqualTo(300L);
@@ -356,7 +356,7 @@ class FailureRatesTests {
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2019, 100, 10);
 		insert("BMW", "3 SERIES", lastYear, 4, 200, 20);
 
-		ModelFailureRates g20 = failureRates.forGeneration("bmw", "3-series", "g20").orElseThrow();
+		ModelFailureRates g20 = failureRateService.forGeneration("bmw", "3-series", "g20").orElseThrow();
 
 		long vehicles = g20.ageBands().stream().mapToLong(AgeBandFailureRate::vehicles).sum();
 		assertThat(vehicles).isEqualTo(300L);
@@ -371,7 +371,7 @@ class FailureRatesTests {
 		insertFault("BMW", "3 SERIES", lastYear, lastYear - 2004, "1", 50);
 		insertFault("BMW", "3 SERIES", lastYear, lastYear - 2012, "1", 50);
 
-		ModelFailureRates e90 = failureRates.forGeneration("bmw", "3-series", "e90").orElseThrow();
+		ModelFailureRates e90 = failureRateService.forGeneration("bmw", "3-series", "e90").orElseThrow();
 
 		FaultGroup brakes = e90.faultGroups().getFirst();
 		assertThat(brakes.code()).isEqualTo("1");
@@ -383,7 +383,7 @@ class FailureRatesTests {
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 400, 40);
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
 
-		ModelFailureRates threeSeries = failureRates.forModel("bmw", "3-series").orElseThrow();
+		ModelFailureRates threeSeries = failureRateService.forModel("bmw", "3-series").orElseThrow();
 
 		long vehicles = threeSeries.ageBands().stream().mapToLong(AgeBandFailureRate::vehicles).sum();
 		assertThat(vehicles).isEqualTo(500L);
@@ -393,7 +393,7 @@ class FailureRatesTests {
 	void returnsNothingForAnUnknownGeneration() {
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
 
-		Optional<ModelFailureRates> unknown = failureRates.forGeneration("bmw", "3-series", "e21");
+		Optional<ModelFailureRates> unknown = failureRateService.forGeneration("bmw", "3-series", "e21");
 
 		assertThat(unknown).isEmpty();
 	}
@@ -402,7 +402,7 @@ class FailureRatesTests {
 	void returnsNothingForAGenerationOfAnUnknownModel() {
 		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
 
-		Optional<ModelFailureRates> unknown = failureRates.forGeneration("bmw", "3-series", "e90");
+		Optional<ModelFailureRates> unknown = failureRateService.forGeneration("bmw", "3-series", "e90");
 
 		assertThat(unknown).isEmpty();
 	}
@@ -411,7 +411,7 @@ class FailureRatesTests {
 	void returnsNothingForAGenerationOfAModelWithoutGenerations() {
 		insert("LADA", "NIVA", lastYear, 8, 100, 10);
 
-		Optional<ModelFailureRates> unknown = failureRates.forGeneration("lada", "niva", "e90");
+		Optional<ModelFailureRates> unknown = failureRateService.forGeneration("lada", "niva", "e90");
 
 		assertThat(unknown).isEmpty();
 	}
@@ -420,7 +420,7 @@ class FailureRatesTests {
 	void listsTheGenerationsOfTheModel() {
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
 
-		ModelFailureRates threeSeries = failureRates.forModel("bmw", "3-series").orElseThrow();
+		ModelFailureRates threeSeries = failureRateService.forModel("bmw", "3-series").orElseThrow();
 
 		assertThat(threeSeries.generations()).extracting(Generation::slug)
 			.containsExactly("e36", "e46", "e90", "f30", "g20");
@@ -431,7 +431,7 @@ class FailureRatesTests {
 	void listsNoGenerationsForAModelWithoutAGenerationTable() {
 		insert("LADA", "NIVA", lastYear, 8, 100, 10);
 
-		ModelFailureRates niva = failureRates.forModel("lada", "niva").orElseThrow();
+		ModelFailureRates niva = failureRateService.forModel("lada", "niva").orElseThrow();
 
 		assertThat(niva.generations()).isEmpty();
 	}
@@ -440,7 +440,7 @@ class FailureRatesTests {
 	void namesTheGenerationAndItsSiblingsOnAGenerationResponse() {
 		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
 
-		ModelFailureRates e90 = failureRates.forGeneration("bmw", "3-series", "e90").orElseThrow();
+		ModelFailureRates e90 = failureRateService.forGeneration("bmw", "3-series", "e90").orElseThrow();
 
 		Generation expected = new Generation("E90", "e90", 2005, 2011,
 				"https://en.wikipedia.org/wiki/BMW_3_Series_(E90)");
@@ -453,7 +453,7 @@ class FailureRatesTests {
 	void findsTheGenerationsByTheCanonicalMake() {
 		insert("MERCEDES-AMG", "E 220 CDI", lastYear, lastYear - 2010, 100, 10);
 
-		ModelFailureRates eClass = failureRates.forModel("mercedes-benz", "e-class").orElseThrow();
+		ModelFailureRates eClass = failureRateService.forModel("mercedes-benz", "e-class").orElseThrow();
 
 		assertThat(eClass.generations()).extracting(Generation::code).contains("W211", "W212");
 	}
@@ -462,7 +462,7 @@ class FailureRatesTests {
 	void findsAGenerationByTheCanonicalMake() {
 		insert("MERCEDES-AMG", "E 220 CDI", lastYear, lastYear - 2010, 100, 10);
 
-		Optional<ModelFailureRates> w212 = failureRates.forGeneration("mercedes-benz", "e-class", "w212");
+		Optional<ModelFailureRates> w212 = failureRateService.forGeneration("mercedes-benz", "e-class", "w212");
 
 		assertThat(w212).isPresent();
 	}

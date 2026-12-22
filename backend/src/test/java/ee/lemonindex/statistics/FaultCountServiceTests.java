@@ -10,8 +10,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 import ee.lemonindex.TestcontainersConfiguration;
-import ee.lemonindex.inspection.FaultImporter;
-import ee.lemonindex.inspection.InspectionImporter;
+import ee.lemonindex.inspection.FaultImportService;
+import ee.lemonindex.inspection.InspectionImportService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -22,16 +22,16 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-class FaultCountUpdaterTests {
+class FaultCountServiceTests {
 
 	static final String HEADER = "TEHNOYLEVAATUSPUNKT,PUNKTI_KOOD,TOOTAJA,YV_KUUPAEV,YLEVAATUSLIIK,"
 			+ "YLEVAATUSOTSUS,RIKKED,SOIDUK_ID,ESMANE_REG_AASTA,MARK,MUDEL,KATEGOORIA,KERETYYP";
 
 	@Autowired
-	InspectionImporter importer;
+	InspectionImportService importer;
 
 	@Autowired
-	FaultImporter faultImporter;
+	FaultImportService faultImportService;
 
 	@Autowired
 	JdbcClient jdbcClient;
@@ -43,7 +43,7 @@ class FaultCountUpdaterTests {
 	void emptyTablesAndImportFaults() throws URISyntaxException {
 		jdbcClient.sql("truncate inspection, failure_count, fault_count, fault").update();
 		Path faultFile = Path.of(getClass().getResource("/rike_sample.csv").toURI());
-		faultImporter.importFile(faultFile);
+		faultImportService.importFile(faultFile);
 	}
 
 	@Test
