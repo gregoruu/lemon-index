@@ -31,7 +31,7 @@ export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPage
   const resultsText = formatCount(results);
   const yearsText = inspectionYears(failureRates.years);
   const canCompare = failureRates.ageBands.length > 0;
-  const compareAddress = compareHref([carKey({ makeSlug, modelSlug })]);
+  const compareAddress = compareHref([carKey({ makeSlug, modelSlug }, generation)]);
   const registeredText = firstRegistered(generation);
   return (
     <DotBackground className="-mx-4 px-4 pt-1">

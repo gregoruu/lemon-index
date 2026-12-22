@@ -3,8 +3,8 @@
 import { memo } from "react";
 import { Curve, useXAxisScale, useYAxisScale } from "recharts";
 import { carColor, carMarkPath } from "@/lib/carMark";
-import { ageBandNames, shortName, type PlacedCar } from "@/lib/compare";
-import { isLone, loneAgeBands, shortened, spreadApart, textWidth, type CompareRow } from "@/lib/compareChart";
+import { ageBandNames, type PlacedCar } from "@/lib/compare";
+import { endLabelText, isLone, loneAgeBands, spreadApart, textWidth, type CompareRow } from "@/lib/compareChart";
 import { strings } from "@/strings";
 
 export const EveryModelLines = memo(function EveryModelLines({
@@ -169,7 +169,7 @@ function endLabels({ slot, car }: PlacedCar, withAverage: boolean, narrow: boole
   }
   const { ageBand, failureRate, averageFailureRate } = lastAgeBand;
   const longest = narrow ? 9 : 17;
-  const text = shortened(shortName(car), longest);
+  const text = endLabelText(car, longest);
   const carLabel = { slot, text, ageBand, rate: failureRate };
   if (!withAverage) {
     return [carLabel];

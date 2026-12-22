@@ -20,17 +20,31 @@ import {
 import { strings } from "@/strings";
 
 export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Car[] }) {
-  const { slots, focusTarget, add, clear, choose } = useCarSlots(cars);
+  const { slots, previousSlots, focusTarget, add, replace, clear, choose } = useCarSlots(cars);
   const narrow = useNarrowScreen();
   const [pinnedKey, setPinnedKey] = useState<string>();
   const [hoveredKey, setHoveredKey] = useState<string>();
-  const placedCars = useMemo(() => placeCars(slots, cars), [slots, cars]);
+  const placedCars = useMemo(
+    () => placeCars(slots, previousSlots, cars),
+    [slots, previousSlots, cars],
+  );
   const highlightedSlot = slotToHighlight(placedCars, hoveredKey ?? pinnedKey);
   const keys = chosenKeys(slots);
   const empty = keys.length === 0;
 
   function togglePin(key: string) {
     setPinnedKey(key === pinnedKey ? undefined : key);
+  }
+
+  function switchGeneration(slot: number, key: string) {
+    const oldKey = slots[slot];
+    if (pinnedKey === oldKey) {
+      setPinnedKey(key);
+    }
+    if (hoveredKey === oldKey) {
+      setHoveredKey(key);
+    }
+    replace(slot, key);
   }
 
   return (
@@ -54,6 +68,7 @@ export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Ca
         onPin={setPinnedKey}
         onHover={setHoveredKey}
         onAdd={(key) => add(key, !narrow)}
+        onSwitch={switchGeneration}
         onRemove={clear}
         onChooseExample={choose}
       />

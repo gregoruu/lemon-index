@@ -1,6 +1,6 @@
 import type { ModelSummary } from "@/lib/api/models";
 import { roundRate } from "@/lib/format";
-import { hasEveryWord, hasWordStartingWith, matchesEveryWord, queryWordsOf } from "@/lib/searchWords";
+import { hasEveryWord, hasWordStartingWith, matchesEveryWord } from "@/lib/searchWords";
 
 export type SparklinePoint = {
   failureRate: number;
@@ -48,13 +48,6 @@ export function modelHref(model: ModelAddress): string {
 
 export function modelName(model: ModelNames): string {
   return `${model.make} ${model.model}`;
-}
-
-export function searchModels(models: SearchModel[], query: string, limit: number): SearchModel[] {
-  const queryWords = queryWordsOf(query);
-  const { wholeWordMatches, partialMatches } = matchModels(models, queryWords);
-  const ranked = [...wholeWordMatches, ...partialMatches];
-  return ranked.slice(0, limit);
 }
 
 export function matchModels<Model extends ModelNames>(

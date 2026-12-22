@@ -1,14 +1,16 @@
 import {
   ageBandNames,
   ageBandOf,
+  carName,
   intervalText,
   maxCars,
+  shortName,
+  type CarNames,
   type CompareModel,
   type PlacedCar,
 } from "@/lib/compare";
 import { ticksUpTo } from "@/lib/failureRateChart";
 import { formatPercent } from "@/lib/format";
-import { modelName } from "@/lib/modelSearch";
 import { strings } from "@/strings";
 
 export type CompareRow = {
@@ -79,12 +81,12 @@ function carAnnouncement({ car }: PlacedCar, name: string): string {
   const texts = strings.compare.chart;
   const ageBand = ageBandOf(car, name);
   if (!ageBand) {
-    return texts.announcedGap(modelName(car));
+    return texts.announcedGap(carName(car));
   }
   const failureRate = formatPercent(ageBand.failureRate);
   const interval = intervalText(ageBand);
   const averageRate = formatPercent(ageBand.averageFailureRate);
-  return texts.announcedCar(modelName(car), failureRate, interval, averageRate);
+  return texts.announcedCar(carName(car), failureRate, interval, averageRate);
 }
 
 export type Point = {
@@ -148,6 +150,21 @@ function shareWidth(first: LabelBox, second: LabelBox): boolean {
 export function textWidth(text: string, fontSize: number): number {
   const widestAverageCharacter = 0.65;
   return text.length * fontSize * widestAverageCharacter;
+}
+
+export function endLabelText(car: CarNames, longest: number): string {
+  const model = shortName(car);
+  const code = car.generationCode;
+  if (!code) {
+    return shortened(model, longest);
+  }
+  const modelSpace = longest - code.length - 1;
+  const fewestModelCharacters = 8;
+  const modelFits = model.length <= modelSpace;
+  if (modelFits || modelSpace >= fewestModelCharacters) {
+    return `${shortened(model, modelSpace)} ${code}`;
+  }
+  return shortened(code, longest);
 }
 
 export function shortened(text: string, longest: number): string {

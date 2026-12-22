@@ -1,8 +1,7 @@
 import type { TooltipContentProps } from "recharts";
 import { CarMark } from "@/components/compare/CarMark";
-import { ageBandOf, intervalText, type CarAgeBand, type PlacedCar } from "@/lib/compare";
+import { ageBandOf, carName, intervalText, type CarAgeBand, type PlacedCar } from "@/lib/compare";
 import { formatPercent } from "@/lib/format";
-import { modelName } from "@/lib/modelSearch";
 import { strings } from "@/strings";
 
 type CompareTooltipProps = Partial<Pick<TooltipContentProps, "active" | "label">> & {
@@ -43,7 +42,7 @@ function TooltipCar({ placedCar, ageBand, detailed }: TooltipCarProps) {
       <span className="self-center">
         <CarMark slot={slot} size={14} />
       </span>
-      <span className="truncate">{modelName(car)}</span>
+      <span className="truncate">{carName(car)}</span>
       <strong className="tabular-nums">
         {ageBand ? formatPercent(ageBand.failureRate) : strings.compare.table.noRate}
       </strong>

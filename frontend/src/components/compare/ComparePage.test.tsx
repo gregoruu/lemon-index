@@ -45,6 +45,7 @@ function model(make: string, name: string, makeSlug: string, modelSlug: string):
       { failureRate: 0.1, averageFailureRate: 0.12 },
     ],
     ageBandNames: ["4-5", "6-7"],
+    generations: [],
   };
 }
 
@@ -387,4 +388,91 @@ test("copies the address of the comparison", async () => {
   expect(writeText).toHaveBeenCalledWith(
     `${window.location.origin}/compare?cars=volkswagen/passat`,
   );
+});
+
+const threeSeries: CompareModel = {
+  ...model("BMW", "3 Series", "bmw", "3-series"),
+  generations: [
+    { code: "E46", slug: "e46", fromYear: 1998, toYear: 2004 },
+    { code: "E90", slug: "e90", fromYear: 2005, toYear: 2011 },
+  ],
+};
+const allYears = car("bmw/3-series", "BMW", "3 Series");
+const e90: Car = { ...allYears, key: "bmw/3-series/e90", generationCode: "E90" };
+
+test("adds a generation found by its code", () => {
+  render(<ComparePage models={[...models, threeSeries]} cars={[allYears]} />);
+
+  const search = screen.getByRole("combobox", { name: "Add a car" });
+  fireEvent.focus(search);
+  fireEvent.change(search, { target: { value: "e90" } });
+  const results = screen.getByRole("listbox", { name: "Search results" });
+  expect(within(results).getByRole("option").textContent).toBe("BMW 3 Series E902005–2011");
+  fireEvent.keyDown(search, { key: "Enter" });
+
+  expect(push).toHaveBeenCalledWith("/compare?cars=bmw/3-series,bmw/3-series/e90", {
+    scroll: false,
+  });
+  expect(screen.getByRole("button", { name: "BMW 3 Series E90" })).toBeTruthy();
+});
+
+test("offers the generations of a chosen model with all years first", () => {
+  render(<ComparePage models={[threeSeries]} cars={[allYears]} />);
+
+  const select = screen.getByRole<HTMLSelectElement>("combobox", {
+    name: "Generation of the BMW 3 Series",
+  });
+  const options = Array.from(select.options, (option) => option.textContent);
+  expect(options).toEqual(["All years", "E46 1998–2004", "E90 2005–2011"]);
+  expect(select.selectedOptions[0].textContent).toBe("All years");
+});
+
+test("offers no generations for a model without them", () => {
+  render(<ComparePage models={models} cars={[passat]} />);
+
+  const select = screen.queryByRole("combobox", { name: /^Generation/ });
+  expect(select).toBeNull();
+});
+
+test("switches a card to a generation and keeps its numbers, pin and focus meanwhile", () => {
+  const { rerender } = render(
+    <ComparePage models={[...models, threeSeries]} cars={[allYears, passat]} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "BMW 3 Series" }));
+  const select = screen.getByRole("combobox", { name: "Generation of the BMW 3 Series" });
+  select.focus();
+  fireEvent.change(select, { target: { value: "bmw/3-series/e90" } });
+
+  expect(push).toHaveBeenCalledWith("/compare?cars=bmw/3-series/e90,volkswagen/passat", {
+    scroll: false,
+  });
+  expect(screen.getAllByRole("columnheader")).toHaveLength(3);
+  expect(document.activeElement).toBe(select);
+
+  rerender(<ComparePage models={[...models, threeSeries]} cars={[e90, passat]} />);
+
+  const card = screen.getByRole("button", { name: "BMW 3 Series E90" });
+  expect(card.getAttribute("aria-pressed")).toBe("true");
+  const link = screen.getByRole("link", { name: "BMW 3 Series E90" });
+  expect(link.getAttribute("href")).toBe("/models/bmw/3-series/e90");
+});
+
+test("does not offer a generation that is already on another card", () => {
+  render(<ComparePage models={[threeSeries]} cars={[allYears, e90]} />);
+
+  const [select] = screen.getAllByRole<HTMLSelectElement>("combobox", {
+    name: "Generation of the BMW 3 Series",
+  });
+  const disabled = Array.from(select.options, (option) => option.disabled);
+  expect(disabled).toEqual([false, false, true]);
+});
+
+test("shows a generation without results as gaps", () => {
+  const withoutResults: Car = { ...e90, ageBands: [], faultGroups: [] };
+  render(<ComparePage models={[threeSeries]} cars={[withoutResults]} />);
+
+  const youngest = screen.getByRole("row", { name: /^4-5/ });
+  expect(youngest.textContent).toBe("4-5–");
+  expect(screen.queryByText("0 results")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Why cars fail" })).toBeNull();
 });

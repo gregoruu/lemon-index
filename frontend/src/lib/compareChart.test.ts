@@ -4,6 +4,7 @@ import {
   compareAnnouncement,
   compareRows,
   compareTicks,
+  endLabelText,
   loneAgeBands,
   modelLine,
   nearestLine,
@@ -38,6 +39,7 @@ const mazda: CompareModel = {
     { failureRate: 0.31, averageFailureRate: 0.27 },
   ],
   ageBandNames: ["4-5", "16+"],
+  generations: [],
 };
 
 test("has a row for every age band with each car in its own slot", () => {
@@ -148,4 +150,22 @@ test("announces nothing without an active age", () => {
   const announcement = compareAnnouncement([placed(0, [])], undefined);
 
   expect(announcement).toBe("");
+});
+
+test("labels a generation with its model where it fits", () => {
+  const e90 = { make: "BMW", model: "3 Series", generationCode: "E90" };
+
+  expect(endLabelText(e90, 17)).toBe("3 Series E90");
+});
+
+test("labels a generation with its code where the model does not fit", () => {
+  const e90 = { make: "BMW", model: "3 Series", generationCode: "E90" };
+
+  expect(endLabelText(e90, 9)).toBe("E90");
+});
+
+test("shortens a long model but not the code of its generation", () => {
+  const evoque = { make: "Land Rover", model: "Range Rover Evoque", generationCode: "L551" };
+
+  expect(endLabelText(evoque, 17)).toBe("Range Rover… L551");
 });

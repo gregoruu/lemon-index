@@ -2,11 +2,10 @@ import { CarMark } from "@/components/compare/CarMark";
 import { ElevatedCard } from "@/components/ElevatedCard";
 import { ShareBar } from "@/components/ShareBar";
 import { carColor } from "@/lib/carMark";
-import type { PlacedCar } from "@/lib/compare";
+import { carName, type PlacedCar } from "@/lib/compare";
 import { comparedFaultGroups, type ComparedCar } from "@/lib/compareFaults";
 import { barScaleMaximum, faultGroupName } from "@/lib/faultGroups";
 import { formatPercent } from "@/lib/format";
-import { modelName } from "@/lib/modelSearch";
 import { strings } from "@/strings";
 
 export function CompareFaults({ placedCars }: { placedCars: PlacedCar[] }) {
@@ -23,7 +22,7 @@ export function CompareFaults({ placedCars }: { placedCars: PlacedCar[] }) {
           {placedCars.map(({ slot, car }) => (
             <li key={slot} className="flex items-center gap-2">
               <CarMark slot={slot} size={12} />
-              {modelName(car)}
+              {carName(car)}
             </li>
           ))}
           <li className="flex items-center gap-2">
@@ -61,7 +60,7 @@ function CarShare({ comparedCar, maximum }: { comparedCar: ComparedCar; maximum:
   return (
     <li className="flex items-center gap-2">
       <CarMark slot={slot} size={10} />
-      <span className="sr-only">{modelName(car)}</span>
+      <span className="sr-only">{carName(car)}</span>
       <ShareBar
         share={faultGroup.share}
         averageShare={faultGroup.averageShare}

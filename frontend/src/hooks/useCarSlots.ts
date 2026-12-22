@@ -8,6 +8,7 @@ export function useCarSlots(cars: Car[]) {
   const router = useRouter();
   const keysWithData = cars.map((car) => car.key);
   const [slots, setSlots] = useState(() => slotsOf(keysWithData));
+  const [previousSlots, setPreviousSlots] = useState(slots);
   const [lastCars, setLastCars] = useState(cars);
   const [focusTarget, setFocusTarget] = useState<FocusTarget>();
 
@@ -20,6 +21,7 @@ export function useCarSlots(cars: Car[]) {
   }
 
   function change(nextSlots: Slot[], nextFocusTarget: FocusTarget) {
+    setPreviousSlots(slots);
     setSlots(nextSlots);
     setFocusTarget(nextFocusTarget);
     router.push(hrefOf(nextSlots), { scroll: false });
@@ -32,6 +34,10 @@ export function useCarSlots(cars: Car[]) {
     change(nextSlots, searchStays ? "search" : slot);
   }
 
+  function replace(slot: number, key: string) {
+    change(slots.with(slot, key), undefined);
+  }
+
   function clear(slot: number, keepFocus: boolean) {
     const nextFocusTarget = keepFocus ? "search" : undefined;
     change(slots.with(slot, null), nextFocusTarget);
@@ -41,7 +47,7 @@ export function useCarSlots(cars: Car[]) {
     change(slotsOf(keys), 0);
   }
 
-  return { slots, focusTarget, add, clear, choose };
+  return { slots, previousSlots, focusTarget, add, replace, clear, choose };
 }
 
 function hrefOf(slots: Slot[]): string {
