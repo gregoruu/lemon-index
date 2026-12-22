@@ -19,8 +19,7 @@ import {
 import { strings } from "@/strings";
 
 export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Car[] }) {
-  const keysInAddress = cars.map((car) => car.key);
-  const { slots, slotToFocus, put, clear, choose } = useCarSlots(keysInAddress);
+  const { slots, slotToFocus, put, clear, choose } = useCarSlots(cars);
   const [pinnedKey, setPinnedKey] = useState<string>();
   const [hoveredKey, setHoveredKey] = useState<string>();
   const placedCars = useMemo(() => placeCars(slots, cars), [slots, cars]);

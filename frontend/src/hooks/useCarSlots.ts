@@ -1,18 +1,18 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { chosenKeys, compareHref, slotsOf, type Slot } from "@/lib/compare";
+import { chosenKeys, compareHref, slotsOf, type Car, type Slot } from "@/lib/compare";
 
-export function useCarSlots(keysInAddress: string[]) {
+export function useCarSlots(cars: Car[]) {
   const router = useRouter();
-  const addressHref = compareHref(keysInAddress);
-  const [slots, setSlots] = useState(() => slotsOf(keysInAddress));
-  const [lastAddressHref, setLastAddressHref] = useState(addressHref);
+  const keysWithData = cars.map((car) => car.key);
+  const [slots, setSlots] = useState(() => slotsOf(keysWithData));
+  const [lastCars, setLastCars] = useState(cars);
   const [slotToFocus, setSlotToFocus] = useState<number>();
 
-  if (addressHref !== lastAddressHref) {
-    setLastAddressHref(addressHref);
-    if (hrefOf(slots) !== addressHref) {
-      setSlots(slotsOf(keysInAddress));
+  if (cars !== lastCars) {
+    setLastCars(cars);
+    if (hrefOf(slots) !== compareHref(keysWithData)) {
+      setSlots(slotsOf(keysWithData));
       setSlotToFocus(undefined);
     }
   }

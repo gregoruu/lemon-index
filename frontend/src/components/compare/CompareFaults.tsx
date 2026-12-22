@@ -19,10 +19,18 @@ export function CompareFaults({ placedCars }: { placedCars: PlacedCar[] }) {
     <ElevatedCard className="p-4 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 className="text-lg font-semibold">{strings.faultGroups.heading}</h2>
-        <p className="flex items-center gap-2 text-xs text-ink-secondary">
-          <span aria-hidden="true" className="h-4 w-0.5 bg-chart-average" />
-          {strings.faultGroups.averageCar}
-        </p>
+        <ul className="fault-key flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-secondary">
+          {placedCars.map(({ slot, car }) => (
+            <li key={slot} className="flex items-center gap-2">
+              <CarMark slot={slot} size={12} />
+              {modelName(car)}
+            </li>
+          ))}
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-4 w-0.5 bg-chart-average" />
+            {strings.faultGroups.averageCar}
+          </li>
+        </ul>
       </div>
       <ul className="mt-3 divide-y divide-neutral-100">
         {faultGroups.map(({ code, cars }) => (

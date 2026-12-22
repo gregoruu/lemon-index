@@ -27,6 +27,9 @@ export function CarSlots({
 
   function remove(slot: number, byKeyboard: boolean) {
     onHover(undefined);
+    if (slots[slot] === pinnedKey) {
+      onPin(undefined);
+    }
     onRemove(slot, byKeyboard);
   }
 

@@ -1,3 +1,4 @@
+import type { PointerEvent } from "react";
 import { CarMark } from "@/components/compare/CarMark";
 import { formatCount } from "@/lib/format";
 import { modelName, type SearchModel } from "@/lib/modelSearch";
@@ -26,10 +27,17 @@ export function ChosenCar({
   const texts = strings.compare;
   const name = modelName(model);
   const results = formatCount(model.inspectionResults);
+
+  function hover(event: PointerEvent, hovered: boolean) {
+    if (event.pointerType === "mouse") {
+      onHover(hovered);
+    }
+  }
+
   return (
     <div
-      onMouseEnter={() => onHover(true)}
-      onMouseLeave={() => onHover(false)}
+      onPointerEnter={(event) => hover(event, true)}
+      onPointerLeave={(event) => hover(event, false)}
       className={cn(
         "flex h-full items-center rounded-2xl border border-neutral-200 bg-white pr-2 transition",
         pinned && "border-neutral-400",

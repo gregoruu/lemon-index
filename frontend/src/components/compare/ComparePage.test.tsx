@@ -216,6 +216,127 @@ test("compares the fault shares of the cars with their average cars", () => {
   expect(texts).toEqual(["Volkswagen Passat7.6% vs 7.9%", "Toyota Avensis7.6% vs 7.9%"]);
 });
 
+test("clears the pin when the pinned car is removed", () => {
+  const { container, rerender } = render(
+    <ComparePage models={models} cars={[passat, fiveSeries, avensis]} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^BMW 5 Series/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove BMW 5 Series" }));
+
+  rerender(<ComparePage models={models} cars={[passat, fiveSeries, avensis]} />);
+
+  const returned = screen.getByRole("button", { name: /^BMW 5 Series/ });
+  expect(returned.getAttribute("aria-pressed")).toBe("false");
+  expect(container.querySelectorAll(".average-line")).toHaveLength(0);
+});
+
+test("highlights a car under the mouse", () => {
+  const { container } = render(<ComparePage models={models} cars={[passat, avensis]} />);
+
+  const chosen = screen.getByRole("button", { name: /^Toyota Avensis/ }).parentElement;
+  fireEvent.pointerEnter(chosen!, { pointerType: "mouse" });
+  expect(container.querySelectorAll(".average-line")).toHaveLength(1);
+
+  fireEvent.pointerLeave(chosen!, { pointerType: "mouse" });
+  expect(container.querySelectorAll(".average-line")).toHaveLength(0);
+});
+
+test("removes the highlight with a second tap on a touch screen", () => {
+  const { container } = render(<ComparePage models={models} cars={[passat, avensis]} />);
+
+  const pin = screen.getByRole("button", { name: /^Toyota Avensis/ });
+  fireEvent.pointerEnter(pin.parentElement!, { pointerType: "touch" });
+  fireEvent.click(pin);
+  expect(container.querySelectorAll(".average-line")).toHaveLength(1);
+
+  fireEvent.click(pin);
+  expect(container.querySelectorAll(".average-line")).toHaveLength(0);
+});
+
+test("resets the places when new data comes without the picked car", () => {
+  const { rerender } = render(<ComparePage models={models} cars={[]} />);
+  const [search] = screen.getAllByRole("combobox", { name: "Add a car" });
+  fireEvent.focus(search);
+  fireEvent.change(search, { target: { value: "avensis" } });
+  fireEvent.keyDown(search, { key: "Enter" });
+  expect(screen.getByRole("button", { name: "Remove Toyota Avensis" })).toBeTruthy();
+
+  rerender(<ComparePage models={models} cars={[]} />);
+
+  expect(screen.queryByRole("button", { name: "Remove Toyota Avensis" })).toBeNull();
+  expect(screen.getAllByRole("combobox", { name: "Add a car" })).toHaveLength(3);
+});
+
+test("draws a dot instead of a line for a model with one age band", () => {
+  const audiEighty: CompareModel = {
+    ...model("Audi", "80", "audi", "80"),
+    ageBands: [{ failureRate: 0.3, averageFailureRate: 0.29 }],
+    ageBandNames: ["16+"],
+  };
+  const { container } = render(<ComparePage models={[audiEighty]} cars={[]} />);
+
+  const dots = container.querySelectorAll(".every-model circle");
+  expect(dots).toHaveLength(1);
+  expect(Number(dots[0].getAttribute("cx"))).toBeGreaterThan(0);
+  expect(Number(dots[0].getAttribute("cy"))).toBeGreaterThan(0);
+  expect(container.querySelectorAll(".every-model path")).toHaveLength(0);
+});
+
+test("draws a line and a dot for a model with a separate age band", () => {
+  const hrv: CompareModel = {
+    ...model("Honda", "HR-V", "honda", "hr-v"),
+    ageBands: [
+      { failureRate: 0.01, averageFailureRate: 0.03 },
+      { failureRate: 0.02, averageFailureRate: 0.05 },
+      { failureRate: 0.3, averageFailureRate: 0.28 },
+    ],
+    ageBandNames: ["4-5", "6-7", "16+"],
+  };
+  const { container } = render(<ComparePage models={[hrv]} cars={[]} />);
+
+  expect(container.querySelectorAll(".every-model path")).toHaveLength(1);
+  expect(container.querySelectorAll(".every-model circle")).toHaveLength(1);
+});
+
+test("names the cars and the average car in the key of the faults", () => {
+  const { container } = render(<ComparePage models={models} cars={[passat, avensis]} />);
+
+  const key = container.querySelector<HTMLElement>(".fault-key");
+  const items = within(key!).getAllByRole("listitem");
+  const texts = items.map((item) => item.textContent);
+  expect(texts).toEqual(["Volkswagen Passat", "Toyota Avensis", "Average car of the same age"]);
+});
+
+test("explains the range in the caption of the numbers", () => {
+  render(<ComparePage models={models} cars={[passat]} />);
+
+  const table = screen.getByRole("table", {
+    name: "Failed the inspection, with the 95% confidence interval as a range",
+  });
+  expect(table).toBeTruthy();
+});
+
+test("says when the browser refuses to copy", async () => {
+  const writeText = vi.fn().mockRejectedValue(new Error("Not allowed"));
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  render(<ComparePage models={models} cars={[passat]} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+
+  const message = await screen.findByText("Could not copy the link.");
+  expect(message.getAttribute("role")).toBe("status");
+});
+
+test("says when the browser has no clipboard", async () => {
+  vi.stubGlobal("navigator", {});
+  render(<ComparePage models={models} cars={[passat]} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+
+  const message = await screen.findByText("Could not copy the link.");
+  expect(message).toBeTruthy();
+});
+
 test("copies the address of the comparison", async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal("navigator", { clipboard: { writeText } });

@@ -167,6 +167,7 @@ export const strings = {
     description: "How many cars fail the periodic inspection at each age.",
     copyLink: "Copy link",
     copied: "Copied",
+    copyFailed: "Could not copy the link.",
     addCar: "Add a car",
     remove: (name: string) => `Remove ${name}`,
     inspectionResults: (results: string) => `${results} inspection results`,
@@ -184,6 +185,7 @@ export const strings = {
       announcedGap: (name: string) => `${name}: fewer than 100 inspection results.`,
     },
     table: {
+      caption: "Failed the inspection, with the 95% confidence interval as a range",
       age: "Age",
       average: "average",
       averageNarrow: "avg.",

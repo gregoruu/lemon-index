@@ -18,7 +18,8 @@ export function CompareTable({ placedCars }: { placedCars: PlacedCar[] }) {
   return (
     <ElevatedCard className="p-4 sm:p-6">
       <h2 className="text-lg font-semibold">{strings.modelPage.allNumbers}</h2>
-      <table className="mt-3 w-full table-fixed text-sm tabular-nums">
+      <table className="w-full table-fixed text-sm tabular-nums">
+        <caption className="pt-1 pb-3 text-left text-xs text-ink-secondary">{texts.caption}</caption>
         <thead>
           <tr className="border-b border-neutral-200 align-bottom">
             <th
