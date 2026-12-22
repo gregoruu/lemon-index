@@ -39,7 +39,7 @@ class FaultImportServiceTests {
 
 	@BeforeEach
 	void emptyTable() {
-		jdbcClient.sql("truncate fault").update();
+		jdbcClient.sql("truncate fault, inspection").update();
 	}
 
 	@Test

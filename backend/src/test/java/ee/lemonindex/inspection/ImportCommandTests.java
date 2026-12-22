@@ -2,13 +2,17 @@ package ee.lemonindex.inspection;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.nio.file.Path;
+import java.time.Year;
+import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -21,13 +25,16 @@ class ImportCommandTests {
 
 	FaultImportService faultImportService = mock(FaultImportService.class);
 
+	AutomaticImportService automaticImportService = mock(AutomaticImportService.class);
+
 	ApplicationArguments noArguments = new DefaultApplicationArguments();
 
 	@Test
 	void importsTheYearlyFile() {
 		ImportResult result = new ImportResult(2025, 10, 8);
 		given(inspectionImportService.importFile(Path.of("yv_2025.csv"))).willReturn(result);
-		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "yv_2025.csv", "");
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService,
+				automaticImportService, "yv_2025.csv", "");
 
 		command.run(noArguments);
 
@@ -37,7 +44,8 @@ class ImportCommandTests {
 
 	@Test
 	void importsTheFaultFile() {
-		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "", "rike.csv");
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService,
+				automaticImportService, "", "rike.csv");
 
 		command.run(noArguments);
 
@@ -49,8 +57,8 @@ class ImportCommandTests {
 	void importsTheFaultFileBeforeTheYearlyFile() {
 		ImportResult result = new ImportResult(2025, 10, 8);
 		given(inspectionImportService.importFile(Path.of("yv_2025.csv"))).willReturn(result);
-		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "yv_2025.csv",
-				"rike.csv");
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService,
+				automaticImportService, "yv_2025.csv", "rike.csv");
 
 		command.run(noArguments);
 
@@ -60,11 +68,34 @@ class ImportCommandTests {
 	}
 
 	@Test
-	void rejectsARunWithoutAFile() {
-		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService, "", "");
+	void runsTheAutomaticImportWithoutAFile() {
+		int currentYear = Year.now(ZoneOffset.UTC).getValue();
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService,
+				automaticImportService, "", "");
 
-		assertThatThrownBy(() -> command.run(noArguments))
-			.hasMessage("Give --import.file, --import.fault-file or both");
+		command.run(noArguments);
+
+		verify(automaticImportService).importNewFiles(currentYear);
+	}
+
+	@Test
+	void doesNotRunTheAutomaticImportWithAFile() {
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService,
+				automaticImportService, "", "rike.csv");
+
+		command.run(noArguments);
+
+		verify(automaticImportService, never()).importNewFiles(anyInt());
+	}
+
+	@Test
+	void failsWhenTheAutomaticImportFails() {
+		willThrow(new IllegalStateException("Import failed for years [2020]")).given(automaticImportService)
+			.importNewFiles(anyInt());
+		ImportCommand command = new ImportCommand(inspectionImportService, faultImportService,
+				automaticImportService, "", "");
+
+		assertThatThrownBy(() -> command.run(noArguments)).hasMessage("Import failed for years [2020]");
 	}
 
 }

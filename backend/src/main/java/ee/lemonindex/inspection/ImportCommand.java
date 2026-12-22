@@ -1,6 +1,8 @@
 package ee.lemonindex.inspection;
 
 import java.nio.file.Path;
+import java.time.Year;
+import java.time.ZoneOffset;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,14 +22,18 @@ class ImportCommand implements ApplicationRunner {
 
 	private final FaultImportService faultImportService;
 
+	private final AutomaticImportService automaticImportService;
+
 	private final String file;
 
 	private final String faultFile;
 
 	ImportCommand(InspectionImportService inspectionImportService, FaultImportService faultImportService,
-			@Value("${import.file:}") String file, @Value("${import.fault-file:}") String faultFile) {
+			AutomaticImportService automaticImportService, @Value("${import.file:}") String file,
+			@Value("${import.fault-file:}") String faultFile) {
 		this.inspectionImportService = inspectionImportService;
 		this.faultImportService = faultImportService;
+		this.automaticImportService = automaticImportService;
 		this.file = file;
 		this.faultFile = faultFile;
 	}
@@ -35,7 +41,8 @@ class ImportCommand implements ApplicationRunner {
 	@Override
 	public void run(ApplicationArguments args) {
 		if (file.isEmpty() && faultFile.isEmpty()) {
-			throw new IllegalArgumentException("Give --import.file, --import.fault-file or both");
+			importNewFiles();
+			return;
 		}
 		if (!faultFile.isEmpty()) {
 			importFaults(Path.of(faultFile));
@@ -43,6 +50,11 @@ class ImportCommand implements ApplicationRunner {
 		if (!file.isEmpty()) {
 			importInspections(Path.of(file));
 		}
+	}
+
+	private void importNewFiles() {
+		Year currentYear = Year.now(ZoneOffset.UTC);
+		automaticImportService.importNewFiles(currentYear.getValue());
 	}
 
 	private void importFaults(Path faultPath) {

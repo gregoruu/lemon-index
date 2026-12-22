@@ -16,6 +16,15 @@ management:
       discovery:
         enabled: false
 
+automatic-import:
+  base-url: https://andmed.eesti.ee/api
+  dataset-id: ae47fec7-63d0-4b7a-969b-fbdfed21d52a
+  first-year: 2019
+  connect-timeout: 10s
+  read-timeout: 60s
+  cron: 0 0 4 10 * *
+  retry-delay: 1h
+
 springdoc:
   writer-with-default-pretty-printer: true
   writer-with-order-by-keys: true
