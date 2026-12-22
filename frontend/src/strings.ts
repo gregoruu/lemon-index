@@ -169,8 +169,8 @@ export const strings = {
       source:
         "The inspections come from an open dataset of the Estonian Transport Administration (Transpordiamet), licensed under CC BY 4.0. The rates and comparisons are calculated by this site, not by the Transport Administration.",
       years:
-        "Only full years are used, so the current year is left out. The data starts in 2019 because the inspection rules changed in mid-2018: 12.6–16.0% of periodic inspections failed in each month from January to June 2018, and 18.7–20.3% from July to December.",
-      cars: "Passenger cars are the vehicle categories M1 and M1G (off-road). Rows without a vehicle number, make, model, first registration year or decision are not counted.",
+        "Only full years are used, so the current year is left out. This site uses the data from 2019 on, because the inspection rules changed in mid-2018: 12.6–16.0% of periodic inspections failed in each month from January to June 2018, and 18.7–20.3% from July to December.",
+      cars: "Passenger cars are the vehicle categories M1 and M1G (off-road). Rows without a vehicle ID, make, model, first registration year or decision are not counted.",
       datasetLink: "Dataset on andmed.eesti.ee",
       licenceLink: "CC BY 4.0 licence",
     },
@@ -193,7 +193,7 @@ export const strings = {
       sameAge:
         "Older cars fail more often. In 2019–2025 the Volkswagen Passat failed 2.2% of the time at 4–5 years and 27.7% at 16+. Each age group is therefore compared with the average car of the same age, not with all cars.",
       averageCar:
-        "The average car is every passenger car in the data, weighted to the same ages and inspection years as the model. This is why the average differs between models: at 16+ it is 28.3% for the Passat and 22.3% for the Nissan Qashqai.",
+        "The average car is every passenger car in the data, weighted to the same ages and inspection years as the model. This is why the average differs between models: in 2019–2025 it was 28.3% for the Passat and 22.3% for the Nissan Qashqai at 16+.",
     },
     sampleSize: {
       heading: "Small samples",
@@ -242,14 +242,14 @@ export const strings = {
       levels:
         "Faults are graded minor, major or dangerous. “Why cars fail” counts major and dangerous faults and leaves out minor ones.",
       groups:
-        "The nine groups follow the official list of inspected parts. A share is the part of all inspection results with at least one such fault. A car with a brake fault and a headlamp fault counts in both groups, so the shares can add up to more than the failure rate.",
+        "The nine groups follow the official list of inspected parts. A share is the part of the inspection results in the shown age groups with at least one such fault. A car with a brake fault and a headlamp fault counts in both groups, so the shares can add up to more than the failure rate. The 95% intervals of the shares use Byar’s approximation.",
     },
     models: {
       heading: "Models and generations",
       families:
         "The data spells one model in many ways. “320D”, “320D XDRIVE” and “318I” are all counted as the BMW 3 Series, and “PASSAT VARIANT” as the Volkswagen Passat. Engine, drive and body versions are usually counted together.",
       generations:
-        "The data does not name the generation, so it is taken from the first registration year. A 3 Series first registered in 2005–2011 counts as an E90, and one from 2012 as an F30. In a changeover year all cars count as the newer generation, even if some are the older one. The start years are checked against Wikipedia, and not every model has generations listed.",
+        "The data does not name the generation, so it is taken from the first registration year. A 3 Series first registered in 2005–2011 counts as an E90, and one first registered in 2012–2018 as an F30. In a changeover year all cars count as the newer generation, even if some are the older one. The start years are checked against Wikipedia, and not every model has generations listed.",
     },
     limits: {
       heading: "What the numbers cannot say",
@@ -264,7 +264,7 @@ export const strings = {
         },
         {
           name: "Scrapped cars",
-          text: "A car that has been scrapped is no longer inspected. The oldest age groups show only the cars that are still in use.",
+          text: "A car that has been scrapped is no longer inspected. The oldest age groups show only the cars that were still in use when inspected.",
         },
         {
           name: "Breakdowns",
