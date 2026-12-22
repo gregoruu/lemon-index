@@ -1,6 +1,5 @@
-import { CarMark } from "@/components/compare/CarMark";
 import { carKey, comparisonName, examplesAmong, shortName, type CompareModel } from "@/lib/compare";
-import { modelName } from "@/lib/modelSearch";
+import { strings } from "@/strings";
 
 type ExampleComparisonsProps = {
   models: CompareModel[];
@@ -13,37 +12,22 @@ export function ExampleComparisons({ models, onChoose }: ExampleComparisonsProps
     return null;
   }
   return (
-    <ul className="absolute top-10 left-0 min-[360px]:left-10 space-y-0.5 rounded-2xl border border-neutral-200 bg-white p-1 sm:left-16">
-      {examples.map((example) => (
-        <li key={comparisonName(example)}>
-          <ExampleButton example={example} onChoose={onChoose} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-type ExampleButtonProps = {
-  example: CompareModel[];
-  onChoose: (keys: string[]) => void;
-};
-
-function ExampleButton({ example, onChoose }: ExampleButtonProps) {
-  const keys = example.map(carKey);
-  return (
-    <button
-      type="button"
-      aria-label={comparisonName(example)}
-      onClick={() => onChoose(keys)}
-      className="flex w-full cursor-pointer gap-x-3 rounded-xl px-2 py-2 text-left text-sm transition outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-chart-model sm:gap-x-4 sm:px-3"
-    >
-      {example.map((model, slot) => (
-        <span key={carKey(model)} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <CarMark slot={slot} size={12} />
-          <span className="sm:hidden">{shortName(model)}</span>
-          <span className="hidden sm:inline">{modelName(model)}</span>
-        </span>
-      ))}
-    </button>
+    <div className="flex flex-wrap items-baseline gap-x-4 px-1 text-sm text-ink-secondary sm:col-span-2 sm:content-center sm:pl-4 lg:col-span-3">
+      <p>{strings.compare.examples}</p>
+      <ul className="contents">
+        {examples.map((example) => (
+          <li key={comparisonName(example)}>
+            <button
+              type="button"
+              aria-label={comparisonName(example)}
+              onClick={() => onChoose(example.map(carKey))}
+              className="cursor-pointer rounded py-1 text-left underline decoration-neutral-300 underline-offset-4 outline-none hover:text-ink hover:decoration-ink focus-visible:ring-2 focus-visible:ring-chart-model"
+            >
+              {example.map(shortName).join(", ")}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

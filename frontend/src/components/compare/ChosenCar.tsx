@@ -1,7 +1,7 @@
+import Link from "next/link";
 import type { PointerEvent } from "react";
 import { CarMark } from "@/components/compare/CarMark";
-import { formatCount } from "@/lib/format";
-import { modelName, type SearchModel } from "@/lib/modelSearch";
+import { modelHref, modelName, type SearchModel } from "@/lib/modelSearch";
 import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
 
@@ -26,7 +26,6 @@ export function ChosenCar({
 }: ChosenCarProps) {
   const texts = strings.compare;
   const name = modelName(model);
-  const results = formatCount(model.inspectionResults);
 
   function hover(event: PointerEvent, hovered: boolean) {
     if (event.pointerType === "mouse") {
@@ -39,7 +38,7 @@ export function ChosenCar({
       onPointerEnter={(event) => hover(event, true)}
       onPointerLeave={(event) => hover(event, false)}
       className={cn(
-        "flex h-full items-center rounded-2xl border border-neutral-200 bg-white pr-2 transition",
+        "grid h-14 min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center rounded-2xl border border-neutral-200 bg-white pr-1.5 transition sm:h-full sm:grid-cols-[minmax(0,1fr)_auto] sm:content-center",
         pinned && "border-neutral-400",
       )}
     >
@@ -48,21 +47,26 @@ export function ChosenCar({
         autoFocus={autoFocus}
         aria-pressed={pinned}
         onClick={onTogglePin}
-        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-2xl pl-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-chart-model"
+        className="flex h-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl pl-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-chart-model sm:pl-3"
       >
         <CarMark slot={slot} />
         <span className="min-w-0 leading-tight">
-          <span className="block truncate font-semibold">{name}</span>
-          <span className="block truncate text-xs text-ink-secondary tabular-nums">
-            {texts.inspectionResults(results)}
-          </span>
+          <span className="block truncate text-xs text-ink-secondary">{model.make}</span>{" "}
+          <span className="block truncate font-semibold">{model.model}</span>
         </span>
       </button>
+      <Link
+        href={modelHref(model)}
+        className="rounded px-2 py-1 text-sm decoration-neutral-400 underline-offset-4 hover:decoration-ink sm:col-start-1 sm:row-start-2 sm:ml-8 sm:justify-self-start"
+      >
+        {texts.modelPage}{" "}
+        <span className="sr-only">{texts.modelPageOf(name)}</span>
+      </Link>
       <button
         type="button"
         aria-label={texts.remove(name)}
         onClick={(event) => onRemove(event.detail === 0)}
-        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-500 transition outline-none hover:bg-neutral-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-chart-model"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-neutral-500 transition outline-none hover:bg-neutral-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-chart-model sm:col-start-2 sm:row-start-1"
       >
         <CloseIcon />
       </button>

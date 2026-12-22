@@ -2,6 +2,7 @@ import {
   ageBandNames,
   ageBandOf,
   intervalText,
+  maxCars,
   type CompareModel,
   type PlacedCar,
 } from "@/lib/compare";
@@ -26,7 +27,7 @@ export function compareRows(placedCars: PlacedCar[]): CompareRow[] {
 }
 
 function compareRow(name: string, placedCars: PlacedCar[]): CompareRow {
-  const cars: (CompareRowCar | undefined)[] = [undefined, undefined, undefined];
+  const cars: (CompareRowCar | undefined)[] = new Array(maxCars).fill(undefined);
   for (const { slot, car } of placedCars) {
     const ageBand = ageBandOf(car, name);
     if (ageBand) {
@@ -84,6 +85,31 @@ function carAnnouncement({ car }: PlacedCar, name: string): string {
   const interval = intervalText(ageBand);
   const averageRate = formatPercent(ageBand.averageFailureRate);
   return texts.announcedCar(modelName(car), failureRate, interval, averageRate);
+}
+
+export type Point = {
+  x: number;
+  y: number;
+};
+
+type Line = {
+  key: string;
+  points: Point[];
+};
+
+export function nearestLine(lines: Line[], click: Point): string | undefined {
+  let nearestKey: string | undefined;
+  let nearestDistance = Infinity;
+  for (const { key, points } of lines) {
+    for (const point of points) {
+      const distance = Math.hypot(point.x - click.x, point.y - click.y);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestKey = key;
+      }
+    }
+  }
+  return nearestKey;
 }
 
 export type LabelBox = {

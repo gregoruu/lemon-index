@@ -6,6 +6,7 @@ import {
   compareTicks,
   loneAgeBands,
   modelLine,
+  nearestLine,
   shortened,
   spreadApart,
 } from "./compareChart";
@@ -44,10 +45,12 @@ test("has a row for every age band with each car in its own slot", () => {
 
   const names = rows.map((row) => row.ageBand);
   expect(names).toEqual(["4-5", "6-7", "8-9", "10-11", "12-13", "14-15", "16+"]);
-  expect(rows[0].cars).toEqual([undefined, undefined, undefined]);
+  expect(rows[0].cars).toEqual([undefined, undefined, undefined, undefined, undefined]);
   expect(rows[2].cars).toEqual([
     undefined,
     { failureRate: 0.08, confidenceInterval: [0.01, 0.1], averageFailureRate: 0.1 },
+    undefined,
+    undefined,
     undefined,
   ]);
 });
@@ -105,6 +108,18 @@ test("keeps labels at the same height when a short one ends before the next", ()
   const fourteenToFifteen = { x: 202, y: 105, width: 70 };
 
   expect(spreadApart([twelveToThirteen, fourteenToFifteen], 15)).toEqual([100, 105]);
+});
+
+test("picks the nearer of two close lines", () => {
+  const passat = { key: "volkswagen/passat", points: [{ x: 100, y: 50 }, { x: 103, y: 50 }] };
+  const avensis = { key: "toyota/avensis", points: [{ x: 100, y: 60 }, { x: 103, y: 60 }] };
+
+  expect(nearestLine([passat, avensis], { x: 102, y: 54 })).toBe("volkswagen/passat");
+  expect(nearestLine([passat, avensis], { x: 102, y: 56 })).toBe("toyota/avensis");
+});
+
+test("picks nothing without lines", () => {
+  expect(nearestLine([], { x: 0, y: 0 })).toBeUndefined();
 });
 
 test("shortens a long label", () => {

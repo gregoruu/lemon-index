@@ -60,13 +60,14 @@ test("drops repeated cars", () => {
   expect(chosen).toEqual([fiveSeries]);
 });
 
-test("keeps the first three cars", () => {
+test("keeps the first five cars", () => {
   const chosen = chosenModels(
-    "bmw/5-series,volkswagen/passat,toyota/avensis,skoda/superb",
-    models,
+    "bmw/5-series,volkswagen/passat,toyota/avensis,skoda/superb,audi/a4,volvo/v70",
+    [...models, model("Audi", "A4", "audi", "a4"), model("Volvo", "V70", "volvo", "v70")],
   );
 
-  expect(chosen).toEqual([fiveSeries, passat, avensis]);
+  const names = chosen.map((chosenModel) => chosenModel.model);
+  expect(names).toEqual(["5 Series", "Passat", "Avensis", "Superb", "A4"]);
 });
 
 test("reads a repeated address parameter", () => {
@@ -86,7 +87,7 @@ test("leaves the address clean without cars", () => {
 });
 
 test("fills the slots from the first one", () => {
-  expect(slotsOf(["bmw/5-series"])).toEqual(["bmw/5-series", null, null]);
+  expect(slotsOf(["bmw/5-series"])).toEqual(["bmw/5-series", null, null, null, null]);
 });
 
 test("keeps the slot of a car after an empty slot", () => {

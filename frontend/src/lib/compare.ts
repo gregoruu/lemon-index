@@ -41,6 +41,8 @@ export type PlacedCar = {
   car: Car;
 };
 
+export const maxCars = 5;
+
 export const ageBandNames = ["4-5", "6-7", "8-9", "10-11", "12-13", "14-15", "16+"];
 
 export function toCompareModel(summary: ModelSummary): CompareModel {
@@ -93,7 +95,7 @@ export function chosenModels<Model extends ModelAddress>(
       chosen.push(model);
     }
   }
-  return chosen.slice(0, 3);
+  return chosen.slice(0, maxCars);
 }
 
 export function carKey(model: ModelAddress): string {
@@ -112,7 +114,7 @@ export function compareHref(keys: string[]): string {
 }
 
 export function slotsOf(keys: string[]): Slot[] {
-  return [0, 1, 2].map((slot) => keys[slot] ?? null);
+  return Array.from({ length: maxCars }, (_, slot) => keys[slot] ?? null);
 }
 
 export function placeCars(slots: Slot[], cars: Car[]): PlacedCar[] {
@@ -150,7 +152,6 @@ export function examplesAmong(models: CompareModel[]): CompareModel[][] {
     ["bmw/3-series", "audi/a4", "mercedes-benz/c-class"],
     ["volkswagen/passat", "skoda/superb", "toyota/avensis"],
     ["volkswagen/golf", "ford/focus", "toyota/corolla"],
-    ["volvo/xc60", "bmw/x5", "toyota/rav4"],
   ];
   const found = examples.map((keys) => chosenModels(keys, models));
   return found.filter((example) => example.length === 3);

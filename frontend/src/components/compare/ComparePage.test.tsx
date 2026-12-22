@@ -77,11 +77,11 @@ const passat = car("volkswagen/passat", "Volkswagen", "Passat");
 const fiveSeries = car("bmw/5-series", "BMW", "5 Series");
 const avensis = car("toyota/avensis", "Toyota", "Avensis");
 
-test("offers three searches and examples without cars", () => {
+test("offers one search without cars", () => {
   render(<ComparePage models={models} cars={[]} />);
 
   const searches = screen.getAllByRole("combobox", { name: "Add a car" });
-  expect(searches).toHaveLength(3);
+  expect(searches).toHaveLength(1);
   const copyLink = screen.getByRole<HTMLButtonElement>("button", { name: "Copy link" });
   expect(copyLink.disabled).toBe(true);
   expect(screen.queryByRole("table")).toBeNull();
@@ -109,7 +109,7 @@ test("puts an example into the address", () => {
   );
 });
 
-test("adds a car with the search and focuses it", () => {
+test("adds a car with the search and stays in the search", () => {
   render(<ComparePage models={models} cars={[passat]} />);
 
   const [search] = screen.getAllByRole("combobox", { name: "Add a car" });
@@ -120,8 +120,10 @@ test("adds a car with the search and focuses it", () => {
   expect(push).toHaveBeenCalledWith("/compare?cars=volkswagen/passat,bmw/5-series", {
     scroll: false,
   });
-  const added = screen.getByRole("button", { name: /^BMW 5 Series/ });
-  expect(document.activeElement).toBe(added);
+  expect(screen.getByRole("button", { name: "BMW 5 Series" })).toBeTruthy();
+  const nextSearch = screen.getByRole<HTMLInputElement>("combobox", { name: "Add a car" });
+  expect(document.activeElement).toBe(nextSearch);
+  expect(nextSearch.value).toBe("");
 });
 
 test("adds a car with a click", () => {
@@ -145,7 +147,7 @@ test("does not offer a car that is already chosen", () => {
   expect(screen.queryByRole("option")).toBeNull();
 });
 
-test("keeps the places of the other cars when one is removed", () => {
+test("keeps the marks of the other cars when one is removed", () => {
   const { rerender } = render(<ComparePage models={models} cars={[passat, fiveSeries, avensis]} />);
 
   fireEvent.click(screen.getByRole("button", { name: "Remove BMW 5 Series" }));
@@ -154,10 +156,11 @@ test("keeps the places of the other cars when one is removed", () => {
   expect(push).toHaveBeenCalledWith("/compare?cars=volkswagen/passat,toyota/avensis", {
     scroll: false,
   });
+  const avensisMark = screen
+    .getByRole("button", { name: "Toyota Avensis" })
+    .querySelector("svg path");
+  expect(avensisMark?.getAttribute("fill")).toBe("var(--color-chart-third-model)");
   const search = screen.getByRole("combobox", { name: "Add a car" });
-  const removeAvensis = screen.getByRole("button", { name: "Remove Toyota Avensis" });
-  const searchPosition = search.compareDocumentPosition(removeAvensis);
-  expect(searchPosition).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   expect(document.activeElement).toBe(search);
 });
 
@@ -198,7 +201,7 @@ test("shows no average line for several cars until one is pinned", () => {
   const { container } = render(<ComparePage models={models} cars={[passat, avensis]} />);
   expect(container.querySelectorAll(".average-line")).toHaveLength(0);
 
-  const pin = screen.getByRole("button", { name: /^Toyota Avensis/ });
+  const pin = screen.getByRole("button", { name: "Toyota Avensis" });
   fireEvent.click(pin);
 
   expect(pin.getAttribute("aria-pressed")).toBe("true");
@@ -220,8 +223,10 @@ test("lists the numbers of each age and marks the missing ones", () => {
 test("links each car to its model page", () => {
   render(<ComparePage models={models} cars={[passat]} />);
 
-  const link = screen.getByRole("link", { name: "Volkswagen Passat" });
-  expect(link.getAttribute("href")).toBe("/models/volkswagen/passat");
+  const tableLink = screen.getByRole("link", { name: "Volkswagen Passat" });
+  const cardLink = screen.getByRole("link", { name: "Model page of the Volkswagen Passat" });
+  expect(tableLink.getAttribute("href")).toBe("/models/volkswagen/passat");
+  expect(cardLink.getAttribute("href")).toBe("/models/volkswagen/passat");
 });
 
 test("compares the fault shares of the cars with their average cars", () => {
@@ -234,16 +239,32 @@ test("compares the fault shares of the cars with their average cars", () => {
   expect(texts).toEqual(["Volkswagen Passat7.6% vs 7.9%", "Toyota Avensis7.6% vs 7.9%"]);
 });
 
+test("offers no search with five cars and focuses the last one", () => {
+  const golf = car("volkswagen/golf", "Volkswagen", "Golf");
+  const superb = car("skoda/superb", "Škoda", "Superb");
+  const allModels = [...models, model("Volkswagen", "Golf", "volkswagen", "golf")];
+  render(<ComparePage models={allModels} cars={[passat, fiveSeries, golf, superb]} />);
+
+  const search = screen.getByRole("combobox", { name: "Add a car" });
+  fireEvent.focus(search);
+  fireEvent.change(search, { target: { value: "avensis" } });
+  fireEvent.keyDown(search, { key: "Enter" });
+
+  expect(screen.queryByRole("combobox")).toBeNull();
+  const fifth = screen.getByRole("button", { name: "Toyota Avensis" });
+  expect(document.activeElement).toBe(fifth);
+});
+
 test("clears the pin when the pinned car is removed", () => {
   const { container, rerender } = render(
     <ComparePage models={models} cars={[passat, fiveSeries, avensis]} />,
   );
-  fireEvent.click(screen.getByRole("button", { name: /^BMW 5 Series/ }));
+  fireEvent.click(screen.getByRole("button", { name: "BMW 5 Series" }));
   fireEvent.click(screen.getByRole("button", { name: "Remove BMW 5 Series" }));
 
   rerender(<ComparePage models={models} cars={[passat, fiveSeries, avensis]} />);
 
-  const returned = screen.getByRole("button", { name: /^BMW 5 Series/ });
+  const returned = screen.getByRole("button", { name: "BMW 5 Series" });
   expect(returned.getAttribute("aria-pressed")).toBe("false");
   expect(container.querySelectorAll(".average-line")).toHaveLength(0);
 });
@@ -251,7 +272,7 @@ test("clears the pin when the pinned car is removed", () => {
 test("highlights a car under the mouse", () => {
   const { container } = render(<ComparePage models={models} cars={[passat, avensis]} />);
 
-  const chosen = screen.getByRole("button", { name: /^Toyota Avensis/ }).parentElement;
+  const chosen = screen.getByRole("button", { name: "Toyota Avensis" }).parentElement;
   fireEvent.pointerEnter(chosen!, { pointerType: "mouse" });
   expect(container.querySelectorAll(".average-line")).toHaveLength(1);
 
@@ -262,7 +283,7 @@ test("highlights a car under the mouse", () => {
 test("removes the highlight with a second tap on a touch screen", () => {
   const { container } = render(<ComparePage models={models} cars={[passat, avensis]} />);
 
-  const pin = screen.getByRole("button", { name: /^Toyota Avensis/ });
+  const pin = screen.getByRole("button", { name: "Toyota Avensis" });
   fireEvent.pointerEnter(pin.parentElement!, { pointerType: "touch" });
   fireEvent.click(pin);
   expect(container.querySelectorAll(".average-line")).toHaveLength(1);
@@ -282,7 +303,7 @@ test("resets the places when new data comes without the picked car", () => {
   rerender(<ComparePage models={models} cars={[]} />);
 
   expect(screen.queryByRole("button", { name: "Remove Toyota Avensis" })).toBeNull();
-  expect(screen.getAllByRole("combobox", { name: "Add a car" })).toHaveLength(3);
+  expect(screen.queryByRole("table")).toBeNull();
 });
 
 test("draws a dot instead of a line for a model with one age band", () => {
