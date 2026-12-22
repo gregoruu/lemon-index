@@ -17,10 +17,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-class PeriodicInspectionsTests {
+class PeriodicInspectionServiceTests {
 
 	@Autowired
-	PeriodicInspections periodicInspections;
+	PeriodicInspectionService periodicInspectionService;
 
 	@Autowired
 	JdbcClient jdbcClient;
@@ -93,7 +93,7 @@ class PeriodicInspectionsTests {
 	}
 
 	List<PeriodicInspection> inspectionsIn2025() {
-		try (Stream<PeriodicInspection> inspections = periodicInspections.inYear(2025)) {
+		try (Stream<PeriodicInspection> inspections = periodicInspectionService.inYear(2025)) {
 			return inspections.toList();
 		}
 	}

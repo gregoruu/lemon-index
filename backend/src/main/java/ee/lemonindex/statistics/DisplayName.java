@@ -5,7 +5,7 @@ import java.util.Locale;
 class DisplayName {
 
 	static String of(String upper) {
-		String[] wordsAndSeparators = upper.split("(?<=[ -])|(?=[ -])");
+		String[] wordsAndSeparators = upper.split("(?<=[ +-])|(?=[ +-])");
 		StringBuilder displayName = new StringBuilder();
 		for (String part : wordsAndSeparators) {
 			String displayPart = displayWord(part);

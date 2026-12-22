@@ -8,40 +8,31 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.MappingIterator;
 
 @Service
-public class FaultImporter {
+public class FaultImportService {
 
-	private final JdbcClient jdbcClient;
+	private final FaultRepository faultRepository;
 
 	private final FaultFileReader fileReader;
 
-	FaultImporter(JdbcClient jdbcClient, FaultFileReader fileReader) {
-		this.jdbcClient = jdbcClient;
+	FaultImportService(FaultRepository faultRepository, FaultFileReader fileReader) {
+		this.faultRepository = faultRepository;
 		this.fileReader = fileReader;
 	}
 
 	@Transactional
 	public long importFile(Path file) {
-		lockAgainstOtherImports();
-		deleteAllFaults();
+		faultRepository.lockAgainstOtherImports();
+		faultRepository.deleteAll();
 		long rows = saveFaults(file);
 		checkRowsWereFound(file, rows);
-		updateTableStatistics();
+		faultRepository.updateTableStatistics();
 		return rows;
-	}
-
-	private void lockAgainstOtherImports() {
-		jdbcClient.sql("lock table fault in exclusive mode").update();
-	}
-
-	private void deleteAllFaults() {
-		jdbcClient.sql("delete from fault").update();
 	}
 
 	private long saveFaults(Path file) {
@@ -55,7 +46,7 @@ public class FaultImporter {
 				batch.add(fault);
 				rows++;
 				if (batch.size() == batchSize) {
-					insert(batch);
+					faultRepository.saveAll(batch);
 					batch.clear();
 				}
 			}
@@ -66,7 +57,7 @@ public class FaultImporter {
 		catch (IOException ex) {
 			throw new UncheckedIOException(ex);
 		}
-		insert(batch);
+		faultRepository.saveAll(batch);
 		return rows;
 	}
 
@@ -74,32 +65,6 @@ public class FaultImporter {
 		if (rows == 0) {
 			throw new IllegalArgumentException(file + " has no rows");
 		}
-	}
-
-	private void insert(List<Fault> faults) {
-		if (faults.isEmpty()) {
-			return;
-		}
-		JdbcClient.BatchSpec batch = jdbcClient.sql("""
-				insert into fault (id, parent_id, type, code, name)
-				values (:id, :parentId, :type, :code, :name)
-				""").batch();
-		for (Fault fault : faults) {
-			batch.entry(entry -> addParameters(entry, fault));
-		}
-		batch.update();
-	}
-
-	private void addParameters(JdbcClient.BatchEntry entry, Fault fault) {
-		entry.param("id", fault.id());
-		entry.param("parentId", fault.parentId());
-		entry.param("type", fault.type());
-		entry.param("code", fault.code());
-		entry.param("name", fault.name());
-	}
-
-	private void updateTableStatistics() {
-		jdbcClient.sql("analyze fault").update();
 	}
 
 }

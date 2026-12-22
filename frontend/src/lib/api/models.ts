@@ -7,6 +7,17 @@ export type OverallComparison = components["schemas"]["OverallComparison"];
 export type FaultGroup = components["schemas"]["FaultGroup"];
 export type FaultSubgroup = components["schemas"]["FaultSubgroup"];
 export type Generation = components["schemas"]["Generation"];
+export type ModelSummary = components["schemas"]["ModelSummary"];
+export type AgeBandRate = components["schemas"]["AgeBandRate"];
+
+export async function getModelList(): Promise<ModelSummary[]> {
+  const client = createApiClient();
+  const { data, response } = await client.GET("/api/models");
+  if (!data) {
+    throw new Error(`Reading the model list failed with status ${response.status}`);
+  }
+  return data;
+}
 
 export async function getModelFailureRates(
   makeSlug: string,

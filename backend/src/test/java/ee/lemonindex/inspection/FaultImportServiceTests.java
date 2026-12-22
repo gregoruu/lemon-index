@@ -20,7 +20,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-class FaultImporterTests {
+class FaultImportServiceTests {
 
 	static final String HEADER = "ID,NIMETUS,TYYP,RIKKE_LIIK,VANEM_ID,VO,OV,EOV,KUVAMISE_JARJEKORD,ALGUS,LOPP,KOOD,"
 			+ "KEHTIV_RIKE_ID";
@@ -29,7 +29,7 @@ class FaultImporterTests {
 			+ "2022-06-29 14:41:13,,5.3.4.3.,";
 
 	@Autowired
-	FaultImporter importer;
+	FaultImportService faultImportService;
 
 	@Autowired
 	JdbcClient jdbcClient;
@@ -44,7 +44,7 @@ class FaultImporterTests {
 
 	@Test
 	void importsEveryRow() {
-		long rows = importer.importFile(sampleFile());
+		long rows = faultImportService.importFile(sampleFile());
 
 		assertThat(rows).isEqualTo(19);
 		assertThat(countRows()).isEqualTo(19);
@@ -52,7 +52,7 @@ class FaultImporterTests {
 
 	@Test
 	void savesIdParentTypeCodeAndName() {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 
 		FaultRow ballJoint = row(100103882);
 		assertThat(ballJoint).isEqualTo(new FaultRow(100103882, "100103879", "NIMETUS", "5.3.4.3.",
@@ -61,7 +61,7 @@ class FaultImporterTests {
 
 	@Test
 	void savesAGroupWithoutParent() {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 
 		FaultRow brakes = row(100103527);
 		assertThat(brakes).isEqualTo(new FaultRow(100103527, null, "GRUPP", "1.", "PIDURISÜSTEEM"));
@@ -71,7 +71,7 @@ class FaultImporterTests {
 	void savesARowWithoutCode() throws IOException {
 		String rowWithoutCode = VALID_ROW.replace(",5.3.4.3.,", ",,");
 
-		importer.importFile(file(List.of(HEADER, rowWithoutCode)));
+		faultImportService.importFile(file(List.of(HEADER, rowWithoutCode)));
 
 		FaultRow withoutCode = row(100103882);
 		assertThat(withoutCode.code()).isNull();
@@ -79,16 +79,16 @@ class FaultImporterTests {
 
 	@Test
 	void reimportingReplacesAllRows() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 
-		importer.importFile(file(List.of(HEADER, VALID_ROW)));
+		faultImportService.importFile(file(List.of(HEADER, VALID_ROW)));
 
 		assertThat(countRows()).isEqualTo(1);
 	}
 
 	@Test
 	void rejectsAFileWithAWrongHeader() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 		String headerWithNameAndTypeSwapped = HEADER.replace("NIMETUS,TYYP", "TYYP,NIMETUS");
 		Path file = file(List.of(headerWithNameAndTypeSwapped, VALID_ROW));
 
@@ -97,7 +97,7 @@ class FaultImporterTests {
 
 	@Test
 	void rejectsAFileWithOnlyAHeader() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 		Path file = file(List.of(HEADER));
 
 		assertImportFailsAndChangesNothing(file, "has no rows");
@@ -105,7 +105,7 @@ class FaultImporterTests {
 
 	@Test
 	void rejectsARowWithoutId() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 		String rowWithoutId = VALID_ROW.replace("100103882,", ",");
 		Path file = file(List.of(HEADER, rowWithoutId));
 
@@ -114,7 +114,7 @@ class FaultImporterTests {
 
 	@Test
 	void rejectsARowWithoutName() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 		String rowWithoutName = VALID_ROW.replace("Kuulliigendis on lõtk.", "");
 		Path file = file(List.of(HEADER, rowWithoutName));
 
@@ -123,7 +123,7 @@ class FaultImporterTests {
 
 	@Test
 	void rejectsARowWithoutType() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 		String rowWithoutType = VALID_ROW.replace(",NIMETUS,", ",,");
 		Path file = file(List.of(HEADER, rowWithoutType));
 
@@ -132,7 +132,7 @@ class FaultImporterTests {
 
 	@Test
 	void rejectsAnInvalidId() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 		String rowWithInvalidId = VALID_ROW.replace("100103882,", "abc,");
 		Path file = file(List.of(HEADER, rowWithInvalidId));
 
@@ -141,7 +141,7 @@ class FaultImporterTests {
 
 	@Test
 	void rejectsTheSameIdTwice() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 		Path file = file(List.of(HEADER, VALID_ROW, VALID_ROW));
 
 		assertImportFailsAndChangesNothing(file, "fault_pkey");
@@ -149,7 +149,7 @@ class FaultImporterTests {
 
 	@Test
 	void rejectsARowWithTooManyValues() throws IOException {
-		importer.importFile(sampleFile());
+		faultImportService.importFile(sampleFile());
 		String rowWithExtraValue = VALID_ROW + ",X";
 		Path file = file(List.of(HEADER, VALID_ROW, rowWithExtraValue));
 
@@ -159,7 +159,7 @@ class FaultImporterTests {
 	void assertImportFailsAndChangesNothing(Path file, String... expectedMessageParts) {
 		List<FaultRow> rowsBefore = allRows();
 
-		assertThatThrownBy(() -> importer.importFile(file)).hasMessageContainingAll(expectedMessageParts);
+		assertThatThrownBy(() -> faultImportService.importFile(file)).hasMessageContainingAll(expectedMessageParts);
 		assertThat(allRows()).containsExactlyInAnyOrderElementsOf(rowsBefore);
 	}
 
