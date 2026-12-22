@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { SearchModel } from "@/lib/modelSearch";
+import type { HomeSearchModel } from "@/lib/homeSearch";
 import { ModelSearch } from "./ModelSearch";
 
 const push = vi.fn();
@@ -26,37 +26,53 @@ const ageBands = [
   { failureRate: 0.1, averageFailureRate: 0.12 },
 ];
 
-const qashqai: SearchModel = {
+const qashqai: HomeSearchModel = {
   make: "Nissan",
   model: "Qashqai",
   makeSlug: "nissan",
   modelSlug: "qashqai",
   inspectionResults: 20692,
   ageBands,
+  generations: [],
 };
 
-const qashqaiPlusTwo: SearchModel = {
+const qashqaiPlusTwo: HomeSearchModel = {
   make: "Nissan",
   model: "Qashqai+2",
   makeSlug: "nissan",
   modelSlug: "qashqai-2",
   inspectionResults: 1454,
   ageBands,
+  generations: [],
 };
 
-const passat: SearchModel = {
+const passat: HomeSearchModel = {
   make: "Volkswagen",
   model: "Passat",
   makeSlug: "volkswagen",
   modelSlug: "passat",
   inspectionResults: 135742,
   ageBands,
+  generations: [],
 };
 
-const models = [passat, qashqai, qashqaiPlusTwo];
+const threeSeries: HomeSearchModel = {
+  make: "BMW",
+  model: "3 Series",
+  makeSlug: "bmw",
+  modelSlug: "3-series",
+  inspectionResults: 60000,
+  ageBands,
+  generations: [
+    { code: "E90", slug: "e90", fromYear: 2005, toYear: 2011 },
+    { code: "G20", slug: "g20", fromYear: 2019 },
+  ],
+};
+
+const models = [passat, threeSeries, qashqai, qashqaiPlusTwo];
 
 function typeInto(text: string) {
-  const input = screen.getByRole("combobox", { name: "Search for a car model" });
+  const input = screen.getByRole("combobox", { name: "Search for a make, model or generation" });
   fireEvent.focus(input);
   fireEvent.change(input, { target: { value: text } });
   return input;
@@ -65,7 +81,7 @@ function typeInto(text: string) {
 test("shows no results before anything is typed", () => {
   render(<ModelSearch models={models} />);
 
-  const input = screen.getByRole("combobox", { name: "Search for a car model" });
+  const input = screen.getByRole("combobox", { name: "Search for a make, model or generation" });
   expect(input.getAttribute("aria-expanded")).toBe("false");
   expect(screen.queryByRole("listbox")).toBeNull();
 });
@@ -146,13 +162,14 @@ test("reopens the results on the first result with the down arrow", () => {
 });
 
 test("draws a single age band as a point", () => {
-  const audiEighty: SearchModel = {
+  const audiEighty: HomeSearchModel = {
     make: "Audi",
     model: "80",
     makeSlug: "audi",
     modelSlug: "80",
     inspectionResults: 18247,
     ageBands: [{ failureRate: 0.3, averageFailureRate: 0.25 }],
+    generations: [],
   };
   render(<ModelSearch models={[audiEighty]} />);
 
@@ -170,7 +187,7 @@ test("says when no model matches", () => {
   fireEvent.keyDown(input, { key: "Enter" });
 
   const message = screen.getByRole("status");
-  expect(message.textContent).toBe("No model with enough inspections matches “xyz”.");
+  expect(message.textContent).toBe("Nothing with enough inspections matches “xyz”.");
   expect(input.getAttribute("aria-expanded")).toBe("false");
   expect(push).not.toHaveBeenCalled();
 });
@@ -182,4 +199,36 @@ test("links each result to its model page", () => {
 
   const link = screen.getByRole("link", { name: /Passat/ });
   expect(link.getAttribute("href")).toBe("/models/volkswagen/passat");
+});
+
+test("lists a make with its number of models and opens the make page", () => {
+  render(<ModelSearch models={models} />);
+
+  const input = typeInto("nissan");
+  const [make] = screen.getAllByRole("option");
+  expect(make.textContent).toBe("Nissan2 models");
+  fireEvent.keyDown(input, { key: "Enter" });
+
+  expect(push).toHaveBeenCalledWith("/models/nissan");
+});
+
+test("lists a generation with its years and opens the generation page", () => {
+  render(<ModelSearch models={models} />);
+
+  const input = typeInto("e90");
+  const option = screen.getByRole("option");
+  expect(option.textContent).toBe("BMW 3 Series E902005–2011");
+  fireEvent.keyDown(input, { key: "Enter" });
+
+  expect(push).toHaveBeenCalledWith("/models/bmw/3-series/e90");
+});
+
+test("draws a chart only for models", () => {
+  render(<ModelSearch models={models} />);
+
+  typeInto("bmw");
+
+  const [make, model] = screen.getAllByRole("option");
+  expect(make.querySelector("svg")).toBeNull();
+  expect(model.querySelector("svg")).not.toBeNull();
 });

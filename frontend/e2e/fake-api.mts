@@ -1,5 +1,11 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { Generation, MakeModels, ModelFailureRates, ModelSummary } from "@/lib/api/models";
+import type {
+  Generation,
+  GenerationSummary,
+  MakeModels,
+  ModelFailureRates,
+  ModelSummary,
+} from "@/lib/api/models";
 
 const corollaVerso: ModelFailureRates = {
   make: "Toyota",
@@ -495,6 +501,23 @@ const outlanderFourthGenerationRates: ModelFailureRates = {
 };
 
 const qashqai: ModelFailureRates = { ...ladaNiva, make: "Nissan", model: "Qashqai" };
+const audiA4: ModelFailureRates = { ...corollaVerso, make: "Audi", model: "A4" };
+const cClass: ModelFailureRates = { ...corollaVerso, make: "Mercedes-Benz", model: "C-Class" };
+
+const [corollaFourteen, corollaSixteen] = corollaVerso.ageBands;
+const qashqaiPlusTwo: ModelFailureRates = {
+  ...corollaVerso,
+  make: "Nissan",
+  model: "Qashqai+2",
+  ageBands: [corollaFourteen],
+};
+const townAndCountry: ModelFailureRates = {
+  ...corollaVerso,
+  make: "Chrysler",
+  model: "Town & Country",
+  ageBands: [{ ...corollaSixteen, failureRate: 0.15 }],
+};
+const listedWithoutDetails: ModelFailureRates = { ...corollaVerso, make: "Volvo", model: "V70" };
 
 const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/mitsubishi/outlander", outlander],
@@ -502,6 +525,11 @@ const modelsByPath = new Map<string, ModelFailureRates>([
   ["/api/models/bmw/3-series", threeSeries],
   ["/api/models/bmw/3-series/e90", threeSeriesE90],
   ["/api/models/bmw/3-series/g20", threeSeriesG20],
+  ["/api/models/audi/a4", audiA4],
+  ["/api/models/mercedes-benz/c-class", cClass],
+  ["/api/models/nissan/qashqai-plus-2", qashqaiPlusTwo],
+  ["/api/models/chrysler/town-country", townAndCountry],
+  ["/api/models/volvo/v70", listedWithoutDetails],
   ["/api/models/lada/niva", ladaNiva],
   ["/api/models/nissan/qashqai", qashqai],
   ["/api/models/toyota/corolla-verso", corollaVerso],
@@ -547,6 +575,10 @@ const toyota: MakeModels = {
 
 const makesByPath = new Map<string, MakeModels>([["/api/makes/toyota", toyota]]);
 
+function generationSummaryOf({ code, slug, fromYear, toYear }: Generation): GenerationSummary {
+  return { code, slug, fromYear, toYear };
+}
+
 function summaryOf(path: string, failureRates: ModelFailureRates): ModelSummary {
   const [makeSlug, modelSlug] = path.replace("/api/models/", "").split("/");
   const inspectionResults = failureRates.ageBands.reduce((sum, ageBand) => sum + ageBand.vehicles, 0);
@@ -555,7 +587,16 @@ function summaryOf(path: string, failureRates: ModelFailureRates): ModelSummary 
     failureRate: ageBand.failureRate,
     averageFailureRate: ageBand.averageFailureRate,
   }));
-  return { make: failureRates.make, model: failureRates.model, makeSlug, modelSlug, inspectionResults, ageBands };
+  const generations = failureRates.generations.map(generationSummaryOf);
+  return {
+    make: failureRates.make,
+    model: failureRates.model,
+    makeSlug,
+    modelSlug,
+    inspectionResults,
+    ageBands,
+    generations,
+  };
 }
 
 function modelList(): ModelSummary[] {
@@ -574,7 +615,7 @@ function answer(request: IncomingMessage, response: ServerResponse) {
     return;
   }
   const found = modelsByPath.get(path) ?? makesByPath.get(path);
-  if (!found) {
+  if (!found || found === listedWithoutDetails) {
     response.writeHead(404);
     response.end();
     return;

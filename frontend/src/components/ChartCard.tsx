@@ -1,3 +1,4 @@
+import { ElevatedCard } from "@/components/ElevatedCard";
 import { FailureRateChart } from "@/components/FailureRateChart";
 import { GenerationTabs } from "@/components/GenerationTabs";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
@@ -16,7 +17,7 @@ export function ChartCard({ failureRates, makeSlug, modelSlug }: ChartCardProps)
   const hasAgeBands = ageBands.length > 0;
   const hasGenerations = generations.length > 0;
   return (
-    <section className="rounded-3xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.08)]">
+    <ElevatedCard>
       <div className="p-3 pb-2 sm:p-6 sm:pb-2">
         {hasAgeBands ? <FailureRateChart ageBands={ageBands} name={name} /> : <NoResults />}
       </div>
@@ -31,7 +32,7 @@ export function ChartCard({ failureRates, makeSlug, modelSlug }: ChartCardProps)
           {generation && <GenerationSource generation={generation} />}
         </div>
       )}
-    </section>
+    </ElevatedCard>
   );
 }
 

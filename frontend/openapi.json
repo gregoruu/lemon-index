@@ -290,6 +290,26 @@
         },
         "required" : [ "code", "fromYear", "slug", "source" ]
       },
+      "GenerationSummary" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "fromYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "toYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "fromYear", "slug" ]
+      },
       "MakeModel" : {
         "type" : "object",
         "properties" : {
@@ -385,6 +405,12 @@
               "$ref" : "#/components/schemas/AgeBandRate"
             }
           },
+          "generations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GenerationSummary"
+            }
+          },
           "inspectionResults" : {
             "type" : "integer",
             "format" : "int64"
@@ -402,7 +428,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "ageBands", "inspectionResults", "make", "makeSlug", "model", "modelSlug" ]
+        "required" : [ "ageBands", "generations", "inspectionResults", "make", "makeSlug", "model", "modelSlug" ]
       },
       "OverallComparison" : {
         "type" : "object",

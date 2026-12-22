@@ -2,13 +2,13 @@ import { connection } from "next/server";
 import { ModelSearch } from "@/components/ModelSearch";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { getModelList } from "@/lib/api/models";
-import { toSearchModels } from "@/lib/modelSearch";
+import { toHomeSearchModel } from "@/lib/homeSearch";
 import { strings } from "@/strings";
 
 export default async function Home() {
   await connection();
   const summaries = await getModelList();
-  const models = toSearchModels(summaries);
+  const models = summaries.map(toHomeSearchModel);
   return (
     <DotBackground className="-mx-4 overflow-visible px-4">
       <main className="flex min-h-[78svh] flex-col items-center justify-center pb-24">

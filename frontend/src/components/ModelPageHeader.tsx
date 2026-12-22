@@ -1,12 +1,15 @@
+import Link from "next/link";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { Fact } from "@/components/Fact";
 import { DotBackground } from "@/components/ui/DotBackground";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
+import { carKey, compareHref } from "@/lib/compare";
 import { formatCount } from "@/lib/format";
 import {
   firstRegistered,
   inspectionResults,
   inspectionYears,
+  makePath,
   nameOf,
   otherPageGenerations,
 } from "@/lib/modelPage";
@@ -15,22 +18,31 @@ import { strings } from "@/strings";
 type ModelPageHeaderProps = {
   failureRates: ModelFailureRates;
   makeSlug: string;
+  modelSlug: string;
 };
 
-export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps) {
+export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPageHeaderProps) {
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
   const hasMakePage = failureRates.ageBands.length > 0 || generation !== undefined;
-  const makeHref = hasMakePage ? `/models/${makeSlug}` : undefined;
+  const makeHref = hasMakePage ? makePath(makeSlug) : undefined;
   const otherPages = otherPageGenerations(failureRates);
   const results = inspectionResults(failureRates.ageBands);
   const resultsText = formatCount(results);
   const yearsText = inspectionYears(failureRates.years);
+  const canCompare = failureRates.ageBands.length > 0;
+  const compareAddress = compareHref([carKey({ makeSlug, modelSlug })]);
   const registeredText = firstRegistered(generation);
   return (
     <DotBackground className="-mx-4 px-4 pt-1">
       <header className="space-y-3">
-        <Breadcrumb make={make} makeHref={makeHref} />
+        <div className="flex flex-col justify-between gap-x-6 gap-y-2 sm:flex-row sm:items-baseline">
+          <Breadcrumb make={make} makeHref={makeHref} />
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            {makeHref && <Link href={makeHref}>{texts.allMakeModels(make)}</Link>}
+            {canCompare && <Link href={compareAddress}>{texts.compare}</Link>}
+          </div>
+        </div>
         <div className="grid">
           <h1 className="text-4xl font-semibold tracking-tight [grid-area:1/1]">
             <Title failureRates={failureRates} generation={generation} />

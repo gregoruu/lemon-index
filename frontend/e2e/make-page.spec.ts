@@ -44,6 +44,15 @@ test("opens a model and leads back to the make", async ({ page }) => {
   await expect(heading).toHaveText("Toyota");
 });
 
+test("opens all models of the make from a model page", async ({ page }) => {
+  await page.goto("/models/toyota/corolla-verso");
+
+  const allModels = page.getByRole("link", { name: "All Toyota models" });
+  await allModels.click();
+
+  await expect(page).toHaveURL("/models/toyota");
+});
+
 test("answers 404 for an unknown make", async ({ page }) => {
   const response = await page.goto("/models/unknown");
 

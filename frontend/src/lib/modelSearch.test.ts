@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { ModelSummary } from "@/lib/api/models";
-import { modelHref, searchModels, toSearchModels, type SearchModel } from "./modelSearch";
+import { modelHref, searchModels, toSearchModel, type SearchModel } from "./modelSearch";
 
 function model(make: string, name: string, makeSlug: string, modelSlug: string): SearchModel {
   return { make, model: name, makeSlug, modelSlug, inspectionResults: 1000, ageBands: [] };
@@ -90,9 +90,10 @@ test("rounds the rates for the browser", () => {
     modelSlug: "corolla",
     inspectionResults: 640,
     ageBands: [{ ageBand: "8-9", failureRate: 0.123456, averageFailureRate: 0.17149 }],
+    generations: [],
   };
 
-  const [corolla] = toSearchModels([summary]);
+  const corolla = toSearchModel(summary);
 
   expect(corolla.ageBands).toEqual([{ failureRate: 0.123, averageFailureRate: 0.171 }]);
   expect(corolla.inspectionResults).toBe(640);

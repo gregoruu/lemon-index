@@ -13,6 +13,7 @@ import ee.lemonindex.statistics.FailureRateService;
 import ee.lemonindex.statistics.FaultGroup;
 import ee.lemonindex.statistics.FaultSubgroup;
 import ee.lemonindex.statistics.Generation;
+import ee.lemonindex.statistics.GenerationSummary;
 import ee.lemonindex.statistics.ModelFailureRates;
 import ee.lemonindex.statistics.ModelListService;
 import ee.lemonindex.statistics.ModelSummary;
@@ -41,7 +42,10 @@ class ModelControllerTests {
 	void returnsTheModelList() {
 		AgeBandRate eightToNine = new AgeBandRate("8-9", 0.15, 0.17);
 		List<AgeBandRate> ageBands = List.of(eightToNine);
-		ModelSummary corolla = new ModelSummary("Toyota", "Corolla", "toyota", "corolla", 640, ageBands);
+		GenerationSummary e170 = new GenerationSummary("E170", "e170", 2013, 2018);
+		GenerationSummary e210 = new GenerationSummary("E210", "e210", 2019, null);
+		List<GenerationSummary> generations = List.of(e170, e210);
+		ModelSummary corolla = new ModelSummary("Toyota", "Corolla", "toyota", "corolla", 640, ageBands, generations);
 		List<ModelSummary> models = List.of(corolla);
 		given(modelListService.models()).willReturn(models);
 
@@ -58,6 +62,10 @@ class ModelControllerTests {
 				    "inspectionResults": 640,
 				    "ageBands": [
 				      { "ageBand": "8-9", "failureRate": 0.15, "averageFailureRate": 0.17 }
+				    ],
+				    "generations": [
+				      { "code": "E170", "slug": "e170", "fromYear": 2013, "toYear": 2018 },
+				      { "code": "E210", "slug": "e210", "fromYear": 2019 }
 				    ]
 				  }
 				]

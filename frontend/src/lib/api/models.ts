@@ -7,6 +7,7 @@ export type OverallComparison = components["schemas"]["OverallComparison"];
 export type FaultGroup = components["schemas"]["FaultGroup"];
 export type FaultSubgroup = components["schemas"]["FaultSubgroup"];
 export type Generation = components["schemas"]["Generation"];
+export type GenerationSummary = components["schemas"]["GenerationSummary"];
 export type ModelSummary = components["schemas"]["ModelSummary"];
 export type MakeModels = components["schemas"]["MakeModels"];
 export type MakeModel = components["schemas"]["MakeModel"];

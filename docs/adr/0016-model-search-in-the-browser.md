@@ -1,20 +1,19 @@
 # 16. Model search in the browser
 
 ## Context
-The home page needs a model search. About 600 model families have at least one
-age band to show, and the list only changes when a new year is imported.
+The home page needs a search for makes, models and generations. About 600 model
+families have an age band to show, and the list changes only with an import.
 
 ## Decision
-- `GET /api/models` returns every family with at least one age band, most
-  inspection results first, with its display names, slugs, inspection results and
-  the failure rate and average of each age band.
-- The home page reads the list on the server, rounds the rates to three decimals
-  and gives it to the search box, which filters it in the browser on every key.
+- `GET /api/models` returns every such family, most inspection results first, with
+  its names, slugs, results, generations and the rates of each age band.
+- The home page rounds the rates on the server and gives the list to the search
+  box, which filters it on every key. Makes are taken from the models.
 - The search ignores accents and capitals and matches the start of each word.
-  Whole-word matches come first, then model-name matches before make-only ones.
+- The order is makes, models with every word typed in full, generations with the
+  full code, then other models and generation codes that are only partly typed.
+- The comparison uses the same model search without makes and generations.
 
 ## Consequences
 - Typing makes no requests, and answers cannot arrive out of order.
-- Each home page view reads the whole list (about 25 KB gzipped).
-- A much longer list, for example every generation or engine, would need a search
-  endpoint instead.
+- Each home page view carries the whole list (about 30 KB gzipped).

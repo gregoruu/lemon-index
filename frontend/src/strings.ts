@@ -5,16 +5,18 @@ export const strings = {
   source: "Source: Estonian Transport Administration (Transpordiamet), CC BY 4.0",
   siteNavigation: {
     label: "Main",
+    compare: "Compare",
     methodology: "Methodology",
   },
   home: {
     description:
       "How often does your car fail the periodic inspection compared with the average car of the same age?",
-    searchLabel: "Search for a car model",
-    open: "Open the model",
-    results: "Models",
+    searchLabel: "Search for a make, model or generation",
+    open: "Open the result",
+    results: "Search results",
     inspectionResults: " inspection results",
-    noMatch: (query: string) => `No model with enough inspections matches “${query}”.`,
+    modelCount: (count: number) => (count === 1 ? "1 model" : `${count} models`),
+    noMatch: (query: string) => `Nothing with enough inspections matches “${query}”.`,
   },
   failureRateTable: {
     ageBand: "Age (years)",
@@ -172,6 +174,8 @@ export const strings = {
     allNumbers: "All numbers",
     noAgeBands:
       "No age group has at least 100 inspection results yet, so there are no results to show.",
+    compare: "Compare",
+    allMakeModels: (make: string) => `All ${make} models`,
     description: (name: string) =>
       `How often the ${name} fails its periodic inspection at each age, compared with the average car of the same age, and which faults it fails for.`,
     inspectionResults: "Inspection results",
@@ -181,6 +185,41 @@ export const strings = {
     fromYear: (year: number) => `from ${year}`,
     yearRange: (from: number, to: number) => `${from}–${to}`,
     openYearRange: (from: number) => `${from}–`,
+  },
+  compare: {
+    title: "Compare cars",
+    description: "How many cars fail the periodic inspection at each age.",
+    copyLink: "Copy link",
+    copied: "Copied",
+    copyFailed: "Could not copy the link.",
+    addCar: "Add a car",
+    examples: "For example",
+    modelPage: "Model page",
+    modelPageOf: (name: string) => `of the ${name}`,
+    remove: (name: string) => `Remove ${name}`,
+    interval: (lower: string, upper: string) => `${lower}–${upper}`,
+    chart: {
+      label: (names: string) => `Failure rate by car age: ${names}`,
+      emptyLabel: "Failure rate of every model by car age",
+      everyModel: "Every model",
+      averageCarNarrow: "Average",
+      interval: (interval: string) => `95% interval ${interval}`,
+      average: (averageRate: string) => `average ${averageRate}`,
+      tooFewResults: "Fewer than 100 inspection results",
+      announcedCar: (name: string, failureRate: string, interval: string, averageRate: string) =>
+        `${name}: ${failureRate} failed, 95% interval ${interval}, average car ${averageRate}.`,
+      announcedGap: (name: string) => `${name}: fewer than 100 inspection results.`,
+    },
+    table: {
+      caption: "Failed the inspection, with the 95% confidence interval as a range",
+      age: "Age",
+      average: "average",
+      averageNarrow: "avg.",
+      results: (results: string) => `, ${results} results`,
+      totalResults: (results: string) => `${results} results`,
+      noRate: "–",
+      noRateNote: "– fewer than 100 inspection results",
+    },
   },
   methodology: {
     title: "Methodology",

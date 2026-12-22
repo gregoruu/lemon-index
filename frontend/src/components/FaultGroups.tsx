@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
+import { ShareBar } from "@/components/ShareBar";
 import { type ExpandableItem, ExpandableCardList } from "@/components/ui/ExpandableCardList";
 import { TooltipCard } from "@/components/ui/TooltipCard";
 import type { FaultGroup, FaultSubgroup } from "@/lib/api/models";
 import {
-  barPosition,
   barScaleMaximum,
   confidenceIntervalText,
   faultGroupName,
@@ -65,7 +65,7 @@ export function FaultGroupDetail({ faultGroup, maximum }: { faultGroup: FaultGro
     <div className="space-y-4">
       <ShareNumbers entry={faultGroup} className="fault-group-share text-3xl" />
       <BarLegend />
-      <ShareBar entry={faultGroup} maximum={maximum} />
+      <ShareBar share={faultGroup.share} averageShare={faultGroup.averageShare} maximum={maximum} />
       {faultGroup.subgroups.length > 0 && (
         <div className="divide-y divide-black/5 border-t border-black/10">
           {faultGroup.subgroups.map((subgroup) => (
@@ -81,7 +81,7 @@ function GroupRow({ faultGroup, name, maximum }: { faultGroup: FaultGroup; name:
   return (
     <div className="fault-group-row grid grid-cols-[minmax(10rem,16rem)_1fr_8rem] items-center gap-4 py-2">
       <div className="fault-group-name font-medium">{name}</div>
-      <ShareBar entry={faultGroup} maximum={maximum} />
+      <ShareBar share={faultGroup.share} averageShare={faultGroup.averageShare} maximum={maximum} />
       <ShareNumbers entry={faultGroup} className="text-sm" />
     </div>
   );
@@ -95,7 +95,7 @@ function SubgroupRow({ subgroup, maximum }: { subgroup: FaultSubgroup; maximum: 
         <span>{name}</span>
         <ShareNumbers entry={subgroup} className="whitespace-nowrap" />
       </div>
-      <ShareBar entry={subgroup} maximum={maximum} />
+      <ShareBar share={subgroup.share} averageShare={subgroup.averageShare} maximum={maximum} />
     </div>
   );
 }
@@ -119,24 +119,6 @@ function ShareNumbers({ entry, className }: ShareNumbersProps) {
 
 function AverageText({ children }: { children: ReactNode }) {
   return <span className="text-sm font-normal text-ink-secondary">{children}</span>;
-}
-
-function ShareBar({ entry, maximum }: { entry: FaultGroup | FaultSubgroup; maximum: number }) {
-  const shareWidth = barPosition(entry.share, maximum);
-  const averageLeft = barPosition(entry.averageShare, maximum);
-  return (
-    <div aria-hidden="true" className="relative h-7">
-      <span className="absolute inset-y-0 left-0 w-px bg-chart-axis" />
-      <span
-        className="absolute top-1/2 left-0 h-3 -translate-y-1/2 rounded-r bg-chart-model"
-        style={{ width: shareWidth }}
-      />
-      <span
-        className="absolute top-0 h-full w-0.5 -translate-x-1/2 bg-chart-average"
-        style={{ left: averageLeft }}
-      />
-    </div>
-  );
 }
 
 function BarLegend() {

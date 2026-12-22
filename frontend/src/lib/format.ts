@@ -20,6 +20,10 @@ export function formatWholePercent(rate: number): string {
   return percentFormat.format(rate);
 }
 
+export function roundRate(rate: number): number {
+  return Math.round(rate * 1000) / 1000;
+}
+
 export function formatRatio(ratio: number): string {
   const ratioFormat = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,

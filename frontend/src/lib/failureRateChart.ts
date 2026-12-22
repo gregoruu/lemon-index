@@ -67,7 +67,12 @@ function tooltipTexts(ageBand: AgeBandFailureRate): TooltipTexts {
 }
 
 export function percentTicks(ageBands: AgeBandFailureRate[]): number[] {
-  const highestPercent = highestRate(ageBands) * 100;
+  const highest = highestRate(ageBands);
+  return ticksUpTo(highest);
+}
+
+export function ticksUpTo(highest: number): number[] {
+  const highestPercent = highest * 100;
   const step = tickStep(highestPercent);
   const stepCount = Math.ceil(highestPercent / step);
   const ticks: number[] = [];

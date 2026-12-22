@@ -14,14 +14,23 @@ export function SiteNavigation() {
         <NavigationLink href="/" className="text-lg font-semibold whitespace-nowrap tracking-tight text-ink sm:text-xl">
           {strings.title}
         </NavigationLink>
-        <NavigationLink
-          href="/methodology"
-          className="text-ink-secondary hover:text-ink aria-[current=page]:text-ink"
-        >
-          {texts.methodology}
-        </NavigationLink>
+        <div className="flex gap-4 sm:gap-6">
+          <PageLink href="/compare">{texts.compare}</PageLink>
+          <PageLink href="/methodology">{texts.methodology}</PageLink>
+        </div>
       </nav>
     </header>
+  );
+}
+
+function PageLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <NavigationLink
+      href={href}
+      className="text-ink-secondary hover:text-ink aria-[current=page]:text-ink"
+    >
+      {children}
+    </NavigationLink>
   );
 }
 

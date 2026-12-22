@@ -20,9 +20,13 @@ public class ModelListService {
 
 	private final ModelFamilies modelFamilies;
 
-	ModelListService(FailureCountRepository failureCountRepository, ModelFamilies modelFamilies) {
+	private final Generations generations;
+
+	ModelListService(FailureCountRepository failureCountRepository, ModelFamilies modelFamilies,
+			Generations generations) {
 		this.failureCountRepository = failureCountRepository;
 		this.modelFamilies = modelFamilies;
+		this.generations = generations;
 	}
 
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -119,7 +123,15 @@ public class ModelListService {
 		String model = modelFamilies.displayName(spelling.make(), spelling.family());
 		long inspectionResults = inspectionResults(ageBands);
 		List<AgeBandRate> rates = rates(ageBands);
-		return new ModelSummary(make, model, spelling.makeSlug(), spelling.familySlug(), inspectionResults, rates);
+		List<GenerationSummary> generationSummaries = generationSummaries(spelling);
+		return new ModelSummary(make, model, spelling.makeSlug(), spelling.familySlug(), inspectionResults, rates,
+				generationSummaries);
+	}
+
+	private List<GenerationSummary> generationSummaries(FamilySpelling spelling) {
+		String make = modelFamilies.canonicalMake(spelling.make());
+		List<Generation> familyGenerations = generations.of(make, spelling.family());
+		return familyGenerations.stream().map(GenerationSummary::of).toList();
 	}
 
 	private static long inspectionResults(List<AgeBandFailureRate> ageBands) {
