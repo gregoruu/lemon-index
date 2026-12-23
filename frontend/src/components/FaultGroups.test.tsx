@@ -1,10 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { createSubgroupLoader } from "@/hooks/useFaultSubgroups";
 import type { FaultGroup, FaultSubgroup } from "@/lib/api/models";
 import { FaultGroupDetail, FaultGroups, FaultGroupTooltip } from "./FaultGroups";
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 const parkingBrake: FaultSubgroup = {
@@ -35,7 +37,6 @@ const brakes: FaultGroup = {
   averageShare: 0.0393,
   lower: 0.0534,
   upper: 0.0647,
-  subgroups: [parkingBrake, brakePartsWithoutName],
 };
 
 const steering: FaultGroup = {
@@ -46,17 +47,6 @@ const steering: FaultGroup = {
   averageShare: 0.0104,
   lower: 0.0421,
   upper: 0.0521,
-  subgroups: [
-    {
-      code: "2.1",
-      vehiclesWithFault: 340,
-      vehicles: 7248,
-      share: 0.0469,
-      averageShare: 0.0101,
-      lower: 0.0421,
-      upper: 0.0521,
-    },
-  ],
 };
 
 const identification: FaultGroup = {
@@ -67,11 +57,10 @@ const identification: FaultGroup = {
   averageShare: 0.004,
   lower: 0,
   upper: 0.0005,
-  subgroups: [],
 };
 
 test("shows the heading and the legend", () => {
-  render(<FaultGroups faultGroups={[brakes]} />);
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
 
   const heading = screen.getByRole("heading", { level: 2 });
   expect(heading.textContent).toBe("Why cars fail");
@@ -82,7 +71,7 @@ test("shows the heading and the legend", () => {
 });
 
 test("shows the groups in API order", () => {
-  render(<FaultGroups faultGroups={[steering, identification, brakes]} />);
+  render(<FaultGroups faultGroups={[steering, identification, brakes]} car="toyota/rav4" />);
 
   const groupNames = document.querySelectorAll(".fault-group-name");
   const names = Array.from(groupNames).map((name) => name.textContent);
@@ -90,7 +79,7 @@ test("shows the groups in API order", () => {
 });
 
 test("shows the share of the model against the average car", () => {
-  render(<FaultGroups faultGroups={[brakes]} />);
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
 
   const row = document.querySelector(".fault-group-row");
   const rowText = row?.textContent;
@@ -98,7 +87,7 @@ test("shows the share of the model against the average car", () => {
 });
 
 test("shows every group as a row that opens a card", () => {
-  render(<FaultGroups faultGroups={[brakes, identification]} />);
+  render(<FaultGroups faultGroups={[brakes, identification]} car="toyota/rav4" />);
 
   const rows = screen.getAllByRole("button");
   const rowNames = rows.map((row) => row.querySelector(".fault-group-name")?.textContent);
@@ -120,25 +109,71 @@ test("describes a group in the tooltip", () => {
   ]);
 });
 
-test("shows the group and its subgroups in the card", () => {
-  const maximum = 0.07;
+function answerWith(...answers: Response[]) {
+  const fetchSubgroups = vi.fn<typeof fetch>();
+  for (const answer of answers) {
+    fetchSubgroups.mockResolvedValueOnce(answer);
+  }
+  vi.stubGlobal("fetch", fetchSubgroups);
+  return fetchSubgroups;
+}
 
-  render(<FaultGroupDetail faultGroup={brakes} maximum={maximum} />);
+function openBrakes() {
+  const row = document.querySelector(".fault-group-row");
+  fireEvent.click(row!);
+}
 
-  const subgroupRows = document.querySelectorAll(".fault-subgroup-row");
-  const subgroupTexts = Array.from(subgroupRows).map((row) => row.textContent);
-  const groupShare = document.querySelector(".fault-group-share")?.textContent;
-  expect(groupShare).toBe("5.9% vs 3.9%");
-  expect(subgroupTexts).toEqual(["Parking brake performance4.7% vs 2.5%", "1.990.0% vs 0.0%"]);
+test("loads nothing before a group is opened", () => {
+  const fetchSubgroups = answerWith();
+
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
+
+  expect(fetchSubgroups).not.toHaveBeenCalled();
 });
 
-test("shows only the group in the card when it has no subgroups", () => {
-  const maximum = 0.07;
+test("loads the subgroups of a group when it is opened", async () => {
+  const fetchSubgroups = answerWith(Response.json([parkingBrake, brakePartsWithoutName]));
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
 
-  render(<FaultGroupDetail faultGroup={identification} maximum={maximum} />);
+  openBrakes();
 
-  const subgroupRows = document.querySelectorAll(".fault-subgroup-row");
-  const groupShare = document.querySelector(".fault-group-share")?.textContent;
-  expect(groupShare).toBe("0.0% vs 0.4%");
-  expect(subgroupRows).toHaveLength(0);
+  expect(screen.getByRole("status").textContent).toBe("Loading the details");
+  await screen.findByText("Parking brake performance");
+  const rows = document.querySelectorAll(".fault-subgroup-row");
+  const texts = Array.from(rows, (row) => row.textContent);
+  expect(texts).toEqual(["Parking brake performance4.7% vs 2.5%", "1.990.0% vs 0.0%"]);
+  expect(document.querySelector(".fault-group-share")?.textContent).toBe("5.9% vs 3.9%");
+  expect(fetchSubgroups).toHaveBeenCalledWith("/fault-subgroups?car=toyota%2Frav4&group=1");
+});
+
+test("loads the subgroups of a group only once", async () => {
+  const fetchSubgroups = answerWith(Response.json([parkingBrake]));
+  const load = createSubgroupLoader("toyota/rav4");
+
+  await load("1");
+  const again = await load("1");
+
+  expect(again).toEqual([parkingBrake]);
+  expect(fetchSubgroups).toHaveBeenCalledTimes(1);
+});
+
+test("offers to try again when loading fails", async () => {
+  answerWith(new Response(null, { status: 500 }), Response.json([parkingBrake]));
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
+  openBrakes();
+  const message = await screen.findByRole("alert");
+  expect(message.textContent).toContain("Could not load the details.");
+
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByText("Parking brake performance")).toBeTruthy();
+});
+
+test("loads nothing for a group without faults", () => {
+  const fetchSubgroups = answerWith();
+
+  render(<FaultGroupDetail faultGroup={identification} maximum={0.07} />);
+
+  expect(document.querySelector(".fault-group-share")?.textContent).toBe("0.0% vs 0.4%");
+  expect(fetchSubgroups).not.toHaveBeenCalled();
 });

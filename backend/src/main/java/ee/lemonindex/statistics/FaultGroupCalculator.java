@@ -26,14 +26,28 @@ class FaultGroupCalculator {
 
 	static List<FaultGroup> faultGroups(List<AgeBandFailureRate> ageBands, List<YearAgeCount> modelCounts,
 			List<YearAgeCount> allCounts, List<CodeAgeCount> modelFaultCounts, List<CodeAgeCount> allFaultCounts) {
+		FaultGroupCalculator calculator = calculator(ageBands, modelCounts, allCounts, modelFaultCounts,
+				allFaultCounts);
+		return calculator.groupsByShare();
+	}
+
+	static List<FaultSubgroup> topSubgroups(List<AgeBandFailureRate> ageBands, List<YearAgeCount> modelCounts,
+			List<YearAgeCount> allCounts, List<CodeAgeCount> modelSubgroupCounts,
+			List<CodeAgeCount> allSubgroupCounts) {
+		FaultGroupCalculator calculator = calculator(ageBands, modelCounts, allCounts, modelSubgroupCounts,
+				allSubgroupCounts);
+		return calculator.topSubgroups();
+	}
+
+	private static FaultGroupCalculator calculator(List<AgeBandFailureRate> ageBands, List<YearAgeCount> modelCounts,
+			List<YearAgeCount> allCounts, List<CodeAgeCount> modelFaultCounts, List<CodeAgeCount> allFaultCounts) {
 		Set<String> shownBands = shownBands(ageBands);
 		long vehicles = vehicles(ageBands);
 		Map<YearAge, Long> modelVehicles = vehiclesByYearAndAge(modelCounts);
 		Map<YearAge, Long> allVehicles = vehiclesByYearAndAge(allCounts);
 		Map<String, Long> observedByCode = observedByCode(modelFaultCounts, shownBands);
 		Map<String, Double> expectedByCode = expectedByCode(allFaultCounts, shownBands, modelVehicles, allVehicles);
-		FaultGroupCalculator calculator = new FaultGroupCalculator(vehicles, observedByCode, expectedByCode);
-		return calculator.groupsByShare();
+		return new FaultGroupCalculator(vehicles, observedByCode, expectedByCode);
 	}
 
 	private List<FaultGroup> groupsByShare() {
@@ -51,9 +65,8 @@ class FaultGroupCalculator {
 
 	private FaultGroup group(String code) {
 		CodeShare groupShare = shareOf(code);
-		List<FaultSubgroup> subgroups = topSubgroups(code);
 		return new FaultGroup(code, groupShare.vehiclesWithFault(), vehicles, groupShare.share(),
-				groupShare.averageShare(), groupShare.lower(), groupShare.upper(), subgroups);
+				groupShare.averageShare(), groupShare.lower(), groupShare.upper());
 	}
 
 	private FaultSubgroup subgroup(String code) {
@@ -62,14 +75,13 @@ class FaultGroupCalculator {
 				subgroupShare.averageShare(), subgroupShare.lower(), subgroupShare.upper());
 	}
 
-	private List<FaultSubgroup> topSubgroups(String group) {
+	private List<FaultSubgroup> topSubgroups() {
 		int maximumSubgroups = 5;
-		String subgroupPrefix = group + ".";
 		List<FaultSubgroup> subgroups = new ArrayList<>();
 		for (Map.Entry<String, Long> codeObserved : observedByCode.entrySet()) {
 			String code = codeObserved.getKey();
 			long observed = codeObserved.getValue();
-			if (code.startsWith(subgroupPrefix) && observed > 0) {
+			if (observed > 0) {
 				FaultSubgroup subgroup = subgroup(code);
 				subgroups.add(subgroup);
 			}

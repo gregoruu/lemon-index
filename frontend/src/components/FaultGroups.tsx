@@ -1,29 +1,41 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState } from "react";
+import { FaultSubgroups } from "@/components/FaultSubgroups";
 import { ShareBar } from "@/components/ShareBar";
+import { ShareNumbers } from "@/components/ShareNumbers";
 import { type ExpandableItem, ExpandableCardList } from "@/components/ui/ExpandableCardList";
 import { TooltipCard } from "@/components/ui/TooltipCard";
-import type { FaultGroup, FaultSubgroup } from "@/lib/api/models";
+import { createSubgroupLoader, SubgroupLoaderContext } from "@/hooks/useFaultSubgroups";
+import type { FaultGroup } from "@/lib/api/models";
 import {
   barScaleMaximum,
   confidenceIntervalText,
   faultGroupName,
-  faultSubgroupName,
 } from "@/lib/faultGroups";
 import { formatCount, formatPercent } from "@/lib/format";
 import { strings } from "@/strings";
 
-export function FaultGroups({ faultGroups }: { faultGroups: FaultGroup[] }) {
+type FaultGroupsProps = {
+  faultGroups: FaultGroup[];
+  car: string;
+};
+
+export function FaultGroups({ faultGroups, car }: FaultGroupsProps) {
+  const [loadSubgroups] = useState(() => createSubgroupLoader(car));
   const maximum = barScaleMaximum(faultGroups);
   const items = faultGroups.map((faultGroup) => expandableItem(faultGroup, maximum));
   return (
     <section className="space-y-4 pt-6">
       <h2 className="text-2xl font-semibold">{strings.faultGroups.heading}</h2>
       <BarLegend />
-      <ExpandableCardList
-        items={items}
-        closeLabel={strings.faultGroups.close}
-        className="-mx-3 divide-y divide-black/5"
-      />
+      <SubgroupLoaderContext value={loadSubgroups}>
+        <ExpandableCardList
+          items={items}
+          closeLabel={strings.faultGroups.close}
+          className="-mx-3 divide-y divide-black/5"
+        />
+      </SubgroupLoaderContext>
     </section>
   );
 }
@@ -66,12 +78,8 @@ export function FaultGroupDetail({ faultGroup, maximum }: { faultGroup: FaultGro
       <ShareNumbers entry={faultGroup} className="fault-group-share text-3xl" />
       <BarLegend />
       <ShareBar share={faultGroup.share} averageShare={faultGroup.averageShare} maximum={maximum} />
-      {faultGroup.subgroups.length > 0 && (
-        <div className="divide-y divide-black/5 border-t border-black/10">
-          {faultGroup.subgroups.map((subgroup) => (
-            <SubgroupRow key={subgroup.code} subgroup={subgroup} maximum={maximum} />
-          ))}
-        </div>
+      {faultGroup.vehiclesWithFault > 0 && (
+        <FaultSubgroups groupCode={faultGroup.code} maximum={maximum} />
       )}
     </div>
   );
@@ -90,40 +98,6 @@ function GroupRow({ faultGroup, name, maximum }: { faultGroup: FaultGroup; name:
       <ShareNumbers entry={faultGroup} className="text-sm" />
     </div>
   );
-}
-
-function SubgroupRow({ subgroup, maximum }: { subgroup: FaultSubgroup; maximum: number }) {
-  const name = faultSubgroupName(subgroup.code);
-  return (
-    <div className="fault-subgroup-row pt-3 pb-1">
-      <div className="flex items-baseline justify-between gap-4 text-sm">
-        <span>{name}</span>
-        <ShareNumbers entry={subgroup} className="whitespace-nowrap" />
-      </div>
-      <ShareBar share={subgroup.share} averageShare={subgroup.averageShare} maximum={maximum} />
-    </div>
-  );
-}
-
-type ShareNumbersProps = {
-  entry: FaultGroup | FaultSubgroup;
-  className: string;
-};
-
-function ShareNumbers({ entry, className }: ShareNumbersProps) {
-  const share = formatPercent(entry.share);
-  const averageShare = formatPercent(entry.averageShare);
-  const versusAverage = strings.faultGroups.versus(averageShare);
-  return (
-    <div className={`tabular-nums ${className}`}>
-      <span className="font-semibold">{share}</span>{" "}
-      <AverageText>{versusAverage}</AverageText>
-    </div>
-  );
-}
-
-function AverageText({ children }: { children: ReactNode }) {
-  return <span className="text-sm font-normal text-ink-secondary">{children}</span>;
 }
 
 function BarLegend() {

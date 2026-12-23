@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/models/{makeSlug}/{modelSlug}/faults/{groupCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["faultSubgroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/models/{makeSlug}/{modelSlug}/{generationSlug}": {
         parameters: {
             query?: never;
@@ -60,6 +76,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["generation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/models/{makeSlug}/{modelSlug}/{generationSlug}/faults/{groupCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["generationFaultSubgroups"];
         put?: never;
         post?: never;
         delete?: never;
@@ -104,7 +136,6 @@ export interface components {
             lower: number;
             /** Format: double */
             share: number;
-            subgroups: components["schemas"]["FaultSubgroup"][];
             /** Format: double */
             upper: number;
             /** Format: int64 */
@@ -301,6 +332,37 @@ export interface operations {
             };
         };
     };
+    faultSubgroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                makeSlug: string;
+                modelSlug: string;
+                groupCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The most common fault subgroups of one fault group */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultSubgroup"][];
+                };
+            };
+            /** @description No inspections of this model in the pooled years */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     generation: {
         parameters: {
             query?: never;
@@ -321,6 +383,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelFailureRates"];
+                };
+            };
+            /** @description No inspections of this model or no such generation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    generationFaultSubgroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                makeSlug: string;
+                modelSlug: string;
+                generationSlug: string;
+                groupCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The most common fault subgroups of one fault group and generation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultSubgroup"][];
                 };
             };
             /** @description No inspections of this model or no such generation */

@@ -61,6 +61,47 @@ public class FailureRateService {
 		return Optional.of(failureRates);
 	}
 
+	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+	public Optional<List<FaultSubgroup>> faultSubgroupsOfModel(String makeSlug, String familySlug, String groupCode) {
+		List<Integer> years = failureCountRepository.latestFullYears();
+		if (years.isEmpty() || mostCommonSpelling(makeSlug, familySlug, years).isEmpty()) {
+			return Optional.empty();
+		}
+		List<FaultSubgroup> subgroups = faultSubgroups(makeSlug, familySlug, years, null, groupCode);
+		return Optional.of(subgroups);
+	}
+
+	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+	public Optional<List<FaultSubgroup>> faultSubgroupsOfGeneration(String makeSlug, String familySlug,
+			String generationSlug, String groupCode) {
+		List<Integer> years = failureCountRepository.latestFullYears();
+		if (years.isEmpty()) {
+			return Optional.empty();
+		}
+		Optional<Spelling> spelling = mostCommonSpelling(makeSlug, familySlug, years);
+		Optional<Generation> generation = spelling.flatMap(found -> generationOf(found, generationSlug));
+		return generation.map(found -> faultSubgroups(makeSlug, familySlug, years, found, groupCode));
+	}
+
+	private List<FaultSubgroup> faultSubgroups(String makeSlug, String familySlug, List<Integer> years,
+			Generation generation, String groupCode) {
+		FirstRegistrationYears pageYears = registrationYearsOf(generation);
+		List<YearAgeCount> modelCounts = failureCountRepository.countsByYearAndAge(makeSlug, familySlug, years);
+		List<YearAgeCount> pageCounts = countsOf(pageYears, modelCounts);
+		List<YearAgeCount> allCounts = failureCountRepository.allModelCountsByYearAndAge(years);
+		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(pageCounts, allCounts);
+		if (ageBands.isEmpty()) {
+			return List.of();
+		}
+		String subgroupCodes = groupCode + ".%";
+		List<CodeAgeCount> modelSubgroupCounts = faultCountRepository.countsByYearCodeAndAge(makeSlug, familySlug,
+				years, pageYears, subgroupCodes);
+		List<CodeAgeCount> allSubgroupCounts = faultCountRepository.allModelCountsByYearCodeAndAge(years,
+				subgroupCodes);
+		return FaultGroupCalculator.topSubgroups(ageBands, pageCounts, allCounts, modelSubgroupCounts,
+				allSubgroupCounts);
+	}
+
 	private Optional<Generation> generationOf(Spelling spelling, String generationSlug) {
 		List<Generation> familyGenerations = familyGenerations(spelling);
 		for (Generation generation : familyGenerations) {
@@ -121,9 +162,10 @@ public class FailureRateService {
 		if (ageBands.isEmpty()) {
 			return Optional.empty();
 		}
+		String oneDigitCodes = "_";
 		List<CodeAgeCount> modelFaultCounts = faultCountRepository.countsByYearCodeAndAge(makeSlug, familySlug,
-				years, registrationYears);
-		List<CodeAgeCount> allFaultCounts = faultCountRepository.allModelCountsByYearCodeAndAge(years);
+				years, registrationYears, oneDigitCodes);
+		List<CodeAgeCount> allFaultCounts = faultCountRepository.allModelCountsByYearCodeAndAge(years, oneDigitCodes);
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, modelCounts, allCounts,
 				modelFaultCounts, allFaultCounts);
 		return Optional.of(faultGroups);

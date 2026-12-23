@@ -83,6 +83,9 @@ export const strings = {
     inspectionResults: (vehiclesWithFault: string, vehicles: string) =>
       `${vehiclesWithFault} of ${vehicles} inspection results`,
     close: "Close",
+    loading: "Loading the details",
+    loadingFailed: "Could not load the details.",
+    tryAgain: "Try again",
     groupNames: {
       "0": "Identification",
       "1": "Brakes",

@@ -17,7 +17,6 @@ function faultGroup(code: string, share: number, averageShare: number): FaultGro
     averageShare,
     lower: share / 2,
     upper: share * 2,
-    subgroups: [],
   };
 }
 
@@ -81,7 +80,6 @@ test("gives the 95% confidence interval as text", () => {
     averageShare: 0.039,
     lower: 0.0534,
     upper: 0.0646,
-    subgroups: [],
   };
 
   const title = confidenceIntervalText(brakes);

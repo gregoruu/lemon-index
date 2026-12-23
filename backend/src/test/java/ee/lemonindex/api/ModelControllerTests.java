@@ -85,9 +85,7 @@ class ModelControllerTests {
 		RegistrationYearFailureRate total = new RegistrationYearFailureRate(2016, 2017, 700, 105, 0.15, 0.13, 0.17,
 				0.18, Comparison.BETTER);
 		OverallComparison overall = new OverallComparison(96, 108.8, 0.88, 0.71, 1.08, Comparison.ABOUT_AVERAGE);
-		FaultSubgroup parkingBrake = new FaultSubgroup("1.4", 30, 640, 0.047, 0.037, 0.031, 0.067);
-		List<FaultSubgroup> brakeSubgroups = List.of(parkingBrake);
-		FaultGroup brakes = new FaultGroup("1", 45, 640, 0.07, 0.058, 0.051, 0.094, brakeSubgroups);
+		FaultGroup brakes = new FaultGroup("1", 45, 640, 0.07, 0.058, 0.051, 0.094);
 		List<FaultGroup> faultGroups = List.of(brakes);
 		Generation e210 = new Generation("E210", "e210", 2019, null,
 				"https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)");
@@ -157,18 +155,7 @@ class ModelControllerTests {
 				      "share": 0.07,
 				      "averageShare": 0.058,
 				      "lower": 0.051,
-				      "upper": 0.094,
-				      "subgroups": [
-				        {
-				          "code": "1.4",
-				          "vehiclesWithFault": 30,
-				          "vehicles": 640,
-				          "share": 0.047,
-				          "averageShare": 0.037,
-				          "lower": 0.031,
-				          "upper": 0.067
-				        }
-				      ]
+				      "upper": 0.094
 				    }
 				  ],
 				  "generations": [
@@ -275,6 +262,63 @@ class ModelControllerTests {
 		given(failureRateService.forGeneration("bmw", "3-series", "e21")).willReturn(notFound);
 
 		MvcTestResult result = mvc.get().uri("/api/models/bmw/3-series/e21").exchange();
+
+		assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+	}
+
+	@Test
+	void returnsTheFaultSubgroupsOfAModel() {
+		FaultSubgroup parkingBrake = new FaultSubgroup("1.4", 30, 640, 0.047, 0.037, 0.031, 0.067);
+		List<FaultSubgroup> brakes = List.of(parkingBrake);
+		given(failureRateService.faultSubgroupsOfModel("toyota", "corolla", "1")).willReturn(Optional.of(brakes));
+
+		MvcTestResult result = mvc.get().uri("/api/models/toyota/corolla/faults/1").exchange();
+
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson().isStrictlyEqualTo("""
+				[
+				  {
+				    "code": "1.4",
+				    "vehiclesWithFault": 30,
+				    "vehicles": 640,
+				    "share": 0.047,
+				    "averageShare": 0.037,
+				    "lower": 0.031,
+				    "upper": 0.067
+				  }
+				]
+				""");
+	}
+
+	@Test
+	void returnsTheFaultSubgroupsOfAGeneration() {
+		FaultSubgroup parkingBrake = new FaultSubgroup("1.4", 30, 640, 0.047, 0.037, 0.031, 0.067);
+		List<FaultSubgroup> brakes = List.of(parkingBrake);
+		given(failureRateService.faultSubgroupsOfGeneration("bmw", "3-series", "e90", "1"))
+			.willReturn(Optional.of(brakes));
+
+		MvcTestResult result = mvc.get().uri("/api/models/bmw/3-series/e90/faults/1").exchange();
+
+		assertThat(result).hasStatusOk();
+		assertThat(result).bodyJson().extractingPath("$[0].code").isEqualTo("1.4");
+	}
+
+	@Test
+	void returnsNotFoundForTheFaultsOfAnUnknownModelOrGeneration() {
+		given(failureRateService.faultSubgroupsOfModel("toyota", "unknown", "1")).willReturn(Optional.empty());
+		given(failureRateService.faultSubgroupsOfGeneration("bmw", "3-series", "e21", "1"))
+			.willReturn(Optional.empty());
+
+		MvcTestResult unknownModel = mvc.get().uri("/api/models/toyota/unknown/faults/1").exchange();
+		MvcTestResult unknownGeneration = mvc.get().uri("/api/models/bmw/3-series/e21/faults/1").exchange();
+
+		assertThat(unknownModel).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(unknownGeneration).hasStatus(HttpStatus.NOT_FOUND);
+	}
+
+	@Test
+	void returnsNotFoundForAnUnknownFaultGroup() {
+		MvcTestResult result = mvc.get().uri("/api/models/toyota/corolla/faults/9").exchange();
 
 		assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
 	}

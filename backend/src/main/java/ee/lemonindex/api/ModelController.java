@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import ee.lemonindex.statistics.FailureRateService;
+import ee.lemonindex.statistics.FaultSubgroup;
 import ee.lemonindex.statistics.ModelFailureRates;
 import ee.lemonindex.statistics.ModelListService;
 import ee.lemonindex.statistics.ModelSummary;
@@ -55,6 +56,32 @@ class ModelController {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
 		return generationFailureRates.get();
+	}
+
+	@GetMapping("/api/models/{makeSlug}/{modelSlug}/faults/{groupCode:[0-8]}")
+	@ApiResponse(responseCode = "200", description = "The most common fault subgroups of one fault group")
+	@ApiResponse(responseCode = "404", description = "No inspections of this model in the pooled years", content = @Content)
+	List<FaultSubgroup> faultSubgroups(@PathVariable String makeSlug, @PathVariable String modelSlug,
+			@PathVariable String groupCode) {
+		Optional<List<FaultSubgroup>> subgroups = failureRateService.faultSubgroupsOfModel(makeSlug, modelSlug,
+				groupCode);
+		if (subgroups.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+		return subgroups.get();
+	}
+
+	@GetMapping("/api/models/{makeSlug}/{modelSlug}/{generationSlug}/faults/{groupCode:[0-8]}")
+	@ApiResponse(responseCode = "200", description = "The most common fault subgroups of one fault group and generation")
+	@ApiResponse(responseCode = "404", description = "No inspections of this model or no such generation", content = @Content)
+	List<FaultSubgroup> generationFaultSubgroups(@PathVariable String makeSlug, @PathVariable String modelSlug,
+			@PathVariable String generationSlug, @PathVariable String groupCode) {
+		Optional<List<FaultSubgroup>> subgroups = failureRateService.faultSubgroupsOfGeneration(makeSlug, modelSlug,
+				generationSlug, groupCode);
+		if (subgroups.isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+		}
+		return subgroups.get();
 	}
 
 }

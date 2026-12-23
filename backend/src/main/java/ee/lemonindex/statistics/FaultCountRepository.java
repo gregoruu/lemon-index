@@ -15,12 +15,13 @@ class FaultCountRepository {
 	}
 
 	List<CodeAgeCount> countsByYearCodeAndAge(String makeSlug, String familySlug, List<Integer> years,
-			FirstRegistrationYears registrationYears) {
+			FirstRegistrationYears registrationYears, String codePattern) {
 		return jdbcClient.sql("""
 				select inspection_year, code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
 				from fault_count
 				where make_slug = :makeSlug and family_slug = :familySlug and inspection_year in (:years)
 					and inspection_year - vehicle_age between :firstRegistrationYear and :lastRegistrationYear
+					and code like :codePattern
 				group by inspection_year, code, vehicle_age
 				""")
 			.param("makeSlug", makeSlug)
@@ -28,18 +29,20 @@ class FaultCountRepository {
 			.param("years", years)
 			.param("firstRegistrationYear", registrationYears.from())
 			.param("lastRegistrationYear", registrationYears.to())
+			.param("codePattern", codePattern)
 			.query(CodeAgeCount.class)
 			.list();
 	}
 
-	List<CodeAgeCount> allModelCountsByYearCodeAndAge(List<Integer> years) {
+	List<CodeAgeCount> allModelCountsByYearCodeAndAge(List<Integer> years, String codePattern) {
 		return jdbcClient.sql("""
 				select inspection_year, code, vehicle_age, sum(vehicles_with_fault) as vehicles_with_fault
 				from fault_count
-				where inspection_year in (:years)
+				where inspection_year in (:years) and code like :codePattern
 				group by inspection_year, code, vehicle_age
 				""")
 			.param("years", years)
+			.param("codePattern", codePattern)
 			.query(CodeAgeCount.class)
 			.list();
 	}

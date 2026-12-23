@@ -300,7 +300,50 @@ class FailureRateServiceTests {
 		assertThat(steering.vehiclesWithFault()).isEqualTo(10L);
 		assertThat(steering.share()).isCloseTo(0.1, within(1e-9));
 		assertThat(steering.averageShare()).isCloseTo(0.02, within(1e-9));
-		assertThat(steering.subgroups()).extracting(FaultSubgroup::code).containsExactly("2.1");
+	}
+
+	@Test
+	void givesTheSubgroupsOfOnlyTheAskedFaultGroup() {
+		insert("TOYOTA", "COROLLA", lastYear, 8, 100, 10);
+		insertFault("TOYOTA", "COROLLA", lastYear, 8, "2", 10);
+		insertFault("TOYOTA", "COROLLA", lastYear, 8, "2.1", 10);
+		insertFault("TOYOTA", "COROLLA", lastYear, 8, "1.4", 20);
+
+		List<FaultSubgroup> steering = failureRateService.faultSubgroupsOfModel("toyota", "corolla", "2")
+			.orElseThrow();
+
+		assertThat(steering).extracting(FaultSubgroup::code, FaultSubgroup::vehiclesWithFault)
+			.containsExactly(tuple("2.1", 10L));
+	}
+
+	@Test
+	void givesTheSubgroupsOfOnlyTheAskedGeneration() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2004, 400, 40);
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
+		insertFault("BMW", "3 SERIES", lastYear, lastYear - 2004, "1.4", 50);
+		insertFault("BMW", "3 SERIES", lastYear, lastYear - 2005, "1.4", 7);
+
+		List<FaultSubgroup> brakes = failureRateService.faultSubgroupsOfGeneration("bmw", "3-series", "e90", "1")
+			.orElseThrow();
+
+		assertThat(brakes).extracting(FaultSubgroup::code, FaultSubgroup::vehiclesWithFault)
+			.containsExactly(tuple("1.4", 7L));
+	}
+
+	@Test
+	void hasNoSubgroupsWhenNoBandIsShown() {
+		insert("BMW", "520D", lastYear, 10, 99, 9);
+		insertFault("BMW", "520D", lastYear, 10, "1.4", 3);
+
+		assertThat(failureRateService.faultSubgroupsOfModel("bmw", "5-series", "1")).hasValue(List.of());
+	}
+
+	@Test
+	void findsNoSubgroupsOfAnUnknownModelOrGeneration() {
+		insert("BMW", "3 SERIES", lastYear, lastYear - 2005, 100, 10);
+
+		assertThat(failureRateService.faultSubgroupsOfModel("bmw", "unknown", "1")).isEmpty();
+		assertThat(failureRateService.faultSubgroupsOfGeneration("bmw", "3-series", "e21", "1")).isEmpty();
 	}
 
 	@Test

@@ -57,6 +57,31 @@ export async function getGenerationFailureRates(
   return foundOrNull(data, response);
 }
 
+type CarSlugs = {
+  makeSlug: string;
+  modelSlug: string;
+  generationSlug?: string;
+};
+
+export async function getFaultSubgroups(
+  { makeSlug, modelSlug, generationSlug }: CarSlugs,
+  groupCode: string,
+): Promise<FaultSubgroup[] | null> {
+  const client = createApiClient();
+  if (!generationSlug) {
+    const { data, response } = await client.GET(
+      "/api/models/{makeSlug}/{modelSlug}/faults/{groupCode}",
+      { params: { path: { makeSlug, modelSlug, groupCode } } },
+    );
+    return foundOrNull(data, response);
+  }
+  const { data, response } = await client.GET(
+    "/api/models/{makeSlug}/{modelSlug}/{generationSlug}/faults/{groupCode}",
+    { params: { path: { makeSlug, modelSlug, generationSlug, groupCode } } },
+  );
+  return foundOrNull(data, response);
+}
+
 function foundOrNull<Found>(data: Found | undefined, response: Response): Found | null {
   if (response.status === 404) {
     return null;
