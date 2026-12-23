@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { NavigationSearch } from "@/components/NavigationSearch";
+import { useSearchModels } from "@/hooks/useSearchModels";
 import { compareHrefFrom } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
@@ -10,13 +12,16 @@ import { strings } from "@/strings";
 export function SiteNavigation() {
   const texts = strings.siteNavigation;
   const pathname = usePathname();
+  const onHomePage = pathname === "/";
+  const searchModels = useSearchModels();
   return (
     <header>
-      <nav aria-label={texts.label} className="flex h-16 items-center justify-between text-sm sm:h-20 sm:text-base">
-        <NavigationLink href="/" className="text-lg font-semibold whitespace-nowrap tracking-tight text-ink sm:text-xl">
+      <nav aria-label={texts.label} className="relative z-60 flex h-16 items-center justify-between text-sm max-[359px]:text-[13px] sm:h-20 sm:text-base">
+        <NavigationLink href="/" className="text-lg font-semibold whitespace-nowrap tracking-tight text-ink max-[359px]:text-base sm:text-xl">
           {strings.title}
         </NavigationLink>
-        <div className="flex gap-4 sm:gap-6">
+        <div className="flex items-center gap-3 max-[359px]:gap-2 sm:gap-6">
+          {!onHomePage && <NavigationSearch key={pathname} searchModels={searchModels} />}
           <PageLink href={compareHrefFrom(pathname)}>{texts.compare}</PageLink>
           <PageLink href="/methodology">{texts.methodology}</PageLink>
         </div>

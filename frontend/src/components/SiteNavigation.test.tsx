@@ -68,3 +68,15 @@ test("opens an empty comparison from a make page", () => {
   const compare = screen.getByRole("link", { name: "Compare" });
   expect(compare.getAttribute("href")).toBe("/compare");
 });
+
+test("has a search on every page but the home page", () => {
+  vi.mocked(usePathname).mockReturnValue("/");
+  const { rerender } = render(<SiteNavigation />);
+  expect(screen.queryByRole("combobox")).toBeNull();
+
+  vi.mocked(usePathname).mockReturnValue("/methodology");
+  rerender(<SiteNavigation />);
+
+  const search = screen.getByRole("combobox", { name: "Search for a make, model or generation" });
+  expect(search).toBeTruthy();
+});
