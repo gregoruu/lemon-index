@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { CarMark } from "@/components/compare/CarMark";
+import { ShowMoreYears } from "@/components/ShowMoreYears";
 import { ElevatedCard } from "@/components/ElevatedCard";
 import {
   carName,
@@ -75,15 +76,7 @@ export function CompareTable({ placedCars }: { placedCars: PlacedCar[] }) {
           </tbody>
         </table>
       </div>
-      {hasMore && (
-        <button
-          type="button"
-          onClick={() => setAddedRows(addedRows + 10)}
-          className="mt-3 cursor-pointer rounded-full border border-neutral-200 px-4 py-2 text-sm font-medium outline-none hover:border-neutral-400 focus-visible:ring-2 focus-visible:ring-chart-model"
-        >
-          {texts.showMore}
-        </button>
-      )}
+      {hasMore && <ShowMoreYears onClick={() => setAddedRows(addedRows + 10)} />}
       {hasGaps && <p className="pt-3 text-xs text-ink-secondary">{texts.noRateNote}</p>}
     </ElevatedCard>
   );

@@ -364,3 +364,13 @@ async function smallestDistanceBetweenYearLabels(page: Page): Promise<number> {
   const distances = leftToRight.slice(1).map((box, index) => box.left - leftToRight[index].right);
   return Math.min(...distances);
 }
+
+test("shows more years in the table with the button", async ({ page }) => {
+  await page.goto("/models/volvo/v40");
+
+  const rows = page.getByRole("rowheader");
+  await expect(rows).toHaveCount(10);
+  await page.getByRole("button", { name: "Show more years" }).click();
+
+  await expect(rows).toHaveCount(20);
+});

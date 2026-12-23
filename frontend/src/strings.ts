@@ -187,6 +187,7 @@ export const strings = {
   modelPage: {
     reliability: "reliability",
     allNumbers: "All numbers",
+    showMoreYears: "Show more years",
     allMakeModels: (make: string) => `All ${make} models`,
     description: (name: string) =>
       `How often the ${name} fails its periodic inspection, compared with the average car first registered in the same year.`,
@@ -224,7 +225,6 @@ export const strings = {
     table: {
       caption: "Failed the inspection, with the 95% confidence interval as a range. The average car was first registered in the same years.",
       firstRegistered: "Year",
-      showMore: "Show more years",
       average: "average car",
       averageNarrow: "avg. car",
       results: (results: string) => `, ${results} results`,
