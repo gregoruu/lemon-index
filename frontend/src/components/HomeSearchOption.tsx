@@ -17,13 +17,18 @@ import { strings } from "@/strings";
 type HomeSearchOptionProps = {
   result: HomeSearchResult;
   highest: number;
+  onOpen: () => void;
 };
 
-export function HomeSearchOption({ result, highest }: HomeSearchOptionProps) {
+export function HomeSearchOption({ result, highest, onOpen }: HomeSearchOptionProps) {
   const href = resultHref(result);
   return (
     <Link
       href={href}
+      onNavigate={(event) => {
+        event.preventDefault();
+        onOpen();
+      }}
       prefetch={false}
       tabIndex={-1}
       className="flex min-h-12 items-center gap-4 px-4 py-2.5 no-underline"
@@ -33,7 +38,7 @@ export function HomeSearchOption({ result, highest }: HomeSearchOptionProps) {
   );
 }
 
-function OptionContent({ result, highest }: HomeSearchOptionProps) {
+function OptionContent({ result, highest }: Omit<HomeSearchOptionProps, "onOpen">) {
   switch (result.kind) {
     case "make":
       return <MakeContent result={result} />;

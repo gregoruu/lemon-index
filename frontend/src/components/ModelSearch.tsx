@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { HomeSearchOption } from "@/components/HomeSearchOption";
+import { OpenButton } from "@/components/OpenButton";
 import { SearchPlaceholder } from "@/components/SearchPlaceholder";
 import { SearchResults } from "@/components/SearchResults";
 import { useSearchList } from "@/hooks/useSearchList";
@@ -16,6 +18,7 @@ import { strings } from "@/strings";
 
 export function ModelSearch({ models }: { models: HomeSearchModel[] }) {
   const router = useRouter();
+  const [opening, startOpening] = useTransition();
   const search = useSearchList({ find: (query) => searchHome(models, query, 8), onPick: openResult });
   const { inputRef, inputProps, query, results, activeResult, pickActive } = search;
   const modelsShown = results.flatMap((result) => (result.kind === "model" ? [result.model] : []));
@@ -25,7 +28,7 @@ export function ModelSearch({ models }: { models: HomeSearchModel[] }) {
 
   function openResult(result: HomeSearchResult) {
     const href = resultHref(result);
-    router.push(href);
+    startOpening(() => router.push(href));
   }
 
   return (
@@ -39,42 +42,19 @@ export function ModelSearch({ models }: { models: HomeSearchModel[] }) {
           className="relative z-10 h-full w-full rounded-full border-none bg-transparent pr-16 pl-6 text-lg text-ink outline-none"
         />
         {showPlaceholder && <SearchPlaceholder names={placeholderNames} />}
-        <button
-          type="button"
-          aria-label={strings.home.open}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={pickActive}
-          disabled={!activeResult}
-          className="absolute top-1/2 right-2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-neutral-900 text-white transition disabled:bg-neutral-200"
-        >
-          <ArrowIcon />
-        </button>
+        <OpenButton disabled={!activeResult} opening={opening} onOpen={pickActive} />
       </div>
       <SearchResults
         search={search}
         resultKey={resultHref}
-        renderOption={(result) => <HomeSearchOption result={result} highest={highest} />}
+        renderOption={(result) => (
+          <HomeSearchOption
+            result={result}
+            highest={highest}
+            onOpen={() => openResult(result)}
+          />
+        )}
       />
     </div>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-      <path d="m13 18 6-6" />
-      <path d="m13 6 6 6" />
-    </svg>
   );
 }

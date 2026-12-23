@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { ResultName } from "@/components/ResultName";
 import { SearchIcon } from "@/components/SearchIcon";
 import { SearchResults } from "@/components/SearchResults";
+import { Spinner } from "@/components/Spinner";
 import { useSearchList } from "@/hooks/useSearchList";
 import type { SearchModels } from "@/hooks/useSearchModels";
 import { resultHref, searchHome, type HomeSearchResult, type SearchableModel } from "@/lib/homeSearch";
@@ -19,6 +20,7 @@ type Result = HomeSearchResult<SearchableModel>;
 export function NavigationSearch({ searchModels }: { searchModels: SearchModels }) {
   const texts = strings.siteNavigation;
   const router = useRouter();
+  const [opening, startOpening] = useTransition();
   const { models, failed, load } = searchModels;
   const [openOnPhone, setOpenOnPhone] = useState(false);
   const search = useSearchList<Result>({
@@ -30,7 +32,7 @@ export function NavigationSearch({ searchModels }: { searchModels: SearchModels 
   const shownSearch = { ...search, noMatchShown: search.noMatchShown && !loading };
 
   function openResult(result: Result) {
-    router.push(resultHref(result));
+    startOpening(() => router.push(resultHref(result)));
     inputRef.current?.blur();
   }
 
@@ -55,7 +57,11 @@ export function NavigationSearch({ searchModels }: { searchModels: SearchModels 
           openOnPhone ? "max-sm:absolute max-sm:inset-x-0 max-sm:z-10" : "max-sm:hidden",
         )}
       >
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-neutral-400" />
+        {opening ? (
+          <Spinner className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink" />
+        ) : (
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-neutral-400" />
+        )}
         <input
           maxLength={100}
           ref={inputRef}
@@ -76,19 +82,24 @@ export function NavigationSearch({ searchModels }: { searchModels: SearchModels 
           search={shownSearch}
           resultKey={resultHref}
           noMatchText={failed ? texts.searchFailed : undefined}
-          onOptionClick={() => inputRef.current?.blur()}
           className="z-60 sm:left-auto sm:w-80"
-          renderOption={(result) => <NavigationOption result={result} />}
+          renderOption={(result) => (
+            <NavigationOption result={result} onOpen={() => openResult(result)} />
+          )}
         />
       </div>
     </>
   );
 }
 
-function NavigationOption({ result }: { result: Result }) {
+function NavigationOption({ result, onOpen }: { result: Result; onOpen: () => void }) {
   return (
     <Link
       href={resultHref(result)}
+      onNavigate={(event) => {
+        event.preventDefault();
+        onOpen();
+      }}
       prefetch={false}
       tabIndex={-1}
       className="flex min-h-11 items-center gap-4 px-3 py-2 no-underline"

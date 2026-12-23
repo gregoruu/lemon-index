@@ -25,6 +25,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 0.25s ease-out;
+  }
+
   .ratio-dot {
     animation: ratio-dot 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
@@ -41,6 +45,12 @@
 }
 
 @keyframes ratio-interval {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-enter {
   from {
     opacity: 0;
   }
