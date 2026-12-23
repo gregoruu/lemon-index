@@ -373,4 +373,9 @@ test("shows more years in the table with the button", async ({ page }) => {
   await page.getByRole("button", { name: "Show more years" }).click();
 
   await expect(rows).toHaveCount(20);
+  const showLess = page.getByRole("button", { name: "Show less" });
+  await showLess.click();
+
+  await expect(rows).toHaveCount(10);
+  await expect(page.getByRole("button", { name: "Show more years" })).toBeInViewport();
 });

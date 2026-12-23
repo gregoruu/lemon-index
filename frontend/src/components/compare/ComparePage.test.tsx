@@ -17,6 +17,7 @@ class ResizeObserverThatNeverFires {
 }
 
 beforeEach(() => {
+  Element.prototype.scrollIntoView = () => {};
   push.mockClear();
   vi.stubGlobal("ResizeObserver", ResizeObserverThatNeverFires);
   vi.stubGlobal("matchMedia", () => ({
@@ -235,6 +236,9 @@ test("shows more years of the numbers ten at a time", () => {
   fireEvent.click(showMore);
   expect(screen.getAllByRole("rowheader")).toHaveLength(25);
   expect(screen.queryByRole("button", { name: "Show more years" })).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Show less" }));
+  expect(screen.getAllByRole("rowheader")).toHaveLength(10);
 });
 
 test("links each car to its model page", () => {

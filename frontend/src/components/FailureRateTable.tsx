@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ShowMoreYears } from "@/components/ShowMoreYears";
+import { YearsShownButtons } from "@/components/YearsShownButtons";
 import { intervalText } from "@/lib/failureRateChart";
 import { formatCount, formatPercent } from "@/lib/format";
 import type { YearSpan } from "@/lib/registrationYears";
@@ -9,9 +9,9 @@ import { strings } from "@/strings";
 
 export function FailureRateTable({ spans }: { spans: YearSpan[] }) {
   const headers = strings.failureRateTable;
-  const [rowCount, setRowCount] = useState(10);
+  const firstRowCount = 10;
+  const [rowCount, setRowCount] = useState(firstRowCount);
   const shownSpans = spans.toReversed().slice(0, rowCount);
-  const hasMore = rowCount < spans.length;
   return (
     <>
       <div className="overflow-x-auto">
@@ -33,7 +33,12 @@ export function FailureRateTable({ spans }: { spans: YearSpan[] }) {
           </tbody>
         </table>
       </div>
-      {hasMore && <ShowMoreYears onClick={() => setRowCount(rowCount + 10)} />}
+      <YearsShownButtons
+        hasMore={rowCount < spans.length}
+        hasExtra={rowCount > firstRowCount}
+        onShowMore={() => setRowCount(rowCount + 10)}
+        onShowLess={() => setRowCount(firstRowCount)}
+      />
     </>
   );
 }

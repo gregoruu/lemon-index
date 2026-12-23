@@ -1,8 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import type { RegistrationYearFailureRate } from "@/lib/api/models";
 import { yearSpans } from "@/lib/registrationYears";
 import { FailureRateTable } from "./FailureRateTable";
+
+beforeEach(() => {
+  Element.prototype.scrollIntoView = () => {};
+});
 
 afterEach(() => {
   cleanup();
@@ -88,7 +92,7 @@ test("names a year that is worse than the average car", () => {
   expect(comparison).toBeTruthy();
 });
 
-test("shows ten years first and ten more with the button", () => {
+test("shows ten years first, more with a button and less again", () => {
   const years = Array.from({ length: 15 }, (_, index) => 2007 + index);
   const rates = years.map((year) => ({ ...twentyOhFive, fromYear: year, toYear: year }));
   render(<FailureRateTable spans={yearSpans(rates, [])} />);
@@ -100,4 +104,9 @@ test("shows ten years first and ten more with the button", () => {
 
   expect(screen.getAllByRole("rowheader")).toHaveLength(15);
   expect(screen.queryByRole("button", { name: "Show more years" })).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Show less" }));
+
+  expect(screen.getAllByRole("rowheader")).toHaveLength(10);
+  expect(screen.queryByRole("button", { name: "Show less" })).toBeNull();
 });

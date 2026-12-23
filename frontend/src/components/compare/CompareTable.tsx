@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { CarMark } from "@/components/compare/CarMark";
-import { ShowMoreYears } from "@/components/ShowMoreYears";
+import { YearsShownButtons } from "@/components/YearsShownButtons";
 import { ElevatedCard } from "@/components/ElevatedCard";
 import {
   carName,
@@ -20,7 +20,6 @@ export function CompareTable({ placedCars }: { placedCars: PlacedCar[] }) {
   const allRows = yearsRows(placedCars);
   const rowCount = firstRowCount(placedCars, allRows) + addedRows;
   const rows = allRows.slice(0, rowCount);
-  const hasMore = rowCount < allRows.length;
   const hasGaps = rows.some((row) => row.cells.some((cell) => !cell.span));
   if (rows.length === 0) {
     return null;
@@ -76,7 +75,12 @@ export function CompareTable({ placedCars }: { placedCars: PlacedCar[] }) {
           </tbody>
         </table>
       </div>
-      {hasMore && <ShowMoreYears onClick={() => setAddedRows(addedRows + 10)} />}
+      <YearsShownButtons
+        hasMore={rowCount < allRows.length}
+        hasExtra={addedRows > 0}
+        onShowMore={() => setAddedRows(addedRows + 10)}
+        onShowLess={() => setAddedRows(0)}
+      />
       {hasGaps && <p className="pt-3 text-xs text-ink-secondary">{texts.noRateNote}</p>}
     </ElevatedCard>
   );

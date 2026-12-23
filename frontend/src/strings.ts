@@ -188,6 +188,7 @@ export const strings = {
     reliability: "reliability",
     allNumbers: "All numbers",
     showMoreYears: "Show more years",
+    showLess: "Show less",
     allMakeModels: (make: string) => `All ${make} models`,
     description: (name: string) =>
       `How often the ${name} fails its periodic inspection, compared with the average car first registered in the same year.`,
