@@ -7,7 +7,7 @@ import {
   slotsOf,
   type Car,
   type Slot,
-} from "@/lib/compare";
+} from "@/lib/compare/compare";
 
 export type FocusTarget = number | "search" | undefined;
 

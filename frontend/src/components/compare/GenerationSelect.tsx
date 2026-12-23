@@ -1,6 +1,6 @@
-import { carKey, type CarChoice, type CompareModel } from "@/lib/compare";
-import { generationYears } from "@/lib/modelPage";
-import { modelName } from "@/lib/modelSearch";
+import { carKey, type CarChoice, type CompareModel } from "@/lib/compare/compare";
+import { generationYears } from "@/lib/model/modelPage";
+import { modelName } from "@/lib/search/modelSearch";
 import { strings } from "@/strings";
 
 type GenerationSelectProps = {

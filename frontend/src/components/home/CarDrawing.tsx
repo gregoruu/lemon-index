@@ -1,4 +1,4 @@
-import type { CarBody } from "@/lib/inspectionLine";
+import type { CarBody } from "@/lib/home/inspectionLine";
 
 type Drawing = {
   shell: string;

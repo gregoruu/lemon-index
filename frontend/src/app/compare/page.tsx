@@ -15,8 +15,8 @@ import {
   toCar,
   type Car,
   type CarChoice,
-} from "@/lib/compare";
-import { toHomeSearchModel } from "@/lib/homeSearch";
+} from "@/lib/compare/compare";
+import { toHomeSearchModel } from "@/lib/search/homeSearch";
 import { strings } from "@/strings";
 
 type CompareRouteProps = PageProps<"/compare">;

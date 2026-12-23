@@ -1,4 +1,4 @@
-import { carColor, carMarkPath } from "@/lib/carMark";
+import { carColor, carMarkPath } from "@/lib/compare/carMark";
 
 export function CarMark({ slot, size = 16 }: { slot: number; size?: number }) {
   return (

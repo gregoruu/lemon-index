@@ -2,8 +2,8 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { CarDrawing } from "@/components/home/CarDrawing";
-import { carPose, carsInConvoy, failingPlaces, laneOf, type Road } from "@/lib/convoy";
-import type { LineCar } from "@/lib/inspectionLine";
+import { carPose, carsInConvoy, failingPlaces, laneOf, type Road } from "@/lib/home/convoy";
+import type { LineCar } from "@/lib/home/inspectionLine";
 
 type ConvoyProps = {
   convoy: number;

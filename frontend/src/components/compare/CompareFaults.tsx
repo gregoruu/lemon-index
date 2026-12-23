@@ -1,10 +1,10 @@
 import { CarMark } from "@/components/compare/CarMark";
-import { ElevatedCard } from "@/components/ElevatedCard";
-import { ShareBar } from "@/components/ShareBar";
-import { carColor } from "@/lib/carMark";
-import { carName, type PlacedCar } from "@/lib/compare";
-import { comparedFaultGroups, type ComparedCar } from "@/lib/compareFaults";
-import { barScaleMaximum, faultGroupName } from "@/lib/faultGroups";
+import { ElevatedCard } from "@/components/shared/ElevatedCard";
+import { ShareBar } from "@/components/shared/ShareBar";
+import { carColor } from "@/lib/compare/carMark";
+import { carName, type PlacedCar } from "@/lib/compare/compare";
+import { comparedFaultGroups, type ComparedCar } from "@/lib/compare/compareFaults";
+import { barScaleMaximum, faultGroupName } from "@/lib/model/faultGroups";
 import { formatPercent } from "@/lib/format";
 import { strings } from "@/strings";
 

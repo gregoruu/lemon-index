@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Car, CompareModel } from "@/lib/compare";
-import type { YearSpan } from "@/lib/registrationYears";
+import type { Car, CompareModel } from "@/lib/compare/compare";
+import type { YearSpan } from "@/lib/model/registrationYears";
 import { ComparePage } from "./ComparePage";
 
 const push = vi.fn();

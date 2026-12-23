@@ -17,7 +17,7 @@ import {
   type CompareModel,
   type PlacedCar,
   type Slot,
-} from "@/lib/compare";
+} from "@/lib/compare/compare";
 import { strings } from "@/strings";
 
 export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Car[] }) {

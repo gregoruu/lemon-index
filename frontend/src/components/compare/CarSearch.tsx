@@ -1,14 +1,14 @@
 "use client";
 
-import { ResultName } from "@/components/ResultName";
-import { ResultSparkline } from "@/components/ResultSparkline";
-import { SearchIcon } from "@/components/SearchIcon";
-import { SearchResults } from "@/components/SearchResults";
+import { ResultName } from "@/components/search/ResultName";
+import { ResultSparkline } from "@/components/search/ResultSparkline";
+import { SearchIcon } from "@/components/search/SearchIcon";
+import { SearchResults } from "@/components/search/SearchResults";
 import { useSearchList } from "@/hooks/useSearchList";
-import { carKey, type CompareModel } from "@/lib/compare";
-import { resultHref, searchCars, type CarResult } from "@/lib/homeSearch";
-import { generationYears } from "@/lib/modelPage";
-import { highestRate } from "@/lib/modelSearch";
+import { carKey, type CompareModel } from "@/lib/compare/compare";
+import { resultHref, searchCars, type CarResult } from "@/lib/search/homeSearch";
+import { generationYears } from "@/lib/model/modelPage";
+import { highestRate } from "@/lib/search/modelSearch";
 import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
 

@@ -2,11 +2,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { InspectionLine } from "@/components/home/InspectionLine";
 import { InspectionRoad } from "@/components/home/InspectionRoad";
-import { ModelSearch } from "@/components/ModelSearch";
+import { ModelSearch } from "@/components/search/ModelSearch";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { getModelFailureRates, getModelList } from "@/lib/api/models";
-import { toHomeSearchModel } from "@/lib/homeSearch";
-import { linePicks, toLineCar, type LineCar, type LinePick } from "@/lib/inspectionLine";
+import { toHomeSearchModel } from "@/lib/search/homeSearch";
+import { linePicks, toLineCar, type LineCar, type LinePick } from "@/lib/home/inspectionLine";
 import { strings } from "@/strings";
 
 export default async function Home() {

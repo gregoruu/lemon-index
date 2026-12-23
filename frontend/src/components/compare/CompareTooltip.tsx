@@ -1,9 +1,9 @@
 import type { TooltipContentProps } from "recharts";
 import { CarMark } from "@/components/compare/CarMark";
-import { carName, intervalText, spanAt, type PlacedCar } from "@/lib/compare";
-import { carsOfYear } from "@/lib/compareChart";
+import { carName, intervalText, spanAt, type PlacedCar } from "@/lib/compare/compare";
+import { carsOfYear } from "@/lib/compare/compareChart";
 import { formatPercent } from "@/lib/format";
-import type { YearSpan } from "@/lib/registrationYears";
+import type { YearSpan } from "@/lib/model/registrationYears";
 import { strings } from "@/strings";
 
 type CompareTooltipProps = Partial<Pick<TooltipContentProps, "active" | "label">> & {

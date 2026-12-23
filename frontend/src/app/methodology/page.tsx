@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ExampleTable } from "@/components/ExampleTable";
+import { ExampleTable } from "@/components/methodology/ExampleTable";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { strings } from "@/strings";
 
