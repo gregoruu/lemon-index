@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { CarMark } from "@/components/compare/CarMark";
 import { ElevatedCard } from "@/components/ElevatedCard";
@@ -97,12 +96,7 @@ function CarHeader({ placedCar }: { placedCar: PlacedCar }) {
     <th scope="col" className="py-2 pl-2 text-left text-xs font-semibold sm:text-sm">
       <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
         <CarMark slot={slot} size={14} />
-        <Link
-          href={`/models/${car.key}`}
-          className="min-w-0 break-words decoration-neutral-300 underline-offset-4 hover:decoration-ink"
-        >
-          {carName(car)}
-        </Link>
+        <span className="car-name min-w-0 break-words">{carName(car)}</span>
       </span>{" "}
       {results > 0 && (
         <span className="block pt-0.5 text-xs font-normal text-ink-secondary">

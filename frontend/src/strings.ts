@@ -187,7 +187,6 @@ export const strings = {
   modelPage: {
     reliability: "reliability",
     allNumbers: "All numbers",
-    compare: "Compare with another car",
     allMakeModels: (make: string) => `All ${make} models`,
     description: (name: string) =>
       `How often the ${name} fails its periodic inspection, compared with the average car first registered in the same year.`,

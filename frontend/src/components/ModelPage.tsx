@@ -19,7 +19,7 @@ export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps)
   const hasYears = spans.length > 0;
   return (
     <main className="space-y-6">
-      <ModelPageHeader failureRates={failureRates} makeSlug={makeSlug} modelSlug={modelSlug} />
+      <ModelPageHeader failureRates={failureRates} makeSlug={makeSlug} />
       <ChartCard failureRates={failureRates} makeSlug={makeSlug} modelSlug={modelSlug} />
       <div className="min-h-svh space-y-6">
         {faultGroups && (

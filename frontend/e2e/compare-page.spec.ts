@@ -82,8 +82,7 @@ test("shows the cars of a year when the chart is used with the keyboard", async 
 test("opens the comparison of a model from its page", async ({ page }) => {
   await page.goto("/models/toyota/corolla-verso");
 
-  const main = page.getByRole("main");
-  await main.getByRole("link", { name: "Compare with another car" }).click();
+  await page.getByRole("link", { name: "Compare" }).click();
 
   await expect(page).toHaveURL("/compare?cars=toyota/corolla-verso");
   const removeButton = page.getByRole("button", { name: "Remove Toyota Corolla Verso" });
@@ -310,7 +309,7 @@ test("opens a generation without results", async ({ page }) => {
 test("opens the comparison of a generation from its page and leads back", async ({ page }) => {
   await page.goto("/models/bmw/3-series/e90");
 
-  await page.getByRole("main").getByRole("link", { name: "Compare with another car" }).click();
+  await page.getByRole("link", { name: "Compare" }).click();
   await expect(page).toHaveURL("/compare?cars=bmw/3-series/e90");
   await page.getByRole("link", { name: "Model page of the BMW 3 Series E90" }).click();
 

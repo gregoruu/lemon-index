@@ -240,9 +240,9 @@ test("shows more years of the numbers ten at a time", () => {
 test("links each car to its model page", () => {
   render(<ComparePage models={models} cars={[passat]} />);
 
-  const tableLink = screen.getByRole("link", { name: "Volkswagen Passat" });
+  const links = screen.getAllByRole("link");
   const cardLink = screen.getByRole("link", { name: "Model page of the Volkswagen Passat" });
-  expect(tableLink.getAttribute("href")).toBe("/models/volkswagen/passat");
+  expect(links).toHaveLength(1);
   expect(cardLink.getAttribute("href")).toBe("/models/volkswagen/passat");
 });
 
@@ -441,7 +441,7 @@ test("switches a card to a generation and keeps its numbers, pin and focus meanw
 
   const card = screen.getByRole("button", { name: "BMW 3 Series E90" });
   expect(card.getAttribute("aria-pressed")).toBe("true");
-  const link = screen.getByRole("link", { name: "BMW 3 Series E90" });
+  const link = screen.getByRole("link", { name: "Model page of the BMW 3 Series E90" });
   expect(link.getAttribute("href")).toBe("/models/bmw/3-series/e90");
 });
 
@@ -467,7 +467,7 @@ function switchFirstCar(key: string) {
 
 function tableCars() {
   const headers = screen.getAllByRole("columnheader").slice(1);
-  return headers.map((header) => within(header).getByRole("link").textContent);
+  return headers.map((header) => header.querySelector(".car-name")?.textContent);
 }
 
 test("makes one navigation of quick switches", () => {

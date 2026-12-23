@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Fact } from "@/components/Fact";
 import { DotBackground } from "@/components/ui/DotBackground";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
-import { carKey, compareHref } from "@/lib/compare";
 import {
   firstRegistered,
   inspectionYears,
@@ -15,35 +14,27 @@ import { strings } from "@/strings";
 type ModelPageHeaderProps = {
   failureRates: ModelFailureRates;
   makeSlug: string;
-  modelSlug: string;
 };
 
-export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPageHeaderProps) {
+export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps) {
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
   const hasMakePage = failureRates.ageBands.length > 0 || generation !== undefined;
   const makeHref = hasMakePage ? makePath(makeSlug) : undefined;
   const otherPages = otherPageGenerations(failureRates);
   const yearsText = inspectionYears(failureRates.years);
-  const canCompare = failureRates.ageBands.length > 0;
-  const compareAddress = compareHref([carKey({ makeSlug, modelSlug }, generation)]);
   const registeredText = firstRegistered(generation);
   return (
     <DotBackground className="-mx-4 px-4 pt-1">
       <header className="space-y-3">
-        <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div className="h-6">
           {makeHref && (
-            <Link href={makeHref} className="flex items-center gap-2 no-underline hover:underline">
+            <Link
+              href={makeHref}
+              className="inline-flex items-center gap-2 no-underline hover:underline"
+            >
               <BackArrow />
               {texts.allMakeModels(make)}
-            </Link>
-          )}
-          {canCompare && (
-            <Link
-              href={compareAddress}
-              className="flex h-10 items-center rounded-full border border-neutral-200 bg-white px-5 text-sm font-medium no-underline transition hover:border-neutral-400 sm:ml-auto"
-            >
-              {texts.compare}
             </Link>
           )}
         </div>
