@@ -4,6 +4,7 @@ import { FailureRateTable } from "@/components/FailureRateTable";
 import { FaultGroups } from "@/components/FaultGroups";
 import { ModelPageHeader } from "@/components/ModelPageHeader";
 import type { ModelFailureRates } from "@/lib/api/models";
+import { carKey } from "@/lib/compare";
 import { yearSpans } from "@/lib/registrationYears";
 import { strings } from "@/strings";
 
@@ -14,7 +15,8 @@ type ModelPageProps = {
 };
 
 export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps) {
-  const { registrationYears, generations, faultGroups } = failureRates;
+  const { registrationYears, generations, generation, faultGroups } = failureRates;
+  const car = carKey({ makeSlug, modelSlug }, generation);
   const spans = yearSpans(registrationYears, generations);
   const hasYears = spans.length > 0;
   return (
@@ -24,7 +26,7 @@ export function ModelPage({ failureRates, makeSlug, modelSlug }: ModelPageProps)
       <div className="min-h-svh space-y-6">
         {faultGroups && (
           <Card>
-            <FaultGroups faultGroups={faultGroups} />
+            <FaultGroups key={car} faultGroups={faultGroups} car={car} />
           </Card>
         )}
         {hasYears && (

@@ -141,7 +141,6 @@ test("gives a car only the rounded numbers of the page", () => {
         averageShare: 0.091312,
         lower: 0.0697,
         upper: 0.088,
-        subgroups: [],
       },
     ],
   };

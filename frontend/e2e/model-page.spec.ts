@@ -379,3 +379,26 @@ test("shows more years in the table with the button", async ({ page }) => {
   await expect(rows).toHaveCount(10);
   await expect(page.getByRole("button", { name: "Show more years" })).toBeInViewport();
 });
+
+test("loads the details of a fault group only when it is opened", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/fault-subgroups")) {
+      requests.push(new URL(request.url()).search);
+    }
+  });
+  await page.goto("/models/bmw/3-series/e90");
+  const brakes = page.getByRole("button").filter({ hasText: "Brakes" });
+  await expect(brakes).toBeVisible();
+  expect(requests).toEqual([]);
+
+  await brakes.click();
+  const card = page.getByRole("dialog", { name: "Brakes" });
+  await expect(card.locator(".fault-subgroup-row")).toHaveCount(5);
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await brakes.click();
+  await expect(card.locator(".fault-subgroup-row")).toHaveCount(5);
+
+  expect(requests).toEqual(["?car=bmw%2F3-series%2Fe90&group=1"]);
+});

@@ -43,16 +43,13 @@ class FaultGroupCalculatorTests {
 		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
 				new YearAgeCount(2024, 8, 1000, 100), new YearAgeCount(2024, 12, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "1", 8, 5),
-				new CodeAgeCount(2024, "1.4", 8, 5));
+		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "1", 8, 5));
 
 		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, modelCounts, allCounts,
 				faultCounts, faultCounts);
 
 		FaultGroup brakes = group(faultGroups, "1");
-		FaultSubgroup parkingBrake = brakes.subgroups().getFirst();
 		assertThat(brakes.vehicles()).isEqualTo(300L);
-		assertThat(parkingBrake.vehicles()).isEqualTo(300L);
 	}
 
 	@Test
@@ -152,40 +149,23 @@ class FaultGroupCalculatorTests {
 	}
 
 	@Test
-	void putsEachSubgroupUnderItsGroup() {
-		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 10));
-		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
-		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "1", 8, 5), new CodeAgeCount(2024, "1.4", 8, 5),
-				new CodeAgeCount(2024, "4", 8, 3), new CodeAgeCount(2024, "4.1", 8, 3));
-
-		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, counts, counts,
-				faultCounts, faultCounts);
-
-		FaultGroup brakes = group(faultGroups, "1");
-		FaultGroup lights = group(faultGroups, "4");
-		assertThat(brakes.subgroups()).extracting(FaultSubgroup::code).containsExactly("1.4");
-		assertThat(lights.subgroups()).extracting(FaultSubgroup::code).containsExactly("4.1");
-	}
-
-	@Test
 	void givesTheSharesOfASubgroup() {
 		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 4, 200, 10),
 				new YearAgeCount(2024, 8, 100, 20));
 		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 4, 1000, 100),
 				new YearAgeCount(2024, 8, 1000, 300));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "1", 4, 10),
-				new CodeAgeCount(2024, "1.4", 4, 10), new CodeAgeCount(2024, "1", 8, 20),
+		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "1.4", 4, 10),
 				new CodeAgeCount(2024, "1.4", 8, 20));
-		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "1", 4, 100),
-				new CodeAgeCount(2024, "1.4", 4, 100), new CodeAgeCount(2024, "1", 8, 300),
+		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "1.4", 4, 100),
 				new CodeAgeCount(2024, "1.4", 8, 300));
 
-		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, modelCounts, allCounts,
+		List<FaultSubgroup> subgroups = FaultGroupCalculator.topSubgroups(ageBands, modelCounts, allCounts,
 				modelFaultCounts, allFaultCounts);
 
-		FaultSubgroup parkingBrake = group(faultGroups, "1").subgroups().getFirst();
+		FaultSubgroup parkingBrake = subgroups.getFirst();
 		double averageShare = 50.0 / 300;
+		assertThat(parkingBrake.vehicles()).isEqualTo(300L);
 		assertThat(parkingBrake.vehiclesWithFault()).isEqualTo(30L);
 		assertThat(parkingBrake.share()).isCloseTo(0.1, within(1e-9));
 		assertThat(parkingBrake.averageShare()).isCloseTo(averageShare, within(1e-9));
@@ -197,16 +177,14 @@ class FaultGroupCalculatorTests {
 	void givesAtMostFiveSubgroupsHighestShareFirst() {
 		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 10));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
-		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "4", 8, 30),
-				new CodeAgeCount(2024, "4.1", 8, 2), new CodeAgeCount(2024, "4.2", 8, 6),
+		List<CodeAgeCount> faultCounts = List.of(new CodeAgeCount(2024, "4.1", 8, 2), new CodeAgeCount(2024, "4.2", 8, 6),
 				new CodeAgeCount(2024, "4.3", 8, 1), new CodeAgeCount(2024, "4.4", 8, 5),
 				new CodeAgeCount(2024, "4.5", 8, 4), new CodeAgeCount(2024, "4.10", 8, 3));
 
-		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, counts, counts,
+		List<FaultSubgroup> subgroups = FaultGroupCalculator.topSubgroups(ageBands, counts, counts,
 				faultCounts, faultCounts);
 
-		FaultGroup lights = group(faultGroups, "4");
-		assertThat(lights.subgroups()).extracting(FaultSubgroup::code)
+		assertThat(subgroups).extracting(FaultSubgroup::code)
 			.containsExactly("4.2", "4.4", "4.5", "4.10", "4.1");
 	}
 
@@ -215,20 +193,17 @@ class FaultGroupCalculatorTests {
 		List<YearAgeCount> modelCounts = List.of(new YearAgeCount(2024, 8, 100, 10));
 		List<YearAgeCount> allCounts = List.of(new YearAgeCount(2024, 8, 1000, 100));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(modelCounts, allCounts);
-		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "5", 8, 4),
-				new CodeAgeCount(2024, "5.3", 8, 4));
-		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "5", 8, 90),
-				new CodeAgeCount(2024, "5.3", 8, 40), new CodeAgeCount(2024, "5.2", 8, 60));
+		List<CodeAgeCount> modelFaultCounts = List.of(new CodeAgeCount(2024, "5.3", 8, 4));
+		List<CodeAgeCount> allFaultCounts = List.of(new CodeAgeCount(2024, "5.3", 8, 40), new CodeAgeCount(2024, "5.2", 8, 60));
 
-		List<FaultGroup> faultGroups = FaultGroupCalculator.faultGroups(ageBands, modelCounts, allCounts,
+		List<FaultSubgroup> subgroups = FaultGroupCalculator.topSubgroups(ageBands, modelCounts, allCounts,
 				modelFaultCounts, allFaultCounts);
 
-		FaultGroup axles = group(faultGroups, "5");
-		assertThat(axles.subgroups()).extracting(FaultSubgroup::code).containsExactly("5.3");
+		assertThat(subgroups).extracting(FaultSubgroup::code).containsExactly("5.3");
 	}
 
 	@Test
-	void aGroupWithoutVehiclesHasNoSubgroups() {
+	void aGroupWithoutVehiclesHasNoShare() {
 		List<YearAgeCount> counts = List.of(new YearAgeCount(2024, 8, 100, 10));
 		List<AgeBandFailureRate> ageBands = FailureRateCalculator.ageBands(counts, counts);
 		List<CodeAgeCount> noFaults = List.of();
@@ -239,7 +214,6 @@ class FaultGroupCalculatorTests {
 		FaultGroup identification = group(faultGroups, "0");
 		assertThat(identification.vehiclesWithFault()).isZero();
 		assertThat(identification.share()).isZero();
-		assertThat(identification.subgroups()).isEmpty();
 	}
 
 	FaultGroup group(List<FaultGroup> faultGroups, String code) {
