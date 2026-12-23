@@ -22,8 +22,8 @@ export const strings = {
       failed: (failureRate: string) => `${failureRate} failed`,
       averageCar: (years: string, averageRate: string) =>
         `Average car first registered in ${years}: ${averageRate}`,
-      pause: "Pause",
-      play: "Play",
+      pause: "Pause the cars",
+      play: "Start the cars",
     },
     noMatch: (query: string) => `Nothing with enough inspections matches “${query}”.`,
   },
@@ -163,10 +163,6 @@ export const strings = {
   chartCard: {
     generationSource: "Generation years from Wikipedia",
   },
-  breadcrumb: {
-    label: "Breadcrumb",
-    models: "Models",
-  },
   makePage: {
     title: (make: string) => `${make} reliability`,
     description: (make: string) =>
@@ -191,7 +187,7 @@ export const strings = {
   modelPage: {
     reliability: "reliability",
     allNumbers: "All numbers",
-    compare: "Compare",
+    compare: "Compare with another car",
     allMakeModels: (make: string) => `All ${make} models`,
     description: (name: string) =>
       `How often the ${name} fails its periodic inspection, compared with the average car first registered in the same year.`,

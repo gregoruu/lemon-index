@@ -32,16 +32,6 @@ test("names the make and says what the page compares", () => {
   expect(description).toBeTruthy();
 });
 
-test("leads back to the models without linking the make to itself", () => {
-  render(<MakePageHeader makeModels={toyota} />);
-
-  const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
-  const links = screen.getAllByRole("link");
-  expect(breadcrumb.textContent).toBe("Models/Toyota");
-  expect(links).toHaveLength(1);
-  expect(links[0].getAttribute("href")).toBe("/");
-});
-
 test("gives the number of models and inspection results", () => {
   render(<MakePageHeader makeModels={toyota} />);
 

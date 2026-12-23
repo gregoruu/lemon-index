@@ -82,12 +82,12 @@ test("drives cars through the inspection and stops them with the button", async 
   const car = page.locator(".line-car").first();
   await expect(car).toBeAttached();
 
-  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Pause the cars" }).click();
   const stoppedAt = await car.getAttribute("style");
   await page.waitForTimeout(300);
   expect(await car.getAttribute("style")).toBe(stoppedAt);
 
-  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Start the cars" }).click();
   await expect(car).not.toHaveAttribute("style", stoppedAt ?? "");
 });
 
@@ -97,7 +97,7 @@ test("keeps the cars still for people who prefer less motion", async ({ page }) 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
-  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start the cars" })).toBeVisible();
   const car = page.locator(".line-car").first();
   await expect(car).toBeAttached();
   const place = await car.getAttribute("style");

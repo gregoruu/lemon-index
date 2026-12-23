@@ -51,15 +51,6 @@ function factValue(label: string) {
   return term.nextElementSibling?.textContent;
 }
 
-test("leads back to the models and the make", () => {
-  render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
-
-  const models = screen.getByRole("link", { name: "Models" });
-  expect(models.getAttribute("href")).toBe("/");
-  const make = screen.getByRole("link", { name: "BMW" });
-  expect(make.getAttribute("href")).toBe("/models/bmw");
-});
-
 test("names the model in the heading", () => {
   render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
@@ -136,21 +127,23 @@ test("does not link the make when the model has no results to show", () => {
 test("links to all models of the make", () => {
   render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
+  const links = screen.getAllByRole("link");
   const allModels = screen.getByRole("link", { name: "All BMW models" });
+  expect(links).toHaveLength(2);
   expect(allModels.getAttribute("href")).toBe("/models/bmw");
 });
 
 test("links to the comparison of the generation", () => {
   render(<ModelPageHeader failureRates={threeSeriesE90} makeSlug="bmw" modelSlug="3-series" />);
 
-  const compare = screen.getByRole("link", { name: "Compare" });
+  const compare = screen.getByRole("link", { name: "Compare with another car" });
   expect(compare.getAttribute("href")).toBe("/compare?cars=bmw/3-series/e90");
 });
 
 test("links to the comparison of the model", () => {
   render(<ModelPageHeader failureRates={threeSeries} makeSlug="bmw" modelSlug="3-series" />);
 
-  const compare = screen.getByRole("link", { name: "Compare" });
+  const compare = screen.getByRole("link", { name: "Compare with another car" });
   expect(compare.getAttribute("href")).toBe("/compare?cars=bmw/3-series");
 });
 
@@ -158,6 +151,6 @@ test("has no comparison link without age bands", () => {
   const withoutAgeBands: ModelFailureRates = { ...threeSeries, ageBands: [] };
   render(<ModelPageHeader failureRates={withoutAgeBands} makeSlug="bmw" modelSlug="3-series" />);
 
-  const compare = screen.queryByRole("link", { name: "Compare" });
+  const compare = screen.queryByRole("link", { name: "Compare with another car" });
   expect(compare).toBeNull();
 });

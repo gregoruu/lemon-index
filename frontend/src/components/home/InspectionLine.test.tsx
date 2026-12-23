@@ -55,9 +55,9 @@ test("sends twenty cars and marks two of them as failing", async () => {
 test("pauses and plays the cars", () => {
   render(<InspectionLine cars={[audi]} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-  expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Pause the cars" }));
+  expect(screen.getByRole("button", { name: "Start the cars" })).toBeTruthy();
 
-  fireEvent.click(screen.getByRole("button", { name: "Play" }));
-  expect(screen.getByRole("button", { name: "Pause" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Start the cars" }));
+  expect(screen.getByRole("button", { name: "Pause the cars" })).toBeTruthy();
 });

@@ -58,12 +58,30 @@ export function InspectionLine({ cars }: { cars: LineCar[] }) {
       </InspectionRoad>
       <button
         type="button"
+        aria-label={playing ? strings.home.line.pause : strings.home.line.play}
         onClick={() => setChosenToPlay(!playing)}
-        className="relative z-40 -mt-24 ml-auto block cursor-pointer rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm outline-none hover:border-neutral-400 focus-visible:ring-2 focus-visible:ring-chart-model"
+        className="relative z-40 mx-auto -mt-26 mb-16 flex size-10 cursor-pointer items-center justify-center rounded-full bg-neutral-900 text-white transition outline-none hover:scale-105 hover:bg-neutral-700 focus-visible:ring-2 focus-visible:ring-chart-model focus-visible:ring-offset-2"
       >
-        {playing ? strings.home.line.pause : strings.home.line.play}
+        {playing ? <PauseIcon /> : <PlayIcon />}
       </button>
     </section>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="1" width="3.5" height="12" rx="1.2" />
+      <rect x="8.5" y="1" width="3.5" height="12" rx="1.2" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+      <path d="M3 2.2a1 1 0 0 1 1.5-.87l7.5 4.8a1 1 0 0 1 0 1.74l-7.5 4.8A1 1 0 0 1 3 11.8Z" />
+    </svg>
   );
 }
 
