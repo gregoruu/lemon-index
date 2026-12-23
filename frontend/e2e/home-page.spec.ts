@@ -114,3 +114,24 @@ test("fits a narrow screen with the cars", async ({ page }) => {
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBe(320);
 });
+
+test("shows on the arrow button that a car is being opened", async ({ page }) => {
+  let releaseAnswer = () => {};
+  const answerReleased = new Promise<void>((resolve) => {
+    releaseAnswer = resolve;
+  });
+  await page.goto("/");
+  const search = page.getByRole("combobox", { name: "Search for a make, model or generation" });
+  await search.fill("niva");
+  await page.route("**/models/lada/niva**", async (route) => {
+    await answerReleased;
+    await route.continue();
+  });
+
+  const open = page.getByRole("button", { name: "Open the result" });
+  await open.click();
+
+  await expect(open).toHaveAttribute("aria-busy", "true");
+  releaseAnswer();
+  await expect(page).toHaveURL("/models/lada/niva");
+});

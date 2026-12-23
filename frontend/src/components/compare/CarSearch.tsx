@@ -2,6 +2,7 @@
 
 import { ResultName } from "@/components/ResultName";
 import { ResultSparkline } from "@/components/ResultSparkline";
+import { SearchIcon } from "@/components/SearchIcon";
 import { SearchResults } from "@/components/SearchResults";
 import { useSearchList } from "@/hooks/useSearchList";
 import { carKey, type CompareModel } from "@/lib/compare";
@@ -43,7 +44,7 @@ export function CarSearch({
 
   return (
     <div className="relative h-full rounded-2xl border border-dashed border-neutral-300 bg-white/60 transition focus-within:border-solid focus-within:border-chart-model focus-within:bg-white">
-      <SearchIcon />
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-neutral-400" />
       <input
         maxLength={100}
         ref={inputRef}
@@ -87,24 +88,5 @@ function CarOption({ result, highest }: { result: CarResult; highest: number }) 
         </>
       )}
     </span>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-neutral-400"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-4-4" />
-    </svg>
   );
 }

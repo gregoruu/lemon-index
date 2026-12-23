@@ -7,6 +7,9 @@ export const strings = {
     label: "Main",
     compare: "Compare",
     methodology: "Methodology",
+    search: "Search for a car",
+    openSearch: "Open the search",
+    searchFailed: "Could not load the cars. Click the search again.",
   },
   home: {
     description:

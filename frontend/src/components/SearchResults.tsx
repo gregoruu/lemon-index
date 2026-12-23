@@ -8,6 +8,7 @@ type SearchResultsProps<Result> = {
   resultKey: (result: Result) => string;
   renderOption: (result: Result) => ReactNode;
   onOptionClick?: (result: Result) => void;
+  noMatchText?: string;
   className?: string;
 };
 
@@ -16,6 +17,7 @@ export function SearchResults<Result>({
   resultKey,
   renderOption,
   onOptionClick,
+  noMatchText,
   className,
 }: SearchResultsProps<Result>) {
   const { listId, results, activeIndex, setActiveIndex, listShown, noMatchShown, typed } = search;
@@ -44,7 +46,7 @@ export function SearchResults<Result>({
       <div role="status">
         {noMatchShown && (
           <Panel className={className}>
-            <p className="px-4 py-3 text-ink-secondary">{strings.home.noMatch(typed)}</p>
+            <p className="px-4 py-3 text-ink-secondary">{noMatchText ?? strings.home.noMatch(typed)}</p>
           </Panel>
         )}
       </div>
