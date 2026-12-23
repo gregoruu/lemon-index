@@ -72,3 +72,45 @@ test("fits the search results on a narrow screen", async ({ page }) => {
   const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(contentWidth).toBe(320);
 });
+
+test("drives cars through the inspection and stops them with the button", async ({ page }) => {
+  await page.goto("/");
+
+  const result = page.getByRole("link", { name: /^Opel Astra, first registered 2002–2004/ });
+  await expect(result).toContainText("25.0% failed");
+  await expect(result).toContainText("Average car first registered in 2002–2004: 27.2%");
+  const car = page.locator(".line-car").first();
+  await expect(car).toBeAttached();
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  const stoppedAt = await car.getAttribute("style");
+  await page.waitForTimeout(300);
+  expect(await car.getAttribute("style")).toBe(stoppedAt);
+
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(car).not.toHaveAttribute("style", stoppedAt ?? "");
+});
+
+test("keeps the cars still for people who prefer less motion", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  const car = page.locator(".line-car").first();
+  await expect(car).toBeAttached();
+  const place = await car.getAttribute("style");
+  await page.waitForTimeout(300);
+  expect(await car.getAttribute("style")).toBe(place);
+  expect(errors).toEqual([]);
+});
+
+test("fits a narrow screen with the cars", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  await expect(page.locator(".line-car").first()).toBeAttached();
+
+  const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(contentWidth).toBe(320);
+});

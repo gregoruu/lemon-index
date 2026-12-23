@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const htmlClassName = `${inter.className} bg-neutral-50`;
   return (
     <html lang="en" className={htmlClassName}>
-      <body className="mx-auto max-w-6xl px-4 pb-4 text-ink">
+      <body className="mx-auto max-w-6xl overflow-x-clip px-4 pb-4 text-ink">
         <SiteNavigation />
         {children}
         <footer className="mt-8 text-sm">
