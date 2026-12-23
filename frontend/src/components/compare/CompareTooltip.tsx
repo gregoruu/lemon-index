@@ -57,7 +57,7 @@ function TooltipCar({ placedCar, span, detailed }: TooltipCarProps) {
         <span className="col-span-2 col-start-2 text-xs text-ink-secondary">{span.label}</span>
       )}
       {detailed && (
-        <span className="col-span-2 col-start-2 flex justify-between text-xs text-ink-secondary tabular-nums">
+        <span className="col-span-2 col-start-2 flex flex-col text-xs text-ink-secondary tabular-nums">
           <TooltipDetail span={span} />
         </span>
       )}

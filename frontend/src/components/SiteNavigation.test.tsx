@@ -52,3 +52,19 @@ test("links to the comparison before the methodology", () => {
   const current = screen.getByRole("link", { current: "page" });
   expect(current.getAttribute("href")).toBe("/compare");
 });
+
+test("takes the car of a model or generation page to the comparison", () => {
+  vi.mocked(usePathname).mockReturnValue("/models/bmw/3-series/e90");
+  render(<SiteNavigation />);
+
+  const compare = screen.getByRole("link", { name: "Compare" });
+  expect(compare.getAttribute("href")).toBe("/compare?cars=bmw/3-series/e90");
+});
+
+test("opens an empty comparison from a make page", () => {
+  vi.mocked(usePathname).mockReturnValue("/models/bmw");
+  render(<SiteNavigation />);
+
+  const compare = screen.getByRole("link", { name: "Compare" });
+  expect(compare.getAttribute("href")).toBe("/compare");
+});

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { CarMark } from "@/components/compare/CarMark";
+import { YearsShownButtons } from "@/components/YearsShownButtons";
 import { ElevatedCard } from "@/components/ElevatedCard";
 import {
   carName,
@@ -20,7 +20,6 @@ export function CompareTable({ placedCars }: { placedCars: PlacedCar[] }) {
   const allRows = yearsRows(placedCars);
   const rowCount = firstRowCount(placedCars, allRows) + addedRows;
   const rows = allRows.slice(0, rowCount);
-  const hasMore = rowCount < allRows.length;
   const hasGaps = rows.some((row) => row.cells.some((cell) => !cell.span));
   if (rows.length === 0) {
     return null;
@@ -76,15 +75,12 @@ export function CompareTable({ placedCars }: { placedCars: PlacedCar[] }) {
           </tbody>
         </table>
       </div>
-      {hasMore && (
-        <button
-          type="button"
-          onClick={() => setAddedRows(addedRows + 10)}
-          className="mt-3 cursor-pointer rounded-full border border-neutral-200 px-4 py-2 text-sm font-medium outline-none hover:border-neutral-400 focus-visible:ring-2 focus-visible:ring-chart-model"
-        >
-          {texts.showMore}
-        </button>
-      )}
+      <YearsShownButtons
+        hasMore={rowCount < allRows.length}
+        hasExtra={addedRows > 0}
+        onShowMore={() => setAddedRows(addedRows + 10)}
+        onShowLess={() => setAddedRows(0)}
+      />
       {hasGaps && <p className="pt-3 text-xs text-ink-secondary">{texts.noRateNote}</p>}
     </ElevatedCard>
   );
@@ -97,12 +93,7 @@ function CarHeader({ placedCar }: { placedCar: PlacedCar }) {
     <th scope="col" className="py-2 pl-2 text-left text-xs font-semibold sm:text-sm">
       <span className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
         <CarMark slot={slot} size={14} />
-        <Link
-          href={`/models/${car.key}`}
-          className="min-w-0 break-words decoration-neutral-300 underline-offset-4 hover:decoration-ink"
-        >
-          {carName(car)}
-        </Link>
+        <span className="car-name min-w-0 break-words">{carName(car)}</span>
       </span>{" "}
       {results > 0 && (
         <span className="block pt-0.5 text-xs font-normal text-ink-secondary">

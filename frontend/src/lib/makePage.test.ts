@@ -123,6 +123,6 @@ test("describes the ratio with its interval", () => {
   const description = ratioDescription(overall);
 
   expect(description).toBe(
-    "0.75 times the failures of the average car, 95% confidence interval 0.51 to 1.07",
+    "0.75 times the failures of the average car of the same age, 95% confidence interval 0.51 to 1.07",
   );
 });

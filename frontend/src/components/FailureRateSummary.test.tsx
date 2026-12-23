@@ -28,7 +28,7 @@ test("shows the rate, the average car, the interval and the inspection results",
   const valueTexts = values.map((value) => value.textContent);
   expect(termTexts).toEqual([
     "BMW 3 Series E90",
-    "Average car",
+    "Same-year averageAverage car of the same years",
     "95% interval",
     "Inspection results",
   ]);

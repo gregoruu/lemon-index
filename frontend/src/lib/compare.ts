@@ -129,6 +129,12 @@ export function compareHref(keys: string[]): string {
   return `/compare?cars=${keys.join(",")}`;
 }
 
+export function compareHrefFrom(pathname: string): string {
+  const [, section, ...car] = pathname.split("/");
+  const onModelPage = section === "models" && car.length >= 2;
+  return compareHref(onModelPage ? [car.join("/")] : []);
+}
+
 export function slotsOf(keys: string[]): Slot[] {
   return Array.from({ length: maxCars }, (_, slot) => keys[slot] ?? null);
 }

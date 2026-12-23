@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { YearsShownButtons } from "@/components/YearsShownButtons";
 import { intervalText } from "@/lib/failureRateChart";
 import { formatCount, formatPercent } from "@/lib/format";
 import type { YearSpan } from "@/lib/registrationYears";
@@ -6,27 +9,37 @@ import { strings } from "@/strings";
 
 export function FailureRateTable({ spans }: { spans: YearSpan[] }) {
   const headers = strings.failureRateTable;
-  const newestFirst = spans.toReversed();
+  const firstRowCount = 10;
+  const [rowCount, setRowCount] = useState(firstRowCount);
+  const shownSpans = spans.toReversed().slice(0, rowCount);
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full tabular-nums">
-        <thead>
-          <tr className="border-b">
-            <ColumnHeader>{headers.firstRegistered}</ColumnHeader>
-            <ColumnHeader>{headers.failureRate}</ColumnHeader>
-            <ColumnHeader>{headers.confidenceInterval}</ColumnHeader>
-            <ColumnHeader>{headers.averageFailureRate}</ColumnHeader>
-            <ColumnHeader>{headers.vehicles}</ColumnHeader>
-            <ColumnHeader>{headers.comparison}</ColumnHeader>
-          </tr>
-        </thead>
-        <tbody>
-          {newestFirst.map((span) => (
-            <YearRow key={span.to} span={span} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full tabular-nums">
+          <thead>
+            <tr className="border-b">
+              <ColumnHeader>{headers.firstRegistered}</ColumnHeader>
+              <ColumnHeader>{headers.failureRate}</ColumnHeader>
+              <ColumnHeader>{headers.confidenceInterval}</ColumnHeader>
+              <ColumnHeader>{headers.averageFailureRate}</ColumnHeader>
+              <ColumnHeader>{headers.vehicles}</ColumnHeader>
+              <ColumnHeader>{headers.comparison}</ColumnHeader>
+            </tr>
+          </thead>
+          <tbody>
+            {shownSpans.map((span) => (
+              <YearRow key={span.to} span={span} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <YearsShownButtons
+        hasMore={rowCount < spans.length}
+        hasExtra={rowCount > firstRowCount}
+        onShowMore={() => setRowCount(rowCount + 10)}
+        onShowLess={() => setRowCount(firstRowCount)}
+      />
+    </>
   );
 }
 

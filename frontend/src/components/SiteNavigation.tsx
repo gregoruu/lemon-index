@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { compareHrefFrom } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
 
 export function SiteNavigation() {
   const texts = strings.siteNavigation;
+  const pathname = usePathname();
   return (
     <header>
       <nav aria-label={texts.label} className="flex h-16 items-center justify-between text-sm sm:h-20 sm:text-base">
@@ -15,7 +17,7 @@ export function SiteNavigation() {
           {strings.title}
         </NavigationLink>
         <div className="flex gap-4 sm:gap-6">
-          <PageLink href="/compare">{texts.compare}</PageLink>
+          <PageLink href={compareHrefFrom(pathname)}>{texts.compare}</PageLink>
           <PageLink href="/methodology">{texts.methodology}</PageLink>
         </div>
       </nav>

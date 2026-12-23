@@ -122,7 +122,7 @@ test("announces every car of the active year", () => {
   const cars = [placed(0, [span(2006, 2008, 0.08)]), focus];
 
   expect(compareAnnouncement(cars, "2007")).toBe(
-    "First registered 2007. Mazda 6, 2006–2008: 8.0% failed, 95% interval 1.0–40.0%, average car 10.0%.",
+    "First registered 2007. Mazda 6, 2006–2008: 8.0% failed, 95% interval 1.0–40.0%, average car of the same year 10.0%.",
   );
 });
 

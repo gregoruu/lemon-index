@@ -35,22 +35,11 @@ test("opens a model and leads back to the make", async ({ page }) => {
   await corollaVerso.click();
 
   await expect(page).toHaveURL("/models/toyota/corolla-verso");
-  const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
-  const make = breadcrumb.getByRole("link", { name: "Toyota" });
-  await make.click();
+  await page.getByRole("link", { name: "All Toyota models" }).click();
 
   await expect(page).toHaveURL("/models/toyota");
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText("Toyota");
-});
-
-test("opens all models of the make from a model page", async ({ page }) => {
-  await page.goto("/models/toyota/corolla-verso");
-
-  const allModels = page.getByRole("link", { name: "All Toyota models" });
-  await allModels.click();
-
-  await expect(page).toHaveURL("/models/toyota");
 });
 
 test("answers 404 for an unknown make", async ({ page }) => {

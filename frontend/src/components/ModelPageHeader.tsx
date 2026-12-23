@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { Breadcrumb } from "@/components/Breadcrumb";
 import { Fact } from "@/components/Fact";
 import { DotBackground } from "@/components/ui/DotBackground";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
-import { carKey, compareHref } from "@/lib/compare";
 import {
   firstRegistered,
   inspectionYears,
@@ -16,28 +14,29 @@ import { strings } from "@/strings";
 type ModelPageHeaderProps = {
   failureRates: ModelFailureRates;
   makeSlug: string;
-  modelSlug: string;
 };
 
-export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPageHeaderProps) {
+export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps) {
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
   const hasMakePage = failureRates.ageBands.length > 0 || generation !== undefined;
   const makeHref = hasMakePage ? makePath(makeSlug) : undefined;
   const otherPages = otherPageGenerations(failureRates);
   const yearsText = inspectionYears(failureRates.years);
-  const canCompare = failureRates.ageBands.length > 0;
-  const compareAddress = compareHref([carKey({ makeSlug, modelSlug }, generation)]);
   const registeredText = firstRegistered(generation);
   return (
     <DotBackground className="-mx-4 px-4 pt-1">
       <header className="space-y-3">
-        <div className="flex flex-col justify-between gap-x-6 gap-y-2 sm:flex-row sm:items-baseline">
-          <Breadcrumb make={make} makeHref={makeHref} />
-          <div className="flex flex-wrap gap-x-6 gap-y-1">
-            {makeHref && <Link href={makeHref}>{texts.allMakeModels(make)}</Link>}
-            {canCompare && <Link href={compareAddress}>{texts.compare}</Link>}
-          </div>
+        <div className="h-6">
+          {makeHref && (
+            <Link
+              href={makeHref}
+              className="inline-flex items-center gap-2 no-underline hover:underline"
+            >
+              <BackArrow />
+              {texts.allMakeModels(make)}
+            </Link>
+          )}
         </div>
         <div className="grid">
           <h1 className="text-4xl font-semibold tracking-tight [grid-area:1/1]">
@@ -75,6 +74,24 @@ export function ModelPageHeader({ failureRates, makeSlug, modelSlug }: ModelPage
         </div>
       </header>
     </DotBackground>
+  );
+}
+
+function BackArrow() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M19 12H5m6 6-6-6 6-6" />
+    </svg>
   );
 }
 

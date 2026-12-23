@@ -12,7 +12,7 @@ export function ExampleTable() {
           <tr className="border-b border-neutral-200">
             <ColumnHeader>{texts.car}</ColumnHeader>
             <ColumnHeader>{headers.failureRate}</ColumnHeader>
-            <ColumnHeader>{headers.averageFailureRate}</ColumnHeader>
+            <ColumnHeader>{texts.averageCar}</ColumnHeader>
             <ColumnHeader>{headers.comparison}</ColumnHeader>
           </tr>
         </thead>

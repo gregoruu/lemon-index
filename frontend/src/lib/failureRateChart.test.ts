@@ -69,11 +69,12 @@ test("writes the tooltip texts of a point", () => {
     years: "First registered 2006–2008",
     failureRate: "15.8%",
     confidenceInterval: "95% confidence interval: 14.7%–16.9%",
+    averageCar: "Average car first registered in 2006–2008",
     averageFailureRate: "20.2%",
     vehicles: "4,263 inspection results",
     comparison: "Better than average",
     announcement:
-      "First registered 2006–2008: 15.8% failed, 95% confidence interval: 14.7%–16.9%. Average car: 20.2%. 4,263 inspection results. Better than average.",
+      "First registered 2006–2008: 15.8% failed, 95% confidence interval: 14.7%–16.9%. Average car first registered in 2006–2008: 20.2%. 4,263 inspection results. Better than average.",
   });
 });
 

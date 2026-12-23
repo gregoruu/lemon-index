@@ -289,6 +289,6 @@ test("announces the year that the keyboard makes active", () => {
 
   const liveRegion = container.querySelector('[aria-live="polite"]');
   expect(liveRegion?.textContent).toBe(
-    "First registered 2005: 23.1% failed, 95% confidence interval: 21.7%–24.6%. Average car: 25.2%. 3,302 inspection results. Better than average.",
+    "First registered 2005: 23.1% failed, 95% confidence interval: 21.7%–24.6%. Average car first registered in 2005: 25.2%. 3,302 inspection results. Better than average.",
   );
 });

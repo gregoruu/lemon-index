@@ -28,7 +28,8 @@ export function FailureRateSummary({
         <LineKey className="bg-chart-model" />
       </SummaryItem>
       <SummaryItem
-        label={strings.failureRateChart.averageCarShort}
+        label={texts.averageCarOfTheseYears}
+        narrowLabel={texts.averageCarNarrow}
         value={formatPercent(total.averageFailureRate)}
         strong
       >
@@ -44,18 +45,20 @@ export function FailureRateSummary({
 
 type SummaryItemProps = {
   label: string;
+  narrowLabel?: string;
   labelEnd?: string;
   value: string;
   strong?: boolean;
   children?: ReactNode;
 };
 
-function SummaryItem({ label, labelEnd, value, strong = false, children }: SummaryItemProps) {
+function SummaryItem({ label, narrowLabel, labelEnd, value, strong = false, children }: SummaryItemProps) {
   return (
     <div className="min-w-0 not-first:shrink-0">
       <dt className="flex items-center text-ink-secondary">
         {children}
-        <span className="truncate">{label}</span>
+        {narrowLabel && <span className="truncate sm:hidden">{narrowLabel}</span>}
+        <span className={cn("truncate", narrowLabel && "hidden sm:inline")}>{label}</span>
         {labelEnd && <span className="whitespace-pre"> {labelEnd}</span>}
       </dt>
       <dd className={cn("text-base leading-7", strong && "text-xl leading-7 font-semibold")}>{value}</dd>

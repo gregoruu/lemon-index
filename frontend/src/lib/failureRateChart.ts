@@ -7,6 +7,7 @@ export type TooltipTexts = {
   years: string;
   failureRate: string;
   confidenceInterval: string;
+  averageCar: string;
   averageFailureRate: string;
   vehicles: string;
   comparison: string;
@@ -61,6 +62,7 @@ function tooltipTexts(span: YearSpan): TooltipTexts {
   const years = texts.firstRegistered(label);
   const failureRate = formatPercent(rate.failureRate);
   const confidenceInterval = texts.confidenceIntervalRange(intervalText(rate));
+  const averageCar = texts.averageCarOf(label);
   const averageFailureRate = formatPercent(rate.averageFailureRate);
   const vehicleCount = formatCount(rate.vehicles);
   const vehicles = texts.inspectionResults(vehicleCount);
@@ -69,6 +71,7 @@ function tooltipTexts(span: YearSpan): TooltipTexts {
     years,
     failureRate,
     confidenceInterval,
+    averageCar,
     averageFailureRate,
     vehicles,
     comparison,
@@ -77,6 +80,7 @@ function tooltipTexts(span: YearSpan): TooltipTexts {
     years,
     failureRate,
     confidenceInterval,
+    averageCar,
     averageFailureRate,
     vehicles,
     comparison,
