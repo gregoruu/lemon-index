@@ -53,9 +53,9 @@ test("shows the column headers", () => {
     "First registered",
     "Failed",
     "95% confidence interval",
-    "Average car",
+    "Average car of the same year",
     "Inspection results",
-    "Compared with average",
+    "Compared with the average car",
   ]);
 });
 

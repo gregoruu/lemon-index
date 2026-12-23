@@ -336,7 +336,7 @@ test("explains the range in the caption of the numbers", () => {
   render(<ComparePage models={models} cars={[passat]} />);
 
   const table = screen.getByRole("table", {
-    name: "Failed the inspection, with the 95% confidence interval as a range",
+    name: "Failed the inspection, with the 95% confidence interval as a range. The average car was first registered in the same years.",
   });
   expect(table).toBeTruthy();
 });

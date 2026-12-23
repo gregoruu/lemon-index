@@ -66,7 +66,7 @@ test("shows the failure rate, the average car and the inspection results of a mo
   render(<MakeModelList makeModels={toyota} />);
 
   const row = screen.getAllByRole("link")[0];
-  expect(row.textContent).toBe("Corolla7.5% vs 10.0%Failed: 7.5%Average car: 10.0%Results: 4,000");
+  expect(row.textContent).toBe("Corolla7.5% vs 10.0%Failed: 7.5%Average car of the same age: 10.0%Results: 4,000");
 });
 
 test("describes the place of a model against the average car", () => {
@@ -75,7 +75,7 @@ test("describes the place of a model against the average car", () => {
   const row = screen.getAllByRole("link")[0];
   const plot = within(row).getByRole("img");
   expect(plot.getAttribute("aria-label")).toBe(
-    "0.75 times the failures of the average car, 95% confidence interval 0.67 to 0.84",
+    "0.75 times the failures of the average car of the same age, 95% confidence interval 0.67 to 0.84",
   );
 });
 
@@ -108,7 +108,7 @@ test("labels the scale with the average car in place of one", () => {
   const one = screen.queryByText("1×");
   expect(zero.style.left).toBe("0%");
   expect(half).toBeTruthy();
-  expect(averageCar).toHaveLength(2);
+  expect(averageCar).toHaveLength(1);
   expect(end.style.left).toBe("100%");
   expect(one).toBeNull();
 });

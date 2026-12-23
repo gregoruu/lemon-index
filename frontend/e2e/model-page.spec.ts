@@ -47,12 +47,12 @@ test("shows every value of a registration year when the chart is used with the k
   await expect(tooltip).toContainText("First registered 2002–2004");
   await expect(tooltip).toContainText("25.0% Toyota Corolla Verso");
   await expect(tooltip).toContainText("95% confidence interval: 22.9%–27.3%");
-  await expect(tooltip).toContainText("27.2% Average car");
+  await expect(tooltip).toContainText("27.2% Average car first registered in 2002–2004");
   await expect(tooltip).toContainText("1,480 inspection results");
   await expect(tooltip).toContainText("About average");
   const announcement = page.locator('[aria-live="polite"]');
   await expect(announcement).toHaveText(
-    "First registered 2002–2004: 25.0% failed, 95% confidence interval: 22.9%–27.3%. Average car: 27.2%. 1,480 inspection results. About average.",
+    "First registered 2002–2004: 25.0% failed, 95% confidence interval: 22.9%–27.3%. Average car first registered in 2002–2004: 27.2%. 1,480 inspection results. About average.",
   );
 });
 

@@ -1,5 +1,4 @@
 import type { ChartYear } from "@/lib/failureRateChart";
-import { strings } from "@/strings";
 
 type FailureRateTooltipProps = {
   name: string;
@@ -24,7 +23,7 @@ export function FailureRateTooltip({ name, active, payload }: FailureRateTooltip
       <p className="flex items-baseline gap-2">
         <LineKey className="stroke-chart-average" />
         <strong className="tabular-nums">{texts.averageFailureRate}</strong>{" "}
-        <span className="text-ink-secondary">{strings.failureRateChart.averageCarShort}</span>
+        <span className="text-ink-secondary">{texts.averageCar}</span>
       </p>
       <p className="flex justify-between gap-4 border-t border-black/10 pt-2 text-xs">
         <span className="text-ink-secondary">{texts.vehicles}</span>{" "}

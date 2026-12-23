@@ -43,7 +43,7 @@ function ListHeader({ scale }: { scale: RatioScale }) {
       </span>
       <RatioScaleLabels scale={scale} className="col-span-2 lg:col-span-1" />
       <span className="hidden self-end text-right lg:block">{texts.failed}</span>
-      <span className="hidden self-end text-right lg:block">{texts.averageCar}</span>
+      <span className="hidden self-end text-right lg:block">{texts.averageCarOfAge}</span>
       <span className="hidden self-end text-right lg:block">{texts.results}</span>
     </div>
   );
@@ -80,7 +80,7 @@ function ModelRow({ row, index, scale }: ModelRowProps) {
         className="col-span-2 mt-1 h-6 lg:col-span-1 lg:mt-0 lg:h-11"
       />
       <Value label={texts.failed} value={failureRate} className="font-medium" />
-      <Value label={texts.averageCar} value={averageFailureRate} className="text-ink-secondary" />
+      <Value label={texts.averageCarOfAge} value={averageFailureRate} className="text-ink-secondary" />
       <Value label={texts.results} value={results} className="text-ink-secondary" />
     </Link>
   );

@@ -16,11 +16,12 @@ const twentyTwentyOne: ChartPoint = {
     years: "First registered 2021",
     failureRate: "0.9%",
     confidenceInterval: "95% confidence interval: 0.6%–1.4%",
+    averageCar: "Average car first registered in 2021",
     averageFailureRate: "3.0%",
     vehicles: "2,330 inspection results",
     comparison: "Better than average",
     announcement:
-      "First registered 2021: 0.9% failed, 95% confidence interval: 0.6%–1.4%. Average car: 3.0%. 2,330 inspection results. Better than average.",
+      "First registered 2021: 0.9% failed, 95% confidence interval: 0.6%–1.4%. Average car first registered in 2021: 3.0%. 2,330 inspection results. Better than average.",
   },
 };
 
@@ -37,7 +38,7 @@ test("shows every value of the year", () => {
     "First registered 2021",
     "0.9% TOYOTA RAV4",
     "95% confidence interval: 0.6%–1.4%",
-    "3.0% Average car",
+    "3.0% Average car first registered in 2021",
     "2,330 inspection results Better than average",
   ]);
 });
