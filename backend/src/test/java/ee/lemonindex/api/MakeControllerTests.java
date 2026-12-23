@@ -6,12 +6,12 @@ import static org.mockito.BDDMockito.given;
 import java.util.List;
 import java.util.Optional;
 
-import ee.lemonindex.statistics.AgeBandRate;
-import ee.lemonindex.statistics.Comparison;
-import ee.lemonindex.statistics.MakeModel;
-import ee.lemonindex.statistics.MakeModels;
-import ee.lemonindex.statistics.ModelListService;
-import ee.lemonindex.statistics.OverallComparison;
+import ee.lemonindex.statistics.model.AgeBandRate;
+import ee.lemonindex.statistics.model.Comparison;
+import ee.lemonindex.statistics.model.MakeModel;
+import ee.lemonindex.statistics.model.MakeModels;
+import ee.lemonindex.statistics.model.OverallComparison;
+import ee.lemonindex.statistics.service.ModelListService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

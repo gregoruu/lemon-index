@@ -3,11 +3,11 @@ package ee.lemonindex.api;
 import java.util.List;
 import java.util.Optional;
 
-import ee.lemonindex.statistics.FailureRateService;
-import ee.lemonindex.statistics.FaultSubgroup;
-import ee.lemonindex.statistics.ModelFailureRates;
-import ee.lemonindex.statistics.ModelListService;
-import ee.lemonindex.statistics.ModelSummary;
+import ee.lemonindex.statistics.model.FaultSubgroup;
+import ee.lemonindex.statistics.model.ModelFailureRates;
+import ee.lemonindex.statistics.model.ModelSummary;
+import ee.lemonindex.statistics.service.FailureRateService;
+import ee.lemonindex.statistics.service.ModelListService;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpStatus;

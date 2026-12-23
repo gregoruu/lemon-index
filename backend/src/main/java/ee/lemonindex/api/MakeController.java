@@ -2,8 +2,8 @@ package ee.lemonindex.api;
 
 import java.util.Optional;
 
-import ee.lemonindex.statistics.MakeModels;
-import ee.lemonindex.statistics.ModelListService;
+import ee.lemonindex.statistics.model.MakeModels;
+import ee.lemonindex.statistics.service.ModelListService;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpStatus;
