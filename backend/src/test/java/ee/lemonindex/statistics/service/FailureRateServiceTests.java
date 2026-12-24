@@ -53,7 +53,7 @@ class FailureRateServiceTests {
 
 	@BeforeEach
 	void emptyTables() {
-		jdbcClient.sql("truncate failure_count, fault_count").update();
+		jdbcClient.sql("truncate failure_count, fault_count, fault_count_total").update();
 	}
 
 	@Test
@@ -604,6 +604,21 @@ class FailureRateServiceTests {
 			.param("inspectionYear", inspectionYear)
 			.param("vehicleAge", vehicleAge)
 			.param("code", code)
+			.param("vehiclesWithFault", vehiclesWithFault)
+			.update();
+		addToTotal(inspectionYear, vehicleAge, code, vehiclesWithFault);
+	}
+
+	void addToTotal(int inspectionYear, int vehicleAge, String code, int vehiclesWithFault) {
+		jdbcClient.sql("""
+				insert into fault_count_total (inspection_year, code, vehicle_age, vehicles_with_fault)
+				values (:inspectionYear, :code, :vehicleAge, :vehiclesWithFault)
+				on conflict (inspection_year, code, vehicle_age) do update
+				set vehicles_with_fault = fault_count_total.vehicles_with_fault + excluded.vehicles_with_fault
+				""")
+			.param("inspectionYear", inspectionYear)
+			.param("code", code)
+			.param("vehicleAge", vehicleAge)
 			.param("vehiclesWithFault", vehiclesWithFault)
 			.update();
 	}

@@ -43,7 +43,7 @@ class FaultCountServiceTests {
 
 	@BeforeEach
 	void emptyTablesAndImportFaults() throws URISyntaxException {
-		jdbcClient.sql("truncate inspection, failure_count, fault_count, fault").update();
+		jdbcClient.sql("truncate inspection, failure_count, fault_count, fault_count_total, fault").update();
 		Path faultFile = Path.of(getClass().getResource("/rike_sample.csv").toURI());
 		faultImportService.importFile(faultFile);
 	}
@@ -150,6 +150,40 @@ class FaultCountServiceTests {
 	}
 
 	@Test
+	void savesTheTotalsOfAllModels() throws IOException {
+		Path file = file(
+				row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"),
+				row("2025-05", "KORRALINE", "KORDUVALE", "OV:100104012", "2", "2015", "TOYOTA", "AVENSIS"),
+				row("2025-07", "KORRALINE", "KORDUVALE", "OV:100104012", "3", "2010", "TOYOTA", "AVENSIS"));
+
+		inspectionImportService.importFile(file);
+
+		assertThat(allTotals()).containsExactlyInAnyOrder(
+				new FaultTotalRow(2025, "4", 10, 2),
+				new FaultTotalRow(2025, "4.5", 10, 2),
+				new FaultTotalRow(2025, "4", 15, 1),
+				new FaultTotalRow(2025, "4.5", 15, 1));
+	}
+
+	@Test
+	void reimportingAYearReplacesOnlyItsTotals() throws IOException {
+		Path fileFrom2024 = file(row("2024-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO",
+				"S60"));
+		inspectionImportService.importFile(fileFrom2024);
+		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"));
+		inspectionImportService.importFile(firstFile);
+		Path secondFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100103882", "1", "2015", "VOLVO", "S60"));
+
+		inspectionImportService.importFile(secondFile);
+
+		assertThat(allTotals()).containsExactlyInAnyOrder(
+				new FaultTotalRow(2024, "4", 9, 1),
+				new FaultTotalRow(2024, "4.5", 9, 1),
+				new FaultTotalRow(2025, "5", 10, 1),
+				new FaultTotalRow(2025, "5.3", 10, 1));
+	}
+
+	@Test
 	void anUnknownFaultIdRollsBackTheImport() throws IOException {
 		Path firstFile = file(row("2025-03", "KORRALINE", "KORDUVALE", "OV:100104012", "1", "2015", "VOLVO", "S60"));
 		inspectionImportService.importFile(firstFile);
@@ -187,6 +221,12 @@ class FaultCountServiceTests {
 				""").query(FaultCountRow.class).list();
 	}
 
+	List<FaultTotalRow> allTotals() {
+		return jdbcClient.sql("select inspection_year, code, vehicle_age, vehicles_with_fault from fault_count_total")
+			.query(FaultTotalRow.class)
+			.list();
+	}
+
 	List<FailureCountRow> allFailureCounts() {
 		return jdbcClient.sql("select make, model, vehicles, failed_vehicles from failure_count")
 			.query(FailureCountRow.class)
@@ -207,6 +247,9 @@ class FaultCountServiceTests {
 
 	record FaultCountRow(String make, String model, int inspectionYear, int vehicleAge, String code,
 			int vehiclesWithFault) {
+	}
+
+	record FaultTotalRow(int inspectionYear, String code, int vehicleAge, int vehiclesWithFault) {
 	}
 
 	record FailureCountRow(String make, String model, int vehicles, int failedVehicles) {

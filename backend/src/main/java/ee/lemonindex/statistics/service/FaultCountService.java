@@ -40,6 +40,7 @@ class FaultCountService {
 		List<FaultCountRow> rows = rows(year, counts);
 		faultCountRepository.deleteYear(year);
 		faultCountRepository.saveAll(rows);
+		faultCountRepository.saveTotals(year);
 	}
 
 	private Map<ModelAgeCode, Integer> countYear(int year) {

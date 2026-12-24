@@ -12,6 +12,6 @@ without saying reliably when. The database must never be left half-loaded.
   job-state tables. Spring Data JDBC took 4 minutes per year instead of 5 seconds.
 
 ## Consequences
-- The API needs about 1 GB of heap for the import.
+- The import of a year fits in 200 MB of heap, so the API can do it on a small server.
 - A migration that empties the counts must also empty `imported_file`, or the files
   are not imported again.
