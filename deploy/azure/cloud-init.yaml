@@ -1,0 +1,16 @@
+#cloud-config
+ssh_pwauth: false
+
+swap:
+  filename: /swapfile
+  size: 2G
+
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - unattended-upgrades
+
+runcmd:
+  - [usermod, -aG, docker, azureuser]
+  - [install, -d, -o, azureuser, -g, azureuser, /opt/lemon-index]
