@@ -2,7 +2,7 @@ import { CarSearch } from "@/components/compare/CarSearch";
 import { ChosenCar } from "@/components/compare/ChosenCar";
 import { ExampleComparisons } from "@/components/compare/ExampleComparisons";
 import type { FocusTarget } from "@/hooks/useCarSlots";
-import { chosenKeys, findChoice, maxCars, type CompareModel, type PlacedCar, type Slot } from "@/lib/compare";
+import { chosenKeys, findChoice, maxCars, type CompareModel, type PlacedCar, type Slot } from "@/lib/compare/compare";
 import { cn } from "@/lib/utils";
 
 type CarSlotsProps = {

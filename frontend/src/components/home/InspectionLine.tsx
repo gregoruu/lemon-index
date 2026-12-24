@@ -7,9 +7,9 @@ import { Convoy } from "@/components/home/Convoy";
 import { InspectionRoad } from "@/components/home/InspectionRoad";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { usePrefersLessMotion } from "@/hooks/usePrefersLessMotion";
-import { convoyAtGate, convoysOnRoad, openingSeconds, roadOf, stillSeconds } from "@/lib/convoy";
+import { convoyAtGate, convoysOnRoad, openingSeconds, roadOf, stillSeconds } from "@/lib/home/convoy";
 import { formatPercent } from "@/lib/format";
-import type { LineCar } from "@/lib/inspectionLine";
+import type { LineCar } from "@/lib/home/inspectionLine";
 import { strings } from "@/strings";
 
 export function InspectionLine({ cars }: { cars: LineCar[] }) {

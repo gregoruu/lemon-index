@@ -1,6 +1,6 @@
 import { connection, NextResponse } from "next/server";
 import { getModelList } from "@/lib/api/models";
-import { toSearchableModel } from "@/lib/homeSearch";
+import { toSearchableModel } from "@/lib/search/homeSearch";
 
 export async function GET() {
   await connection();

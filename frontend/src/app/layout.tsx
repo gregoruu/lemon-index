@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { SiteNavigation } from "@/components/SiteNavigation";
+import { SiteNavigation } from "@/components/layout/SiteNavigation";
 import { strings } from "@/strings";
 import "./globals.css";
 

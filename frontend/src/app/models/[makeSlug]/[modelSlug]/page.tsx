@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ModelPage } from "@/components/ModelPage";
+import { ModelPage } from "@/components/model/ModelPage";
 import { getModelFailureRates } from "@/lib/api/models";
-import { pageName } from "@/lib/modelPage";
+import { pageName } from "@/lib/model/modelPage";
 import { isSlug } from "@/lib/slug";
 import { strings } from "@/strings";
 

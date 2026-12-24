@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { SearchableModel } from "@/lib/homeSearch";
+import type { SearchableModel } from "@/lib/search/homeSearch";
 
 export type SearchModels = ReturnType<typeof useSearchModels>;
 

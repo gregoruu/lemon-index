@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { PointerEvent } from "react";
 import { CarMark } from "@/components/compare/CarMark";
 import { GenerationSelect } from "@/components/compare/GenerationSelect";
-import { carKey, carName, type CarChoice, type CompareModel } from "@/lib/compare";
+import { carKey, carName, type CarChoice, type CompareModel } from "@/lib/compare/compare";
 import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
 

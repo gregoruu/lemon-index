@@ -2,15 +2,15 @@
 
 import { useState, type CSSProperties } from "react";
 import { CarMark } from "@/components/compare/CarMark";
-import { YearsShownButtons } from "@/components/YearsShownButtons";
-import { ElevatedCard } from "@/components/ElevatedCard";
+import { YearsShownButtons } from "@/components/shared/YearsShownButtons";
+import { ElevatedCard } from "@/components/shared/ElevatedCard";
 import {
   carName,
   inspectionResultsOf,
   intervalText,
   type PlacedCar,
-} from "@/lib/compare";
-import { firstRowCount, yearsRows, type YearsCell } from "@/lib/compareTable";
+} from "@/lib/compare/compare";
+import { firstRowCount, yearsRows, type YearsCell } from "@/lib/compare/compareTable";
 import { formatCount, formatPercent } from "@/lib/format";
 import { strings } from "@/strings";
 

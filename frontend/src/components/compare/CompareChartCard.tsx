@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CompareChart } from "@/components/compare/CompareChart";
-import { ElevatedCard } from "@/components/ElevatedCard";
-import type { PlacedCar } from "@/lib/compare";
+import { ElevatedCard } from "@/components/shared/ElevatedCard";
+import type { PlacedCar } from "@/lib/compare/compare";
 import { strings } from "@/strings";
 
 type CompareChartCardProps = {

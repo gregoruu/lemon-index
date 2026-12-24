@@ -1,10 +1,10 @@
 "use client";
 
 import { usePlotArea, useXAxisScale, useYAxisScale, ZIndexLayer } from "recharts";
-import { carColor, carMarkPath } from "@/lib/carMark";
-import type { Car, PlacedCar } from "@/lib/compare";
-import { clearOfLines, endLabelText, spreadApart, textWidth, type Point } from "@/lib/compareChart";
-import { loneYears, middleYear, type YearSpan } from "@/lib/registrationYears";
+import { carColor, carMarkPath } from "@/lib/compare/carMark";
+import type { Car, PlacedCar } from "@/lib/compare/compare";
+import { clearOfLines, endLabelText, spreadApart, textWidth, type Point } from "@/lib/compare/compareChart";
+import { loneYears, middleYear, type YearSpan } from "@/lib/model/registrationYears";
 import { strings } from "@/strings";
 
 type CarYearMarksProps = {

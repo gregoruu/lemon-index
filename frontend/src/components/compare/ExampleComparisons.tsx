@@ -1,4 +1,4 @@
-import { carKey, comparisonName, examplesAmong, shortName, type CompareModel } from "@/lib/compare";
+import { carKey, comparisonName, examplesAmong, shortName, type CompareModel } from "@/lib/compare/compare";
 import { strings } from "@/strings";
 
 type ExampleComparisonsProps = {

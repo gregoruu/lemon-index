@@ -3,9 +3,9 @@
 import { useRef, type MouseEvent } from "react";
 import { Curve, ZIndexLayer } from "recharts";
 import { useCurvePoints } from "@/components/compare/CompareLines";
-import type { PlacedCar } from "@/lib/compare";
-import { nearestLine, type Point } from "@/lib/compareChart";
-import { loneYears } from "@/lib/registrationYears";
+import type { PlacedCar } from "@/lib/compare/compare";
+import { nearestLine, type Point } from "@/lib/compare/compareChart";
+import { loneYears } from "@/lib/model/registrationYears";
 
 type CompareLineTargetsProps = {
   placedCars: PlacedCar[];

@@ -9,7 +9,7 @@ import {
   Tooltip,
   YAxis,
 } from "recharts";
-import { ActiveYearListener } from "@/components/ActiveYearListener";
+import { ActiveYearListener } from "@/components/chart/ActiveYearListener";
 import {
   CarYearMarks,
   CompareEndLabels,
@@ -19,10 +19,10 @@ import {
 import { AverageLine, CarInterval, CarLine } from "@/components/compare/CompareLines";
 import { CompareLineTargets } from "@/components/compare/CompareLineTargets";
 import { CompareTooltip } from "@/components/compare/CompareTooltip";
-import { YearAxis } from "@/components/YearAxis";
+import { YearAxis } from "@/components/chart/YearAxis";
 import { useNarrowScreen } from "@/hooks/useNarrowScreen";
-import { comparisonName, type PlacedCar } from "@/lib/compare";
-import { axisEnds, compareAnnouncement, compareRows, compareTicks } from "@/lib/compareChart";
+import { comparisonName, type PlacedCar } from "@/lib/compare/compare";
+import { axisEnds, compareAnnouncement, compareRows, compareTicks } from "@/lib/compare/compareChart";
 import { formatWholePercent } from "@/lib/format";
 import { strings } from "@/strings";
 

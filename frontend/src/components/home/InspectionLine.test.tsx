@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { LineCar } from "@/lib/inspectionLine";
+import type { LineCar } from "@/lib/home/inspectionLine";
 import { InspectionLine } from "./InspectionLine";
 
 class ResizeObserverThatNeverFires {

@@ -1,10 +1,10 @@
 "use client";
 
 import { Curve, useXAxisScale, useYAxisScale } from "recharts";
-import { carColor } from "@/lib/carMark";
-import type { PlacedCar } from "@/lib/compare";
-import { chartYears, type ChartPoint } from "@/lib/failureRateChart";
-import type { YearSpan } from "@/lib/registrationYears";
+import { carColor } from "@/lib/compare/carMark";
+import type { PlacedCar } from "@/lib/compare/compare";
+import { chartYears, type ChartPoint } from "@/lib/model/failureRateChart";
+import type { YearSpan } from "@/lib/model/registrationYears";
 
 type CurvePoint = {
   x: number | null;
