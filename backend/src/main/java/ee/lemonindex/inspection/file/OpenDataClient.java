@@ -2,10 +2,10 @@ package ee.lemonindex.inspection.file;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StreamUtils;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 
@@ -23,6 +25,8 @@ public class OpenDataClient {
 	private final RestClient restClient;
 
 	private final String datasetId;
+
+	private final DataSize maxFileSize;
 
 	OpenDataClient(AutomaticImportProperties properties) {
 		SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
@@ -34,6 +38,7 @@ public class OpenDataClient {
 			.defaultHeader(HttpHeaders.USER_AGENT, "open-data-import")
 			.build();
 		this.datasetId = properties.datasetId();
+		this.maxFileSize = properties.maxFileSize();
 	}
 
 	public OpenDataFiles files() {
@@ -71,7 +76,14 @@ public class OpenDataClient {
 			throw new IllegalStateException(address + " answered with status " + status.value());
 		}
 		InputStream body = response.getBody();
-		return Files.copy(body, path, StandardCopyOption.REPLACE_EXISTING);
+		long maxBytes = maxFileSize.toBytes();
+		try (OutputStream file = Files.newOutputStream(path)) {
+			long savedBytes = StreamUtils.copyRange(body, file, 0, maxBytes);
+			if (savedBytes > maxBytes) {
+				throw new IllegalStateException(address + " is larger than " + maxFileSize);
+			}
+			return savedBytes;
+		}
 	}
 
 }

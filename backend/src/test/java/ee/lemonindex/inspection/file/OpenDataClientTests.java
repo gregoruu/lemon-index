@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.util.unit.DataSize;
 
 class OpenDataClientTests {
 
@@ -102,6 +103,26 @@ class OpenDataClientTests {
 	}
 
 	@Test
+	void downloadsAFileOfTheLargestAllowedSize() throws IOException {
+		String content = "a".repeat(20);
+		server.publish("2020", content);
+
+		try (DownloadedFile file = client.download(address("/files/2020"))) {
+			assertThat(Files.readString(file.path())).isEqualTo(content);
+		}
+	}
+
+	@Test
+	void failsAndDeletesTheFileWhenItIsTooLarge() throws IOException {
+		server.publish("2020", "a".repeat(21));
+		List<Path> filesBefore = temporaryFiles();
+
+		assertThatThrownBy(() -> client.download(address("/files/2020"))).hasMessageContaining("is larger than 20B");
+
+		assertThat(temporaryFiles()).containsExactlyInAnyOrderElementsOf(filesBefore);
+	}
+
+	@Test
 	void failsWhenTheServerDoesNotAnswerInTime() {
 		OpenDataClient impatientClient = clientWithReadTimeout(Duration.ofMillis(500));
 
@@ -110,7 +131,7 @@ class OpenDataClientTests {
 
 	OpenDataClient clientWithReadTimeout(Duration readTimeout) {
 		AutomaticImportProperties properties = new AutomaticImportProperties(server.url("/api"), "test-dataset", 2019,
-				Duration.ofSeconds(5), readTimeout);
+				Duration.ofSeconds(5), readTimeout, DataSize.ofBytes(20));
 		return new OpenDataClient(properties);
 	}
 

@@ -6,5 +6,9 @@ export function createApiClient() {
   if (!baseUrl) {
     throw new Error("API_BASE_URL is not set");
   }
-  return createClient<paths>({ baseUrl });
+  const oneHour = 3600;
+  return createClient<paths>({
+    baseUrl,
+    fetch: (request) => fetch(request, { next: { revalidate: oneHour } }),
+  });
 }

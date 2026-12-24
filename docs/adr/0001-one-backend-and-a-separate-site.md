@@ -14,3 +14,5 @@ must be found by search engines, so they have to arrive as finished HTML.
 ## Consequences
 - There are two deployables, and the site can be replaced without touching the
   statistics.
+- The site keeps the API's answers in memory for an hour, so newly imported data
+  appears within an hour.
