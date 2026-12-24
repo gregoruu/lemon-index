@@ -61,7 +61,7 @@ class AutomaticImportServiceTests {
 
 	@BeforeEach
 	void emptyTablesAndPublishFiles() throws IOException {
-		jdbcClient.sql("truncate inspection, fault, failure_count, fault_count, imported_file").update();
+		jdbcClient.sql("truncate inspection, fault, failure_count, fault_count, fault_count_total, imported_file").update();
 		server.clear();
 		server.publish("rike.csv", faultFile());
 		server.publish("2018", HEADER + row("2018-12"));

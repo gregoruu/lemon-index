@@ -48,7 +48,7 @@ class ModelListServiceTests {
 
 	@BeforeEach
 	void emptyTables() {
-		jdbcClient.sql("truncate failure_count, fault_count").update();
+		jdbcClient.sql("truncate failure_count, fault_count, fault_count_total").update();
 	}
 
 	@Test
