@@ -22,6 +22,7 @@ automatic-import:
   first-year: 2019
   connect-timeout: 10s
   read-timeout: 60s
+  max-file-size: 500MB
   cron: 0 0 4 10 * *
   retry-delay: 1h
 
