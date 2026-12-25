@@ -12,7 +12,6 @@ export type GenerationSummary = components["schemas"]["GenerationSummary"];
 export type ModelSummary = components["schemas"]["ModelSummary"];
 export type MakeModels = components["schemas"]["MakeModels"];
 export type MakeModel = components["schemas"]["MakeModel"];
-export type AgeBandRate = components["schemas"]["AgeBandRate"];
 
 export async function getModelList(): Promise<ModelSummary[]> {
   const client = createApiClient();
