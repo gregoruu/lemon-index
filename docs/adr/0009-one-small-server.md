@@ -14,5 +14,7 @@ at once and the monthly import must run without anyone starting it.
 ## Consequences
 - A deployment stops the site for as long as the backend takes to start.
 - Losing the server loses no data.
+- The database can be in another region when the server's region has no capacity.
+  Each query is then slower, which the site's one-hour cache mostly hides.
 - Going back to an older version means reverting the commit. Migrations are not undone.
 - More visitors need a bigger machine, or a second one behind a load balancer.

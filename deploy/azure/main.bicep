@@ -1,5 +1,8 @@
 param location string = resourceGroup().location
 
+@description('Region of the database, when the region of the server has no capacity for it.')
+param databaseLocation string = location
+
 @description('First part of the public host name, unique within the region.')
 param dnsNameLabel string
 
@@ -153,8 +156,8 @@ resource vm 'Microsoft.Compute/virtualMachines@2026-04-01' = {
 }
 
 resource databaseServer 'Microsoft.DBforPostgreSQL/flexibleServers@2026-10-01' = {
-  name: 'lemon-index-db-${uniqueString(resourceGroup().id)}'
-  location: location
+  name: 'lemon-index-db-${uniqueString(resourceGroup().id, databaseLocation)}'
+  location: databaseLocation
   sku: {
     name: 'Standard_B1ms'
     tier: 'Burstable'
