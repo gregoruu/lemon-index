@@ -3,7 +3,7 @@ import { formatCount, formatPercent } from "@/lib/format";
 import { middleYear, type YearSpan } from "@/lib/model/registrationYears";
 import { strings } from "@/strings";
 
-export type TooltipTexts = {
+type TooltipTexts = {
   years: string;
   failureRate: string;
   confidenceInterval: string;
@@ -22,7 +22,7 @@ export type ChartPoint = {
   tooltip: TooltipTexts;
 };
 
-export type YearWithoutResults = {
+type YearWithoutResults = {
   year: number;
   tooltip?: undefined;
 };

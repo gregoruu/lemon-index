@@ -1,51 +1,15 @@
-# lemon-index
+# Lemon Index
 
-## Run with Docker
+How often a car model fails the periodic inspection in Estonia, and which faults it fails for.
 
-Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD`.
+**[Open the site](https://lemon-index.polandcentral.cloudapp.azure.com)**
 
-Start the site on http://localhost:3000:
+![The Volkswagen Golf page](docs/images/model-page.png)
 
-```
-docker compose --profile app up --build
-```
+Every model is compared with the average car first registered in the same year.
 
-Import the inspection data:
+A Spring Boot backend imports the inspection data every month into PostgreSQL, and a Next.js site shows it. GitHub Actions tests every change and deploys it to Azure.
 
-```
-docker compose run --rm --build import
-```
+The reasons behind the main choices are in [docs/adr](docs/adr).
 
-Stop everything and keep the data:
-
-```
-docker compose --profile app down
-```
-
-## Run on Azure
-
-Create an SSH key that is used only for deployments:
-
-```
-ssh-keygen -t ed25519 -N '' -C lemon-index-deploy -f lemon-index-deploy
-```
-
-Create the server and the database in Azure Cloud Shell:
-
-```
-deploy/azure/create.sh <dns-name-label> "<contents of lemon-index-deploy.pub>" [database-location]
-```
-
-The database is created in Poland Central like the server. If Azure has no capacity for it there, delete the resource group and give another region, for example `northeurope`.
-
-In the GitHub repository, set the variables `DEPLOY_HOST` and `DEPLOY_KNOWN_HOSTS` to the values it prints and the secret `DEPLOY_SSH_KEY` to the contents of `lemon-index-deploy`. Then re-run the latest CI run on `main`. From then on, every change to the application on `main` is deployed after its tests pass.
-
-Import the data the first time, on the server in `/opt/lemon-index`:
-
-```
-docker compose run --rm import
-```
-
-## Data
-
-[Maismaasõidukite tehnoülevaatused Eestis](https://andmed.eesti.ee/datasets/maismaasoidukite-tehnoulevaatused-eestis), Estonian Transport Administration (Transpordiamet), CC BY 4.0.
+Data: [Estonian Transport Administration](https://andmed.eesti.ee/datasets/maismaasoidukite-tehnoulevaatused-eestis), CC BY 4.0.

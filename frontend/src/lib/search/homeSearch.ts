@@ -24,7 +24,7 @@ export type MakeResult = {
   modelCount: number;
 };
 
-export type ModelResult<Model extends SearchableModel = HomeSearchModel> = {
+type ModelResult<Model extends SearchableModel = HomeSearchModel> = {
   kind: "model";
   model: Model;
 };
