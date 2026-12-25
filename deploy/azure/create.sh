@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ $# -ne 2 ]; then
-  echo "Usage: $0 <dns-name-label> <ssh-public-key>" >&2
+if [ $# -lt 2 ] || [ $# -gt 3 ]; then
+  echo "Usage: $0 <dns-name-label> <ssh-public-key> [database-location]" >&2
   exit 1
 fi
 
 dns_name_label=$1
 ssh_public_key=$2
+location=polandcentral
+database_location=${3:-$location}
 resource_group=lemon-index-rg
 database_password=Aa1$(openssl rand -hex 24)
 
@@ -18,12 +20,12 @@ if [ "$(az group exists --name "$resource_group")" = true ]; then
   exit 1
 fi
 
-az group create --name "$resource_group" --location polandcentral --output none
+az group create --name "$resource_group" --location "$location" --output none
 
 outputs=$(az deployment group create \
   --resource-group "$resource_group" \
   --template-file main.bicep \
-  --parameters dnsNameLabel="$dns_name_label" sshPublicKey="$ssh_public_key" databasePassword="$database_password" \
+  --parameters dnsNameLabel="$dns_name_label" sshPublicKey="$ssh_public_key" databaseLocation="$database_location" databasePassword="$database_password" \
   --query "properties.outputs.[siteHost.value, databaseHost.value]" \
   --output tsv)
 { read -r site_host; read -r database_host; } <<< "$outputs"
