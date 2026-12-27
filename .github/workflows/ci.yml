@@ -120,9 +120,10 @@ jobs:
       - name: Build the images
         env:
           NEXT_PUBLIC_ANALYTICS_TOKEN: ${{ secrets.ANALYTICS_TOKEN }}
+          NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
         run: |
           docker build --platform linux/amd64 --tag lemon-index-backend backend
-          docker build --platform linux/amd64 --build-arg NEXT_PUBLIC_ANALYTICS_TOKEN --tag lemon-index-frontend frontend
+          docker build --platform linux/amd64 --build-arg NEXT_PUBLIC_ANALYTICS_TOKEN --build-arg NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION --tag lemon-index-frontend frontend
 
       - name: Send the images to the server
         run: docker save lemon-index-backend lemon-index-frontend | gzip | ssh "$SERVER" docker load
