@@ -28,7 +28,8 @@ export async function generateMetadata({ params }: GenerationPageProps): Promise
   const failureRates = await findGeneration(makeSlug, modelSlug, generationSlug);
   const name = pageName(failureRates);
   const title = `${name} ${strings.modelPage.reliability}`;
-  return { title };
+  const description = strings.modelPage.description(name);
+  return { title, description };
 }
 
 export default async function GenerationRoute({ params }: GenerationPageProps) {

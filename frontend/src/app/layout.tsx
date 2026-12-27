@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SiteNavigation } from "@/components/layout/SiteNavigation";
+import { siteUrl } from "@/lib/site";
 import { strings } from "@/strings";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     template: `%s | ${strings.title}`,
     default: strings.title,

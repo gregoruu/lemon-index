@@ -30,7 +30,8 @@ export async function generateMetadata({
   const failureRates = await findModel(makeSlug, modelSlug);
   const name = pageName(failureRates);
   const title = `${name} ${strings.modelPage.reliability}`;
-  return { title };
+  const description = strings.modelPage.description(name);
+  return { title, description };
 }
 
 export default async function ModelRoute({ params }: ModelPageProps) {

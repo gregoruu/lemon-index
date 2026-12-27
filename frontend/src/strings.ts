@@ -206,6 +206,10 @@ export const strings = {
     yearRange: (from: number, to: number) => `${from}–${to}`,
     openYearRange: (from: number) => `${from}–`,
   },
+  shareImage: {
+    alt: "Failure rate of the car and of the average car of the same years",
+    failed: (years: string) => `Failed the periodic inspection in Estonia, ${years}`,
+  },
   compare: {
     title: "Compare cars",
     description: "Failed periodic inspections by first registration year.",
