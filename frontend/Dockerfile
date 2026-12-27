@@ -4,6 +4,7 @@ COPY .nvmrc package.json package-lock.json ./
 RUN node --version | grep "^v$(tr -d '[:space:]' < .nvmrc)[.]"
 RUN npm ci
 COPY . .
+ARG NEXT_PUBLIC_ANALYTICS_TOKEN
 RUN npm run build
 
 FROM node:24-alpine
