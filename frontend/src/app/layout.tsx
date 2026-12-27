@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SiteNavigation } from "@/components/layout/SiteNavigation";
+import { VisitCounter } from "@/components/layout/VisitCounter";
 import { siteUrl } from "@/lib/site";
 import { strings } from "@/strings";
 import "./globals.css";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {strings.source}
           </a>
         </footer>
+        <VisitCounter />
       </body>
     </html>
   );
