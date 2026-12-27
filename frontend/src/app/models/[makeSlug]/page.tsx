@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: MakePageProps): Promise<Metad
   const { makeSlug } = await params;
   const { make } = await findMake(makeSlug);
   const title = strings.makePage.title(make);
-  return { title };
+  const description = strings.makePage.description(make);
+  return { title, description };
 }
 
 export default async function MakeRoute({ params }: MakePageProps) {
