@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     default: strings.title,
   },
   description: strings.description,
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

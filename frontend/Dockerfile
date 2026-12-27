@@ -5,6 +5,7 @@ RUN node --version | grep "^v$(tr -d '[:space:]' < .nvmrc)[.]"
 RUN npm ci
 COPY . .
 ARG NEXT_PUBLIC_ANALYTICS_TOKEN
+ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
 RUN npm run build
 
 FROM node:24-alpine
