@@ -60,7 +60,7 @@ const identification: FaultGroup = {
 };
 
 test("shows the heading and the legend", () => {
-  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" bodyShape="suv" />);
 
   const heading = screen.getByRole("heading", { level: 2 });
   expect(heading.textContent).toBe("Why cars fail");
@@ -71,7 +71,7 @@ test("shows the heading and the legend", () => {
 });
 
 test("shows the groups in API order", () => {
-  render(<FaultGroups faultGroups={[steering, identification, brakes]} car="toyota/rav4" />);
+  render(<FaultGroups faultGroups={[steering, identification, brakes]} car="toyota/rav4" bodyShape="suv" />);
 
   const groupNames = document.querySelectorAll(".fault-group-name");
   const names = Array.from(groupNames).map((name) => name.textContent);
@@ -79,7 +79,7 @@ test("shows the groups in API order", () => {
 });
 
 test("shows the share of the model against the average car", () => {
-  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" bodyShape="suv" />);
 
   const row = document.querySelector(".fault-group-row");
   const rowText = row?.textContent;
@@ -87,7 +87,7 @@ test("shows the share of the model against the average car", () => {
 });
 
 test("shows every group as a row that opens a card", () => {
-  render(<FaultGroups faultGroups={[brakes, identification]} car="toyota/rav4" />);
+  render(<FaultGroups faultGroups={[brakes, identification]} car="toyota/rav4" bodyShape="suv" />);
 
   const rows = screen.getAllByRole("button");
   const rowNames = rows.map((row) => row.querySelector(".fault-group-name")?.textContent);
@@ -126,14 +126,14 @@ function openBrakes() {
 test("loads nothing before a group is opened", () => {
   const fetchSubgroups = answerWith();
 
-  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" bodyShape="suv" />);
 
   expect(fetchSubgroups).not.toHaveBeenCalled();
 });
 
 test("loads the subgroups of a group when it is opened", async () => {
   const fetchSubgroups = answerWith(Response.json([parkingBrake, brakePartsWithoutName]));
-  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" bodyShape="suv" />);
 
   openBrakes();
 
@@ -159,7 +159,7 @@ test("loads the subgroups of a group only once", async () => {
 
 test("offers to try again when loading fails", async () => {
   answerWith(new Response(null, { status: 500 }), Response.json([parkingBrake]));
-  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" />);
+  render(<FaultGroups faultGroups={[brakes]} car="toyota/rav4" bodyShape="suv" />);
   openBrakes();
   const message = await screen.findByRole("alert");
   expect(message.textContent).toContain("Could not load the details.");
@@ -172,7 +172,7 @@ test("offers to try again when loading fails", async () => {
 test("loads nothing for a group without faults", () => {
   const fetchSubgroups = answerWith();
 
-  render(<FaultGroupDetail faultGroup={identification} maximum={0.07} />);
+  render(<FaultGroupDetail faultGroup={identification} maximum={0.07} bodyShape="suv" />);
 
   expect(document.querySelector(".fault-group-share")?.textContent).toBe("0.0% vs 0.4%");
   expect(fetchSubgroups).not.toHaveBeenCalled();

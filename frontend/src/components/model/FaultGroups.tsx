@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CarModel } from "@/components/car/CarModel";
 import { FaultSubgroups } from "@/components/model/FaultSubgroups";
 import { ShareBar } from "@/components/shared/ShareBar";
 import { ShareNumbers } from "@/components/shared/ShareNumbers";
@@ -8,6 +9,7 @@ import { type ExpandableItem, ExpandableCardList } from "@/components/ui/Expanda
 import { TooltipCard } from "@/components/ui/TooltipCard";
 import { createSubgroupLoader, SubgroupLoaderContext } from "@/hooks/useFaultSubgroups";
 import type { FaultGroup } from "@/lib/api/models";
+import type { BodyShape } from "@/lib/car/bodyShape";
 import {
   barScaleMaximum,
   confidenceIntervalText,
@@ -19,12 +21,13 @@ import { strings } from "@/strings";
 type FaultGroupsProps = {
   faultGroups: FaultGroup[];
   car: string;
+  bodyShape: BodyShape;
 };
 
-export function FaultGroups({ faultGroups, car }: FaultGroupsProps) {
+export function FaultGroups({ faultGroups, car, bodyShape }: FaultGroupsProps) {
   const [loadSubgroups] = useState(() => createSubgroupLoader(car));
   const maximum = barScaleMaximum(faultGroups);
-  const items = faultGroups.map((faultGroup) => expandableItem(faultGroup, maximum));
+  const items = faultGroups.map((faultGroup) => expandableItem(faultGroup, maximum, bodyShape));
   return (
     <section className="space-y-4 pt-6">
       <h2 className="text-2xl font-semibold">{strings.faultGroups.heading}</h2>
@@ -40,7 +43,7 @@ export function FaultGroups({ faultGroups, car }: FaultGroupsProps) {
   );
 }
 
-function expandableItem(faultGroup: FaultGroup, maximum: number): ExpandableItem {
+function expandableItem(faultGroup: FaultGroup, maximum: number, bodyShape: BodyShape): ExpandableItem {
   const name = faultGroupName(faultGroup.code);
   const tooltip = <FaultGroupTooltip faultGroup={faultGroup} />;
   const summary = (
@@ -48,7 +51,7 @@ function expandableItem(faultGroup: FaultGroup, maximum: number): ExpandableItem
       <GroupRow faultGroup={faultGroup} name={name} maximum={maximum} />
     </TooltipCard>
   );
-  const detail = <FaultGroupDetail faultGroup={faultGroup} maximum={maximum} />;
+  const detail = <FaultGroupDetail faultGroup={faultGroup} maximum={maximum} bodyShape={bodyShape} />;
   return { id: faultGroup.code, title: name, summary, detail };
 }
 
@@ -72,10 +75,17 @@ export function FaultGroupTooltip({ faultGroup }: { faultGroup: FaultGroup }) {
   );
 }
 
-export function FaultGroupDetail({ faultGroup, maximum }: { faultGroup: FaultGroup; maximum: number }) {
+type FaultGroupDetailProps = {
+  faultGroup: FaultGroup;
+  maximum: number;
+  bodyShape: BodyShape;
+};
+
+export function FaultGroupDetail({ faultGroup, maximum, bodyShape }: FaultGroupDetailProps) {
   return (
     <div className="space-y-4">
       <ShareNumbers entry={faultGroup} className="fault-group-share text-3xl" />
+      <CarModel shape={bodyShape} groupCode={faultGroup.code} />
       <BarLegend />
       <ShareBar share={faultGroup.share} averageShare={faultGroup.averageShare} maximum={maximum} />
       {faultGroup.vehiclesWithFault > 0 && (
