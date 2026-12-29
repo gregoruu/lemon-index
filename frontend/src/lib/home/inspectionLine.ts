@@ -22,12 +22,12 @@ export type LineCar = {
 };
 
 export const linePicks: LinePick[] = [
-  { makeSlug: "audi", modelSlug: "a4", year: 2010, body: "sedan", color: "#3b4252" },
-  { makeSlug: "volkswagen", modelSlug: "passat", year: 2004, body: "estate", color: "#3f5d4a" },
-  { makeSlug: "honda", modelSlug: "cr-v", year: 2015, body: "suv", color: "#4a6fa5" },
-  { makeSlug: "opel", modelSlug: "astra", year: 2003, body: "hatchback", color: "#8a7a4f" },
-  { makeSlug: "toyota", modelSlug: "corolla", year: 2016, body: "sedan", color: "#5b7f95" },
-  { makeSlug: "volvo", modelSlug: "v70", year: 2005, body: "estate", color: "#6b4f3a" },
+  { makeSlug: "audi", modelSlug: "a4", year: 2010, body: "sedan", color: "#c5ced9" },
+  { makeSlug: "volkswagen", modelSlug: "passat", year: 2004, body: "estate", color: "#8cc5a2" },
+  { makeSlug: "honda", modelSlug: "cr-v", year: 2015, body: "suv", color: "#7fb2ee" },
+  { makeSlug: "opel", modelSlug: "astra", year: 2003, body: "hatchback", color: "#e3cf94" },
+  { makeSlug: "toyota", modelSlug: "corolla", year: 2016, body: "sedan", color: "#a5cbdc" },
+  { makeSlug: "volvo", modelSlug: "v70", year: 2005, body: "estate", color: "#d3ae94" },
 ];
 
 export function toLineCar(pick: LinePick, failureRates: ModelFailureRates): LineCar | undefined {

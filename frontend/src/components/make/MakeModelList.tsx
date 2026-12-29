@@ -105,7 +105,7 @@ function Legend() {
   return (
     <p className="flex items-center gap-2 px-4 pt-3 text-xs text-ink-secondary sm:px-6">
       <span aria-hidden="true" className="relative h-3 w-8 shrink-0">
-        <span className="absolute inset-x-0 top-1 h-1 rounded-full bg-chart-model/25" />
+        <span className="absolute inset-x-0 top-1 h-1 rounded-full bg-lemon" />
         <span className="absolute top-0 left-2.5 size-3 rounded-full border-2 border-white bg-chart-model" />
       </span>
       {strings.makePage.legend}

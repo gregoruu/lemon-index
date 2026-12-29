@@ -12,6 +12,17 @@ export type GenerationSummary = components["schemas"]["GenerationSummary"];
 export type ModelSummary = components["schemas"]["ModelSummary"];
 export type MakeModels = components["schemas"]["MakeModels"];
 export type MakeModel = components["schemas"]["MakeModel"];
+export type AverageCar = components["schemas"]["AverageCar"];
+export type AgeFailureRate = components["schemas"]["AgeFailureRate"];
+
+export async function getAverageCar(): Promise<AverageCar> {
+  const client = createApiClient();
+  const { data, response } = await client.GET("/api/average-car");
+  if (!data) {
+    throw new Error(`Reading the average car failed with status ${response.status}`);
+  }
+  return data;
+}
 
 export async function getModelList(): Promise<ModelSummary[]> {
   const client = createApiClient();

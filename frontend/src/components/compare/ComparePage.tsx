@@ -6,7 +6,7 @@ import { CompareChartCard } from "@/components/compare/CompareChartCard";
 import { CompareFaults } from "@/components/compare/CompareFaults";
 import { CompareTable } from "@/components/compare/CompareTable";
 import { CopyLinkButton } from "@/components/compare/CopyLinkButton";
-import { DotBackground } from "@/components/ui/DotBackground";
+import { LemonBand } from "@/components/ui/LemonBand";
 import { useCarSlots } from "@/hooks/useCarSlots";
 import { useNarrowScreen } from "@/hooks/useNarrowScreen";
 import {
@@ -52,17 +52,17 @@ export function ComparePage({ models, cars }: { models: CompareModel[]; cars: Ca
 
   return (
     <main className="space-y-4">
-      <DotBackground className="-mx-4 px-4 pt-2 pb-1">
+      <LemonBand className="pt-2 pb-1 [--band-below:9rem]">
         <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight">{strings.compare.title}</h1>
-            <p className="mt-2 max-w-2xl text-lg text-ink-secondary">
+            <h1 className="display text-[clamp(2rem,11vw,3rem)] sm:text-6xl">{strings.compare.title}</h1>
+            <p className="mt-3 max-w-2xl text-lg text-ink-secondary">
               {strings.compare.description}
             </p>
           </div>
           <CopyLinkButton href={compareHref(keys)} disabled={empty} />
         </header>
-      </DotBackground>
+      </LemonBand>
       <CarSlots
         slots={slots}
         placedCars={placedCars}

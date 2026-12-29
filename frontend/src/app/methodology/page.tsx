@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ExampleTable } from "@/components/methodology/ExampleTable";
-import { DotBackground } from "@/components/ui/DotBackground";
+import { LemonBand } from "@/components/ui/LemonBand";
 import { strings } from "@/strings";
 
 export const metadata: Metadata = {
@@ -13,12 +13,12 @@ export default function MethodologyPage() {
   const texts = strings.methodology;
   return (
     <main className="space-y-6">
-      <DotBackground className="-mx-4 px-4 pt-6 pb-2">
-        <header className="space-y-3">
-          <h1 className="text-4xl font-semibold tracking-tight">{texts.title}</h1>
+      <LemonBand className="pt-6 [--band-below:5rem] sm:pt-10">
+        <header className="space-y-5">
+          <h1 className="display text-[clamp(2rem,11vw,3rem)] sm:text-7xl">{texts.title}</h1>
           <p className="max-w-2xl text-lg text-ink-secondary">{texts.description}</p>
         </header>
-      </DotBackground>
+      </LemonBand>
       <div className="divide-y divide-neutral-200 rounded-3xl border border-neutral-200 bg-white px-6">
         <DataSection />
         <FailingSection />

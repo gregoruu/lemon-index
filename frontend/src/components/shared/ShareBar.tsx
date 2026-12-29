@@ -24,7 +24,7 @@ export function ShareBar({
     <div aria-hidden="true" className={cn("relative h-7", className)}>
       <span className="absolute inset-y-0 left-0 w-px bg-chart-axis" />
       <span
-        className={cn("absolute top-1/2 left-0 h-3 -translate-y-1/2 rounded-r", barClassName)}
+        className={cn("share-bar-fill absolute top-1/2 left-0 h-3 -translate-y-1/2 rounded-r", barClassName)}
         style={{ width: shareWidth, backgroundColor: color }}
       />
       <span

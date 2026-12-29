@@ -135,3 +135,43 @@ test("shows on the arrow button that a car is being opened", async ({ page }) =>
   releaseAnswer();
   await expect(page).toHaveURL("/models/lada/niva");
 });
+
+test("tells why one model fails with a car that follows the scrolling", async ({ page }) => {
+  await page.goto("/");
+  const story = page.locator(".fault-story");
+
+  await expect(story.getByRole("heading", { level: 2 })).toHaveText("Why does the most popular car in Estonia fail?");
+  await expect(story.locator(".story-step")).toHaveCount(5);
+  await expect(story.locator(".story-step").first().locator(".share-bar-fill").first()).toBeAttached();
+  await story.locator(".story-step").nth(1).scrollIntoViewIfNeeded();
+  await expect(story.locator(".story-car canvas")).toBeVisible();
+
+  await story.getByRole("link", { name: "Open the Mitsubishi Outlander" }).click();
+  await expect(page).toHaveURL("/models/mitsubishi/outlander");
+});
+
+test("shows every step of the story to people who prefer less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const steps = page.locator(".story-step h3");
+  await expect(steps).toHaveCount(5);
+  for (const step of await steps.all()) {
+    await expect(step).toHaveCSS("opacity", "1");
+  }
+});
+
+test("draws the failure rate by age while scrolling", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator(".age-curve");
+  const rate = section.locator(".age-rate");
+
+  await section.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
+  await expect(rate).not.toHaveText("16.0%");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(rate).toHaveText("16.0%");
+  await section.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
+  await page.waitForTimeout(500);
+  await expect(rate).toHaveText("16.0%");
+  await expect(section.getByRole("listitem").first()).toHaveText("4 years old: 4.0% failed");
+});

@@ -11,7 +11,7 @@ export function ShareImageFrame({ children }: { children: ReactNode }) {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 64,
-        backgroundColor: "#fafafa",
+        backgroundColor: "#ffd21f",
         color: "#191919",
       }}
     >

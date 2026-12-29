@@ -3,7 +3,6 @@ import {
   Color,
   DirectionalLight,
   DoubleSide,
-  Group,
   HemisphereLight,
   Mesh,
   MeshBasicMaterial,
@@ -18,39 +17,89 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { type BodyOutline, bodyOutline, heightAt } from "@/lib/car/bodyOutline";
 import type { BodyShape } from "@/lib/car/bodyShape";
-import { type CarMaterial, type CarPart, carParts } from "@/lib/car/carParts";
+import { type CarMaterial, carParts } from "@/lib/car/carParts";
 
-type CarViewOptions = {
-  container: HTMLElement;
-  shape: BodyShape;
-  groupCode: string;
-  highlightColor: string;
-  turns: boolean;
-};
-
-type Direction = {
+export type Direction = {
   around: number;
   down: number;
 };
 
+export type Highlights = Record<string, number>;
+
+export type CarView = {
+  look: (direction: Direction) => void;
+  highlight: (highlights: Highlights) => void;
+  remove: () => void;
+};
+
+type CarViewOptions = {
+  container: HTMLElement;
+  shape: BodyShape;
+  highlightColor: string;
+  draggable: boolean;
+  onDrag?: () => void;
+};
+
+type ShowCarOptions = {
+  container: HTMLElement;
+  shape: BodyShape;
+  highlightColor: string;
+  groupCode?: string;
+  turns: boolean;
+};
+
+type PaintedPart = {
+  groupCode: string;
+  material: MeshStandardMaterial;
+  color: Color;
+  opacity: number;
+};
+
 const startDirection: Direction = { around: 0.76, down: 1.3 };
 
-export function showCar({ container, shape, groupCode, highlightColor, turns }: CarViewOptions): () => void {
+export function showCar({ container, shape, highlightColor, groupCode, turns }: ShowCarOptions): () => void {
+  let stopTurning = () => {};
+  const view = createCarView({
+    container,
+    shape,
+    highlightColor,
+    draggable: true,
+    onDrag: () => stopTurning(),
+  });
+  const target = groupCode ? directionTo(groupCode) : startDirection;
+  const from = groupCode ? startDirection : { around: 2.3, down: 1.4 };
+  if (groupCode) {
+    view.highlight({ [groupCode]: 1 });
+  }
+  view.look(turns ? from : target);
+  if (turns) {
+    stopTurning = turnView(view, from, target);
+  }
+  return () => {
+    stopTurning();
+    view.remove();
+  };
+}
+
+export function createCarView({ container, shape, highlightColor, draggable, onDrag }: CarViewOptions): CarView {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.append(renderer.domElement);
 
   const outline = bodyOutline(shape);
-  const carHeight = heightAt(outline.upper, 0);
-  const middleOfCar = new Vector3(0, carHeight / 2, 0);
-  const scene = createScene(outline, groupCode, highlightColor);
+  const middleOfCar = new Vector3(0, heightAt(outline.upper, 0) / 2, 0);
+  const scene = createScene();
+  const parts = addCar(scene, outline);
   const camera = new PerspectiveCamera(28, 1, 0.1, 50);
   const controls = createControls(camera, renderer.domElement, middleOfCar);
-  const render = () => renderer.render(scene, camera);
-  const target = directionTo(groupCode);
-  placeCamera(camera, controls, turns ? startDirection : target, 7);
+  controls.enabled = draggable;
+  placeCamera(camera, controls, startDirection, 7);
   controls.update();
+  const render = () => renderer.render(scene, camera);
   controls.addEventListener("change", render);
+  if (onDrag) {
+    controls.addEventListener("start", onDrag);
+  }
 
   const sizeObserver = new ResizeObserver(() => {
     fitToContainer(container, renderer, camera, controls);
@@ -58,61 +107,76 @@ export function showCar({ container, shape, groupCode, highlightColor, turns }: 
     render();
   });
   sizeObserver.observe(container);
-  const stopTurning = turns ? turnCamera(camera, controls, target) : () => {};
-  controls.addEventListener("start", stopTurning);
 
-  return () => {
-    stopTurning();
-    sizeObserver.disconnect();
-    controls.dispose();
-    disposeScene(scene);
-    renderer.dispose();
-    renderer.forceContextLoss();
-    renderer.domElement.remove();
+  return {
+    look(direction) {
+      placeCamera(camera, controls, direction, controls.getDistance());
+      controls.update();
+    },
+    highlight(highlights) {
+      paintParts(parts, highlights, new Color(highlightColor));
+      render();
+    },
+    remove() {
+      sizeObserver.disconnect();
+      controls.dispose();
+      disposeScene(scene);
+      renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
+    },
   };
 }
 
-function createScene(outline: BodyOutline, groupCode: string, highlightColor: string): Scene {
+function createScene(): Scene {
   const scene = new Scene();
-  const car = new Group();
-  for (const part of carParts(outline)) {
-    car.add(createMesh(part, groupCode, highlightColor));
-  }
   const keyLight = new DirectionalLight("#ffffff", 2.6);
   keyLight.position.set(3, 6, 4);
   const fillLight = new DirectionalLight("#ffffff", 1.2);
   fillLight.position.set(-4, 3, -5);
   const skyLight = new HemisphereLight("#ffffff", "#aab4bf", 1.9);
-  scene.add(car, createShadow(), keyLight, fillLight, skyLight);
+  scene.add(createShadow(), keyLight, fillLight, skyLight);
   return scene;
 }
 
-function createMesh(part: CarPart, groupCode: string, highlightColor: string): Mesh {
-  const material = new MeshStandardMaterial(materialOf(part.material));
-  const isHighlighted = part.groupCode === groupCode;
-  if (isHighlighted) {
-    highlight(material, highlightColor);
-  }
-  const wheelsHideBrakes = groupCode === "1" && part.groupCode === "5";
-  if (wheelsHideBrakes) {
-    material.transparent = true;
-    material.opacity = 0.2;
-    material.depthWrite = false;
-  }
-  const mesh = new Mesh(part.geometry, material);
-  const isShell = part.material === "body" || part.material === "glass";
-  mesh.renderOrder = isShell ? 1 : 0;
-  return mesh;
+function addCar(scene: Scene, outline: BodyOutline): PaintedPart[] {
+  return carParts(outline).map((part) => {
+    const material = new MeshStandardMaterial(materialOf(part.material));
+    const mesh = new Mesh(part.geometry, material);
+    const isShell = part.material === "body" || part.material === "glass";
+    mesh.renderOrder = isShell ? 1 : 0;
+    scene.add(mesh);
+    const { groupCode } = part;
+    return { groupCode, material, color: material.color.clone(), opacity: material.opacity };
+  });
 }
 
-function highlight(material: MeshStandardMaterial, highlightColor: string) {
-  const color = new Color(highlightColor);
-  material.color = color;
-  material.emissive = color;
-  material.emissiveIntensity = 0.35;
-  if (material.transparent) {
-    material.opacity = 0.6;
+function paintParts(parts: PaintedPart[], highlights: Highlights, highlightColor: Color) {
+  const brakes = highlights["1"] ?? 0;
+  for (const { groupCode, material, color, opacity } of parts) {
+    const amount = highlights[groupCode] ?? 0;
+    material.color.lerpColors(color, highlightColor, amount);
+    material.emissive.copy(highlightColor);
+    material.emissiveIntensity = 0.35 * amount;
+    const isSeeThrough = opacity < 1;
+    if (isSeeThrough) {
+      material.opacity = opacity + (0.6 - opacity) * amount;
+    }
+    const isWheel = groupCode === "5";
+    if (isWheel) {
+      fadeWheel(material, brakes);
+    }
   }
+}
+
+function fadeWheel(material: MeshStandardMaterial, amount: number) {
+  const fades = amount > 0;
+  if (material.transparent !== fades) {
+    material.transparent = fades;
+    material.depthWrite = !fades;
+    material.needsUpdate = true;
+  }
+  material.opacity = 1 - 0.8 * amount;
 }
 
 function materialOf(material: CarMaterial): MeshStandardMaterialParameters {
@@ -164,7 +228,7 @@ function createControls(
   return controls;
 }
 
-function directionTo(groupCode: string): Direction {
+export function directionTo(groupCode: string): Direction {
   const directions: Record<string, Direction> = {
     "0": { around: 1.1, down: 1.35 },
     "1": { around: 0.5, down: 1.4 },
@@ -188,7 +252,7 @@ function placeCamera(
   camera.position.copy(controls.target).add(offset);
 }
 
-function turnCamera(camera: PerspectiveCamera, controls: OrbitControls, target: Direction): () => void {
+function turnView(view: CarView, from: Direction, target: Direction): () => void {
   const milliseconds = 900;
   const startedAt = performance.now();
   let frame = requestAnimationFrame(turn);
@@ -196,16 +260,19 @@ function turnCamera(camera: PerspectiveCamera, controls: OrbitControls, target: 
   function turn(now: number) {
     const part = Math.min(1, Math.max(0, (now - startedAt) / milliseconds));
     const eased = 1 - (1 - part) ** 3;
-    const around = startDirection.around + (target.around - startDirection.around) * eased;
-    const down = startDirection.down + (target.down - startDirection.down) * eased;
-    placeCamera(camera, controls, { around, down }, controls.getDistance());
-    controls.update();
+    view.look(directionBetween(from, target, eased));
     if (part < 1) {
       frame = requestAnimationFrame(turn);
     }
   }
 
   return () => cancelAnimationFrame(frame);
+}
+
+export function directionBetween(from: Direction, to: Direction, part: number): Direction {
+  const around = from.around + (to.around - from.around) * part;
+  const down = from.down + (to.down - from.down) * part;
+  return { around, down };
 }
 
 function fitToContainer(

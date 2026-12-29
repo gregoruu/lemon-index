@@ -28,6 +28,22 @@ export const strings = {
       pause: "Pause the cars",
       play: "Start the cars",
     },
+    story: {
+      heading: "Why does the most popular car in Estonia fail?",
+      mostInspected: (name: string, results: string, years: string) =>
+        `The ${name} has ${results} inspection results in ${years}, more than any other model.`,
+      description:
+        "The big number is the share of those results with the fault. The bars show what was wrong, and the grey line is the average car of the same age.",
+      averageCar: (averageShare: string) => `Average car of the same age: ${averageShare}`,
+      open: (name: string) => `Open the ${name}`,
+    },
+    age: {
+      heading: "How often the average car fails at each age",
+      description: (years: string) => `All passenger cars in Estonia, ${years}.`,
+      age: (age: number) => `${age} years old`,
+      axis: "Age of the car in years",
+      failed: (age: number, failureRate: string) => `${age} years old: ${failureRate} failed`,
+    },
     noMatch: (query: string) => `Nothing with enough inspections matches “${query}”.`,
   },
   failureRateTable: {

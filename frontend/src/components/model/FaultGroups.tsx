@@ -29,8 +29,8 @@ export function FaultGroups({ faultGroups, car, bodyShape }: FaultGroupsProps) {
   const maximum = barScaleMaximum(faultGroups);
   const items = faultGroups.map((faultGroup) => expandableItem(faultGroup, maximum, bodyShape));
   return (
-    <section className="space-y-4 pt-6">
-      <h2 className="text-2xl font-semibold">{strings.faultGroups.heading}</h2>
+    <section className="space-y-4">
+      <h2 className="display text-3xl sm:text-4xl">{strings.faultGroups.heading}</h2>
       <BarLegend />
       <SubgroupLoaderContext value={loadSubgroups}>
         <ExpandableCardList

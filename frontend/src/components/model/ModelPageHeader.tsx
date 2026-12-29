@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { CarModel } from "@/components/car/CarModel";
+import { MakeLogo } from "@/components/make/MakeLogo";
 import { Fact } from "@/components/shared/Fact";
-import { DotBackground } from "@/components/ui/DotBackground";
+import { LemonBand } from "@/components/ui/LemonBand";
 import type { Generation, ModelFailureRates } from "@/lib/api/models";
+import type { BodyShape } from "@/lib/car/bodyShape";
 import {
   firstRegistered,
   inspectionYears,
@@ -14,9 +17,10 @@ import { strings } from "@/strings";
 type ModelPageHeaderProps = {
   failureRates: ModelFailureRates;
   makeSlug: string;
+  bodyShape: BodyShape;
 };
 
-export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps) {
+export function ModelPageHeader({ failureRates, makeSlug, bodyShape }: ModelPageHeaderProps) {
   const texts = strings.modelPage;
   const { make, generation } = failureRates;
   const hasMakePage = failureRates.ageBands.length > 0 || generation !== undefined;
@@ -25,8 +29,8 @@ export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps
   const yearsText = inspectionYears(failureRates.years);
   const registeredText = firstRegistered(generation);
   return (
-    <DotBackground className="-mx-4 px-4 pt-1">
-      <header className="space-y-3">
+    <LemonBand className="grid gap-6 pt-1 [--band-below:8rem] lg:grid-cols-[1fr_27rem] lg:items-end">
+      <header className="relative space-y-4">
         <div className="h-6">
           {makeHref && (
             <Link
@@ -38,21 +42,27 @@ export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps
             </Link>
           )}
         </div>
-        <div className="grid">
-          <h1 className="text-4xl font-semibold tracking-tight [grid-area:1/1]">
-            <Title failureRates={failureRates} generation={generation} />
-          </h1>
-          {otherPages.map((otherGeneration) => (
-            <p
-              key={otherGeneration?.slug ?? "all"}
-              aria-hidden="true"
-              className="invisible text-4xl font-semibold tracking-tight [grid-area:1/1]"
-            >
-              <Title failureRates={failureRates} generation={otherGeneration} />
-            </p>
-          ))}
+        <div className="sm:flex sm:items-start sm:gap-5">
+          <MakeLogo
+            makeSlug={makeSlug}
+            className="absolute top-0 right-0 size-10 sm:static sm:size-15 lg:size-12"
+          />
+          <div className="grid">
+            <h1 className="display text-[clamp(2rem,11vw,3rem)] sm:text-6xl lg:text-5xl [grid-area:1/1]">
+              <Title failureRates={failureRates} generation={generation} />
+            </h1>
+            {otherPages.map((otherGeneration) => (
+              <p
+                key={otherGeneration?.slug ?? "all"}
+                aria-hidden="true"
+                className="invisible display text-[clamp(2rem,11vw,3rem)] sm:text-6xl lg:text-5xl [grid-area:1/1]"
+              >
+                <Title failureRates={failureRates} generation={otherGeneration} />
+              </p>
+            ))}
+          </div>
         </div>
-        <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="grid gap-4">
           <div className="grid max-w-2xl text-lg text-ink-secondary sm:min-h-[3.5rem]">
             <p className="[grid-area:1/1]">
               <Description failureRates={failureRates} generation={generation} />
@@ -67,13 +77,14 @@ export function ModelPageHeader({ failureRates, makeSlug }: ModelPageHeaderProps
               </p>
             ))}
           </div>
-          <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm lg:pb-1">
+          <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
             <Fact label={texts.inspectionYears} value={yearsText} />
             <Fact label={texts.firstRegistered} value={registeredText} />
           </dl>
         </div>
       </header>
-    </DotBackground>
+      <CarModel shape={bodyShape} className="hidden lg:-mt-6 lg:block lg:h-64" />
+    </LemonBand>
   );
 }
 
@@ -107,7 +118,7 @@ function Title({ failureRates, generation }: PageTextProps) {
       {generation && (
         <>
           {" "}
-          <span className="font-normal text-neutral-500">{generation.code}</span>
+          <span className="text-ink/55">{generation.code}</span>
         </>
       )}
     </>

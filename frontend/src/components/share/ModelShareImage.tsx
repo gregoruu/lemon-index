@@ -30,7 +30,7 @@ function RateBars({ name, total }: RateBarsProps) {
   const highestRate = Math.max(failureRate, averageFailureRate);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      <RateBar label={name} rate={failureRate} highestRate={highestRate} color="#257de0" />
+      <RateBar label={name} rate={failureRate} highestRate={highestRate} color="#191919" />
       <RateBar
         label={strings.registrationYears.averageCarOfTheseYears}
         rate={averageFailureRate}

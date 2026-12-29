@@ -9,6 +9,24 @@
     "url" : "http://localhost"
   } ],
   "paths" : {
+    "/api/average-car" : {
+      "get" : {
+        "operationId" : "averageCar",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AverageCar"
+                }
+              }
+            },
+            "description" : "Failure rate of all cars by age, ages with at least 100 inspection results"
+          }
+        },
+        "tags" : [ "average-car-controller" ]
+      }
+    },
     "/api/makes/{makeSlug}" : {
       "get" : {
         "operationId" : "make",
@@ -293,6 +311,43 @@
           }
         },
         "required" : [ "ageBand", "averageFailureRate", "failureRate" ]
+      },
+      "AgeFailureRate" : {
+        "type" : "object",
+        "properties" : {
+          "age" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "failureRate" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "vehicles" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "age", "failureRate", "vehicles" ]
+      },
+      "AverageCar" : {
+        "type" : "object",
+        "properties" : {
+          "ages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AgeFailureRate"
+            }
+          },
+          "years" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "ages", "years" ]
       },
       "FaultGroup" : {
         "type" : "object",
