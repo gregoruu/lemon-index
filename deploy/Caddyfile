@@ -1,4 +1,15 @@
+{
+	order rate_limit before basic_auth
+}
+
 {$SITE_ADDRESS} {
 	encode
+	rate_limit {
+		zone visitor {
+			key {remote_host}
+			window 1m
+			events 600
+		}
+	}
 	reverse_proxy frontend:3000
 }

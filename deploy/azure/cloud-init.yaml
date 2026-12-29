@@ -11,6 +11,7 @@ packages:
   - docker-compose-v2
   - unattended-upgrades
   - systemd-zram-generator
+  - vnstat
 
 write_files:
   - path: /etc/systemd/zram-generator.conf
@@ -23,11 +24,49 @@ write_files:
     content: |
       vm.swappiness = 180
       vm.page-cluster = 0
+  - path: /usr/local/bin/limit-traffic
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      monthly_limit=$((80 * 1000 ** 3))
+      stopped_marker=/var/lib/lemon-index-traffic-stopped
+      queue=$(tc qdisc show dev eth0 root)
+      if [[ $queue != *tbf* ]]; then
+        tc qdisc replace dev eth0 root tbf rate 100mbit burst 256kb latency 100ms
+      fi
+      cd /opt/lemon-index
+      sent_this_month=$(vnstat --iface eth0 --oneline b | cut --delimiter=";" --fields=10 --only-delimited)
+      if (( ${sent_this_month:-0} > monthly_limit )); then
+        touch "$stopped_marker"
+        docker compose stop caddy
+      elif [[ -e $stopped_marker ]]; then
+        docker compose start caddy
+        rm "$stopped_marker"
+      fi
+  - path: /etc/systemd/system/limit-traffic.service
+    content: |
+      [Unit]
+      After=docker.service vnstat.service
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/bin/limit-traffic
+  - path: /etc/systemd/system/limit-traffic.timer
+    content: |
+      [Timer]
+      OnBootSec=1min
+      OnUnitActiveSec=1min
+      AccuracySec=5s
+      [Install]
+      WantedBy=timers.target
 
 runcmd:
   - [systemctl, start, systemd-zram-setup@zram0.service]
   - [sysctl, --quiet, --system]
   - [systemctl, disable, --now, multipathd.socket, multipathd.service, ModemManager.service, udisks2.service, fwupd-refresh.timer]
   - [systemctl, mask, --now, fwupd.service]
+  - [sed, --in-place, "s/^;SaveInterval .*/SaveInterval 1/", /etc/vnstat.conf]
+  - [systemctl, restart, vnstat]
+  - [systemctl, enable, --now, limit-traffic.timer]
   - [usermod, -aG, docker, azureuser]
   - [install, -d, -o, azureuser, -g, azureuser, /opt/lemon-index]

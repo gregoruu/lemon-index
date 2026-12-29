@@ -93,6 +93,11 @@ jobs:
       - name: Build the frontend image
         run: docker build --platform linux/amd64 --tag lemon-index-frontend frontend
 
+      - name: Build the Caddy image and check its settings
+        run: |
+          docker build --platform linux/amd64 --tag lemon-index-caddy --file deploy/caddy.Dockerfile deploy
+          docker run --rm --env SITE_ADDRESS=localhost --volume ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro lemon-index-caddy caddy validate --config /etc/caddy/Caddyfile
+
   deploy:
     needs: [backend, frontend, images]
     if: github.event_name == 'push' && vars.DEPLOY_HOST != ''
@@ -124,9 +129,10 @@ jobs:
         run: |
           docker build --platform linux/amd64 --tag lemon-index-backend backend
           docker build --platform linux/amd64 --build-arg NEXT_PUBLIC_ANALYTICS_TOKEN --build-arg NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION --tag lemon-index-frontend frontend
+          docker build --platform linux/amd64 --tag lemon-index-caddy --file deploy/caddy.Dockerfile deploy
 
       - name: Send the images to the server
-        run: docker save lemon-index-backend lemon-index-frontend | gzip | ssh "$SERVER" docker load
+        run: docker save lemon-index-backend lemon-index-frontend lemon-index-caddy | gzip | ssh "$SERVER" docker load
 
       - name: Start the new version
         run: |
