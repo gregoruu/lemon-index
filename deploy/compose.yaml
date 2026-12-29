@@ -2,7 +2,7 @@ name: lemon-index
 
 services:
   caddy:
-    image: caddy:2.11-alpine
+    image: lemon-index-caddy
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
