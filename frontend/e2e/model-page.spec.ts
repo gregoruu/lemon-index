@@ -269,6 +269,19 @@ test("fits a narrow screen without scrolling sideways", async ({ page }) => {
   expect(contentWidth).toBe(320);
 });
 
+test("keeps the interval and the inspection results apart on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/models/toyota/corolla-verso");
+
+  const interval = page.getByText("19.6%–22.2%", { exact: true }).first();
+  const results = page.getByText("3,708", { exact: true }).first();
+  const intervalBox = await interval.boundingBox();
+  const resultsBox = await results.boundingBox();
+  const intervalEnd = (intervalBox?.x ?? 0) + (intervalBox?.width ?? 0);
+  expect(intervalBox?.width).toBeGreaterThan(100);
+  expect(resultsBox?.x).toBeGreaterThan(intervalEnd + 8);
+});
+
 test("names the only registration year on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/models/tesla/model-3");

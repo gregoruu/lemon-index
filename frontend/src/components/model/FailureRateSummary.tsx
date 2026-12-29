@@ -35,10 +35,14 @@ export function FailureRateSummary({
       >
         <LineKey className="bg-chart-average" />
       </SummaryItem>
-      <SummaryItem label={texts.interval} value={intervalText(total)}>
+      <SummaryItem label={texts.interval} value={intervalText(total)} className="min-w-max">
         <span aria-hidden="true" className="mr-2 h-3 w-4 shrink-0 rounded-sm bg-chart-band" />
       </SummaryItem>
-      <SummaryItem label={strings.modelPage.inspectionResults} value={formatCount(total.vehicles)} />
+      <SummaryItem
+        label={strings.modelPage.inspectionResults}
+        value={formatCount(total.vehicles)}
+        className="max-[359px]:pl-6"
+      />
     </dl>
   );
 }
@@ -49,12 +53,21 @@ type SummaryItemProps = {
   labelEnd?: string;
   value: string;
   strong?: boolean;
+  className?: string;
   children?: ReactNode;
 };
 
-function SummaryItem({ label, narrowLabel, labelEnd, value, strong = false, children }: SummaryItemProps) {
+function SummaryItem({
+  label,
+  narrowLabel,
+  labelEnd,
+  value,
+  strong = false,
+  className,
+  children,
+}: SummaryItemProps) {
   return (
-    <div className="min-w-0 not-first:shrink-0">
+    <div className={cn("min-w-0 not-first:shrink-0", className)}>
       <dt className="flex items-center text-ink-secondary">
         {children}
         {narrowLabel && <span className="truncate sm:hidden">{narrowLabel}</span>}
