@@ -29,7 +29,7 @@ export function ModelPageHeader({ failureRates, makeSlug, bodyShape }: ModelPage
   const yearsText = inspectionYears(failureRates.years);
   const registeredText = firstRegistered(generation);
   return (
-    <LemonBand className="grid gap-6 pt-1 [--band-below:8rem] lg:grid-cols-[1fr_27rem] lg:items-end">
+    <LemonBand className="grid gap-6 pt-1 [--band-below:8rem] lg:grid-cols-[1fr_26rem] lg:items-end">
       <header className="relative space-y-4">
         <div className="h-6">
           {makeHref && (
@@ -42,7 +42,7 @@ export function ModelPageHeader({ failureRates, makeSlug, bodyShape }: ModelPage
             </Link>
           )}
         </div>
-        <div className="sm:flex sm:items-start sm:gap-5">
+        <div className="sm:flex sm:items-start sm:gap-5 lg:gap-4">
           <MakeLogo
             makeSlug={makeSlug}
             className="absolute top-0 right-0 size-10 sm:static sm:size-15 lg:size-12"
