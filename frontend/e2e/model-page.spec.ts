@@ -402,3 +402,34 @@ test("loads the details of a fault group only when it is opened", async ({ page 
 
   expect(requests).toEqual(["?car=bmw%2F3-series%2Fe90&group=1"]);
 });
+
+test("shows the car when a fault group is opened", async ({ page }) => {
+  await page.goto("/models/bmw/3-series");
+  await expect(page.locator(".car-model")).toHaveCount(0);
+
+  await page.locator(".fault-group-row").filter({ hasText: "Brakes" }).click();
+  const card = page.locator(".expanded-card");
+  const car = card.getByRole("img", { name: "Drawing of a car, highlighted: Brakes" });
+
+  await expect(car.locator("canvas")).toBeVisible();
+  await expect(card.locator(".fault-subgroup-row")).toHaveCount(5);
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".car-model")).toHaveCount(0);
+});
+
+test("loads the 3D code only when a fault group is opened", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "script") {
+      scripts.push(response.url());
+    }
+  });
+  await page.goto("/models/bmw/3-series", { waitUntil: "networkidle" });
+  const scriptsBeforeOpening = scripts.length;
+
+  await page.locator(".fault-group-row").filter({ hasText: "Brakes" }).click();
+  await expect(page.locator(".car-model canvas")).toBeVisible();
+
+  expect(scripts.length).toBeGreaterThan(scriptsBeforeOpening);
+});

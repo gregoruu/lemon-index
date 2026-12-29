@@ -85,6 +85,7 @@ export const strings = {
       `of these cars vs ${averageShare} of the average car of the same age`,
     inspectionResults: (vehiclesWithFault: string, vehicles: string) =>
       `${vehiclesWithFault} of ${vehicles} inspection results`,
+    carLabel: (groupName: string) => `Drawing of a car, highlighted: ${groupName}`,
     close: "Close",
     loading: "Loading the details",
     loadingFailed: "Could not load the details.",

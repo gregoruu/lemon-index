@@ -21,7 +21,8 @@
     "react-dom": "19.3.1",
     "react-is": "19.3.1",
     "recharts": "3.11.3",
-    "tailwind-merge": "3.7.3"
+    "tailwind-merge": "3.7.3",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -31,6 +32,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.3.0",
