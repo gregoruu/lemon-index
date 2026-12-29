@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import type { BodyShape } from "@/lib/car/bodyShape";
 import { faultGroupName } from "@/lib/model/faultGroups";
+import { cn } from "@/lib/utils";
 import { strings } from "@/strings";
 
 type CarModelProps = {
   shape: BodyShape;
-  groupCode: string;
+  groupCode?: string;
+  className?: string;
 };
 
-export function CarModel({ shape, groupCode }: CarModelProps) {
+export function CarModel({ shape, groupCode, className }: CarModelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -19,6 +21,10 @@ export function CarModel({ shape, groupCode }: CarModelProps) {
     let removeCar = () => {};
 
     async function loadCar() {
+      const isShown = containerRef.current && getComputedStyle(containerRef.current).display !== "none";
+      if (!isShown) {
+        return;
+      }
       const { showCar } = await import("@/lib/car/carView");
       const container = containerRef.current;
       if (left || !container) {
@@ -39,13 +45,17 @@ export function CarModel({ shape, groupCode }: CarModelProps) {
   if (failed) {
     return null;
   }
-  const label = strings.faultGroups.carLabel(faultGroupName(groupCode));
+  const label = groupCode ? strings.faultGroups.carLabel(faultGroupName(groupCode)) : undefined;
   return (
     <div
       ref={containerRef}
-      role="img"
+      role={label && "img"}
       aria-label={label}
-      className="car-model h-56 cursor-grab overflow-hidden text-chart-model active:cursor-grabbing sm:h-64"
+      aria-hidden={label ? undefined : true}
+      className={cn(
+        "car-model h-56 cursor-grab overflow-hidden text-lemon active:cursor-grabbing sm:h-64",
+        className,
+      )}
     />
   );
 }

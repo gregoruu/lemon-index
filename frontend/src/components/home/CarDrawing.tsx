@@ -61,7 +61,7 @@ export function CarDrawing({ body }: { body: CarBody }) {
       {roofRails && <path d={roofRails} stroke="#3a3a3a" strokeWidth="2.5" strokeLinecap="round" />}
       <path d={shell} fill="var(--car-color)" className="transition-[fill] duration-300" />
       {cladding && <path d={cladding} fill="#2b2b2b" fillOpacity="0.85" />}
-      <path d={windows} fill="#dfe9ee" />
+      <path d={windows} fill="#39434d" />
       <path d={doors} stroke="black" strokeOpacity="0.18" strokeWidth="1.3" fill="none" />
       {wheels.map((x) => (
         <Wheel key={x} x={x} y={axle} radius={wheelRadius} />

@@ -1,17 +1,47 @@
 @import "tailwindcss";
 
 @theme {
+  --font-display: var(--font-archivo);
+  --color-lemon: #ffd21f;
+  --color-asphalt: #1b1c1e;
   --color-ink: #191919;
   --color-ink-secondary: #666666;
-  --color-chart-model: #257de0;
+  --color-chart-model: #191919;
   --color-chart-second-model: #d9541e;
   --color-chart-third-model: #00937a;
   --color-chart-fourth-model: #4a3aa7;
   --color-chart-fifth-model: #8c1d5a;
-  --color-chart-band: rgb(37 125 224 / 14%);
+  --color-chart-band: rgb(255 210 31 / 42%);
   --color-chart-average: #8a8a8a;
   --color-chart-grid: #e7e7e7;
   --color-chart-axis: #c2c2c2;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lemon-band,
+.site-header {
+  --color-ink-secondary: #4d4310;
+}
+
+.lemon-band::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -5rem;
+  bottom: calc(-1 * var(--band-below, 0rem));
+  left: 50%;
+  width: 100vw;
+  translate: -50%;
+  background: var(--color-lemon);
 }
 
 @layer base {
@@ -29,12 +59,23 @@
     animation: page-enter 0.25s ease-out;
   }
 
+  .rising-letter {
+    animation: rising-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--letter) * 35ms);
+  }
+
   .ratio-dot {
     animation: ratio-dot 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .ratio-interval {
     animation: ratio-interval 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes rising-letter {
+  from {
+    transform: translateY(105%) rotate(8deg);
   }
 }
 

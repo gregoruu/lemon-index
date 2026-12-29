@@ -68,8 +68,8 @@ function RatioDot({ overall, index, scale }: RatioDotProps) {
         className={cn(
           "ratio-interval absolute top-1/2 h-1 -translate-y-1/2 rounded-full",
           isCutOff
-            ? "bg-linear-to-r from-chart-model/25 from-60% to-transparent"
-            : "bg-chart-model/25",
+            ? "bg-linear-to-r from-lemon from-60% to-transparent"
+            : "bg-lemon",
         )}
         style={intervalStyle}
       />

@@ -24,7 +24,7 @@ export function CompareChartCard({
   }
   return (
     <ElevatedCard className="p-3 sm:p-6 sm:pb-4">
-      <div className="h-[clamp(360px,100svh_-_380px,600px)]">
+      <div className="h-[clamp(360px,100svh_-_400px,600px)]">
         <CompareChart
           placedCars={placedCars}
           highlightedSlot={highlightedSlot}

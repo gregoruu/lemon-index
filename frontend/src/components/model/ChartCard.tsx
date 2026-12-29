@@ -28,7 +28,7 @@ export function ChartCard({ failureRates, makeSlug, modelSlug }: ChartCardProps)
             />
           )}
         </div>
-        <div className="h-[clamp(300px,100svh_-_500px,560px)]">
+        <div className="h-[clamp(300px,100svh_-_570px,560px)]">
           {registrationYearTotal ? (
             <FailureRateChart
               registrationYears={registrationYears}

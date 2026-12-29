@@ -123,7 +123,7 @@ function ExpandedCard({ active, onClose, cardRef, listId, closeLabel }: Expanded
       </AnimatePresence>
       <AnimatePresence>
         {active && (
-          <div className="fixed inset-0 z-100 grid place-items-center p-4">
+          <div data-lenis-prevent className="fixed inset-0 z-100 grid place-items-center p-4">
             <motion.div
               ref={cardRef}
               layoutId={`card-${active.id}-${listId}`}

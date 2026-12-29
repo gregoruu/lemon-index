@@ -15,9 +15,9 @@ export function SiteNavigation() {
   const onHomePage = pathname === "/";
   const searchModels = useSearchModels();
   return (
-    <header>
+    <header className="site-header">
       <nav aria-label={texts.label} className="relative z-60 flex h-16 items-center justify-between text-sm max-[359px]:text-[13px] sm:h-20 sm:text-base">
-        <NavigationLink href="/" className="text-lg font-semibold whitespace-nowrap tracking-tight text-ink max-[359px]:text-base sm:text-xl">
+        <NavigationLink href="/" className="display text-base whitespace-nowrap text-ink max-[359px]:text-sm sm:text-xl">
           {strings.title}
         </NavigationLink>
         <div className="flex items-center gap-3 max-[359px]:gap-2 sm:gap-6">

@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/average-car": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["averageCar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/makes/{makeSlug}": {
         parameters: {
             query?: never;
@@ -127,6 +143,18 @@ export interface components {
             averageFailureRate: number;
             /** Format: double */
             failureRate: number;
+        };
+        AgeFailureRate: {
+            /** Format: int32 */
+            age: number;
+            /** Format: double */
+            failureRate: number;
+            /** Format: int64 */
+            vehicles: number;
+        };
+        AverageCar: {
+            ages: components["schemas"]["AgeFailureRate"][];
+            years: number[];
         };
         FaultGroup: {
             /** Format: double */
@@ -253,6 +281,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    averageCar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Failure rate of all cars by age, ages with at least 100 inspection results */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AverageCar"];
+                };
+            };
+        };
+    };
     make: {
         parameters: {
             query?: never;

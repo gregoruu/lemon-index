@@ -728,6 +728,13 @@ function modelList(): ModelSummary[] {
 
 function answer(request: IncomingMessage, response: ServerResponse) {
   const path = request.url ?? "";
+  if (path === "/api/average-car") {
+    const ages = [4, 8, 12, 16].map((age) => ({ age, vehicles: 1000, failureRate: age / 100 }));
+    const body = JSON.stringify({ years: [2023, 2024, 2025], ages });
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(body);
+    return;
+  }
   if (path === "/api/models") {
     const body = JSON.stringify(modelList());
     response.writeHead(200, { "Content-Type": "application/json" });

@@ -405,7 +405,6 @@ test("loads the details of a fault group only when it is opened", async ({ page 
 
 test("shows the car when a fault group is opened", async ({ page }) => {
   await page.goto("/models/bmw/3-series");
-  await expect(page.locator(".car-model")).toHaveCount(0);
 
   await page.locator(".fault-group-row").filter({ hasText: "Brakes" }).click();
   const card = page.locator(".expanded-card");
@@ -415,10 +414,11 @@ test("shows the car when a fault group is opened", async ({ page }) => {
   await expect(card.locator(".fault-subgroup-row")).toHaveCount(5);
 
   await page.keyboard.press("Escape");
-  await expect(page.locator(".car-model")).toHaveCount(0);
+  await expect(car).toHaveCount(0);
 });
 
-test("loads the 3D code only when a fault group is opened", async ({ page }) => {
+test("loads the 3D code on a phone only when a fault group is opened", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
   const scripts: string[] = [];
   page.on("response", (response) => {
     if (response.request().resourceType() === "script") {
@@ -429,7 +429,7 @@ test("loads the 3D code only when a fault group is opened", async ({ page }) => 
   const scriptsBeforeOpening = scripts.length;
 
   await page.locator(".fault-group-row").filter({ hasText: "Brakes" }).click();
-  await expect(page.locator(".car-model canvas")).toBeVisible();
+  await expect(page.locator(".expanded-card .car-model canvas")).toBeVisible();
 
   expect(scripts.length).toBeGreaterThan(scriptsBeforeOpening);
 });

@@ -18,7 +18,7 @@ export function ExampleComparisons({ models, onChoose }: ExampleComparisonsProps
     return null;
   }
   return (
-    <div className="flex flex-wrap items-baseline gap-x-4 px-1 text-sm text-ink-secondary sm:content-center sm:pl-4 md:col-span-2 xl:col-span-3">
+    <div className="flex flex-wrap items-baseline gap-x-4 px-1 text-sm text-ink sm:content-center sm:pl-4 md:col-span-2 xl:col-span-3">
       <p>{strings.compare.examples}</p>
       <ul className="contents">
         {examples.map((example) => (
