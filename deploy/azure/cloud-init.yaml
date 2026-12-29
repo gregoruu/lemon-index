@@ -10,7 +10,24 @@ packages:
   - docker.io
   - docker-compose-v2
   - unattended-upgrades
+  - systemd-zram-generator
+
+write_files:
+  - path: /etc/systemd/zram-generator.conf
+    content: |
+      [zram0]
+      zram-size = ram
+      compression-algorithm = zstd
+      swap-priority = 100
+  - path: /etc/sysctl.d/99-lemon-index.conf
+    content: |
+      vm.swappiness = 180
+      vm.page-cluster = 0
 
 runcmd:
+  - [systemctl, start, systemd-zram-setup@zram0.service]
+  - [sysctl, --quiet, --system]
+  - [systemctl, disable, --now, multipathd.socket, multipathd.service, ModemManager.service, udisks2.service, fwupd-refresh.timer]
+  - [systemctl, mask, --now, fwupd.service]
   - [usermod, -aG, docker, azureuser]
   - [install, -d, -o, azureuser, -g, azureuser, /opt/lemon-index]
