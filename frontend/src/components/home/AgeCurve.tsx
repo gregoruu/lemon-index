@@ -21,6 +21,7 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
   const texts = strings.home.age;
   const lastIndex = ages.length - 1;
   const sectionRef = useRef<HTMLElement>(null);
+  const chartRef = useRef<HTMLDivElement>(null);
   const [scrolledTo, setScrolledTo] = useState(lastIndex);
   const [pointedTo, setPointedTo] = useState<number>();
   const position = pointedTo ?? scrolledTo;
@@ -31,16 +32,16 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
       let drawnTo = 0;
 
       function drawTo({ progress }: ScrollTrigger) {
-        drawnTo = Math.max(drawnTo, Math.min(1, progress / 0.9) * lastIndex);
+        drawnTo = Math.max(drawnTo, progress * lastIndex);
         setScrolledTo(drawnTo);
       }
 
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
         ScrollTrigger.create({
-          trigger: sectionRef.current,
-          start: "top 30%",
-          end: "bottom bottom",
+          trigger: chartRef.current,
+          start: "top 75%",
+          end: "bottom 60%",
           onUpdate: (trigger) => {
             setPointedTo(undefined);
             drawTo(trigger);
@@ -53,25 +54,25 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
   );
 
   return (
-    <section ref={sectionRef} className="age-curve motion-safe:h-[180svh]">
-      <div className="top-0 flex flex-col justify-center gap-8 py-16 motion-safe:sticky motion-safe:h-svh">
-        <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
-          <div>
-            <h2 className="display max-w-3xl text-[clamp(2rem,9vw,2.5rem)] sm:text-6xl">{texts.heading}</h2>
-            <p className="mt-4 max-w-xl text-lg text-ink-secondary">{texts.description(years)}</p>
-          </div>
-          <p aria-hidden="true" className="tabular-nums lg:text-right">
-            <span className="block text-lg">{texts.age(shown.age)}</span>
-            <span className="age-rate display block text-6xl sm:text-8xl">{formatPercent(shown.failureRate)}</span>
-          </p>
+    <section ref={sectionRef} className="age-curve flex flex-col gap-8 py-20 sm:py-32">
+      <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
+        <div>
+          <h2 className="display max-w-3xl text-[clamp(2rem,9vw,2.5rem)] sm:text-6xl">{texts.heading}</h2>
+          <p className="mt-4 max-w-xl text-lg text-ink-secondary">{texts.description(years)}</p>
         </div>
-        <Curve ages={ages} position={position} onPoint={setPointedTo} />
-        <ul className="sr-only">
-          {ages.map(({ age, failureRate }) => (
-            <li key={age}>{texts.failed(age, formatPercent(failureRate))}</li>
-          ))}
-        </ul>
+        <p aria-hidden="true" className="tabular-nums lg:text-right">
+          <span className="block text-lg">{texts.age(shown.age)}</span>
+          <span className="age-rate display block text-6xl sm:text-8xl">{formatPercent(shown.failureRate)}</span>
+        </p>
       </div>
+      <div ref={chartRef}>
+        <Curve ages={ages} position={position} onPoint={setPointedTo} />
+      </div>
+      <ul className="sr-only">
+        {ages.map(({ age, failureRate }) => (
+          <li key={age}>{texts.failed(age, formatPercent(failureRate))}</li>
+        ))}
+      </ul>
     </section>
   );
 }
