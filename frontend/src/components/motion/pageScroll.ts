@@ -10,6 +10,15 @@ export function isPageGliding(): boolean {
   return lenis?.isScrolling === "smooth";
 }
 
+export function glideTo(target: string): boolean {
+  if (!lenis) {
+    return false;
+  }
+  lenis.resize();
+  lenis.scrollTo(target);
+  return true;
+}
+
 export function movePageBy(distance: number) {
   if (!lenis) {
     window.scrollBy({ top: distance, behavior: "instant" });

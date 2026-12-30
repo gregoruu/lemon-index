@@ -4,10 +4,13 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type PointerEvent, useId, useRef, useState } from "react";
+import { AgeFaults } from "@/components/home/AgeFaults";
 import { isPageGliding, movePageBy } from "@/components/motion/pageScroll";
-import { useElementWidth } from "@/hooks/useElementWidth";
+import { useElementSize } from "@/hooks/useElementSize";
 import type { AgeFailureRate } from "@/lib/api/models";
-import { formatPercent } from "@/lib/format";
+import { formatCount, formatPercent } from "@/lib/format";
+import { faultsAtAge } from "@/lib/home/ageFaults";
+import { faultGroupName } from "@/lib/model/faultGroups";
 import { areaPath, gridRates, heightOf, linePath, pointAt } from "@/lib/home/ageCurve";
 import { strings } from "@/strings";
 
@@ -72,6 +75,7 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
           onRefresh: drawTo,
         });
         ScrollTrigger.addEventListener("scrollEnd", releasePage);
+        ScrollTrigger.refresh();
         return () => ScrollTrigger.removeEventListener("scrollEnd", releasePage);
       });
     },
@@ -79,27 +83,43 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
   );
 
   return (
-    <section ref={sectionRef} className="age-curve motion-safe:h-[180svh]">
-      <div
-        ref={stageRef}
-        className="top-0 flex flex-col justify-center gap-8 py-16 motion-safe:sticky motion-safe:h-svh"
-      >
-        <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
+    <section
+      ref={sectionRef}
+      id="failures-by-age"
+      className="age-curve relative left-1/2 w-screen -translate-x-1/2 bg-asphalt text-white motion-safe:h-[180svh] [--color-chart-grid:#38393c] [--color-ink-secondary:#b4b6ba]"
+    >
+      <div ref={stageRef} className="top-0 motion-safe:sticky motion-safe:h-svh">
+        <div className="mx-auto flex h-full max-w-6xl flex-col gap-4 px-4 pt-8 pb-6 sm:gap-8 sm:pt-14 sm:pb-10">
           <div>
-            <h2 className="display max-w-3xl text-[clamp(2rem,9vw,2.5rem)] sm:text-6xl">{texts.heading}</h2>
-            <p className="mt-4 max-w-xl text-lg text-ink-secondary">{texts.description(years)}</p>
+            <h2 className="display max-w-4xl text-[clamp(1.75rem,8vw,2.25rem)] sm:text-5xl xl:text-6xl">
+              {texts.heading}
+            </h2>
+            <p className="mt-2 text-ink-secondary sm:mt-3 sm:text-lg">{texts.description(years)}</p>
           </div>
-          <p aria-hidden="true" className="tabular-nums lg:text-right">
-            <span className="block text-lg">{texts.age(shown.age)}</span>
-            <span className="age-rate display block text-6xl sm:text-8xl">{formatPercent(shown.failureRate)}</span>
-          </p>
+          <div className="grid min-h-0 flex-1 gap-x-12 gap-y-4 grid-rows-[auto_minmax(0,1fr)_auto] lg:max-h-[34rem] lg:grid-cols-[1fr_21rem] lg:grid-rows-[auto_1fr]">
+            <div aria-hidden="true" className="flex items-end justify-between gap-4 tabular-nums lg:block">
+              <p className="age-rate display shrink-0 text-5xl whitespace-nowrap text-lemon lg:text-7xl">{formatPercent(shown.failureRate)}</p>
+              <p className="text-right text-sm lg:mt-3 lg:text-left lg:text-base">
+                <span className="block font-medium">{texts.age(shown.age)}</span>
+                <span className="block text-ink-secondary">{texts.results(formatCount(shown.vehicles))}</span>
+              </p>
+            </div>
+            <div className="min-h-44 motion-reduce:h-96 lg:order-first lg:row-span-2">
+              <Curve ages={ages} position={position} onPoint={setPointedTo} />
+            </div>
+            <AgeFaults ages={ages} index={Math.round(position)} />
+          </div>
+          <ul className="sr-only">
+            {ages.map(({ age, failureRate }, index) => (
+              <li key={age}>
+                {texts.failed(age, formatPercent(failureRate))}
+                {faultsAtAge(ages, index).map(({ code, share }) => (
+                  <span key={code}>{`, ${faultGroupName(code)} ${formatPercent(share)}`}</span>
+                ))}
+              </li>
+            ))}
+          </ul>
         </div>
-        <Curve ages={ages} position={position} onPoint={setPointedTo} />
-        <ul className="sr-only">
-          {ages.map(({ age, failureRate }) => (
-            <li key={age}>{texts.failed(age, formatPercent(failureRate))}</li>
-          ))}
-        </ul>
       </div>
     </section>
   );
@@ -112,10 +132,11 @@ type CurveProps = {
 };
 
 function Curve({ ages, position, onPoint }: CurveProps) {
-  const { ref, width } = useElementWidth<HTMLDivElement>();
+  const { ref, width, height: boxHeight } = useElementSize<HTMLDivElement>();
   const clipId = useId();
   const labelWidth = 44;
-  const height = 340;
+  const axisHeight = 52;
+  const height = Math.max(0, boxHeight - axisHeight);
   const rates = gridRates(ages);
   const size = { width: Math.max(0, width - labelWidth - 12), height, highestRate: rates[rates.length - 1] };
   const { x, y } = pointAt(ages, position, size);
@@ -131,16 +152,16 @@ function Curve({ ages, position, onPoint }: CurveProps) {
   }
 
   return (
-    <div ref={ref} aria-hidden="true" className="h-96">
-      {width > 0 && (
+    <div ref={ref} aria-hidden="true" className="relative h-full">
+      {height > 0 && (
         <svg
           width={width}
-          height={384}
-          className="overflow-visible text-xs text-ink-secondary"
+          height={boxHeight}
+          className="absolute inset-0 overflow-visible text-xs text-ink-secondary"
           onPointerMove={pointTo}
           onPointerLeave={() => onPoint(undefined)}
         >
-          <rect width={width} height={384} fill="transparent" />
+          <rect width={width} height={boxHeight} fill="transparent" />
           <clipPath id={clipId}>
             <rect x={-4} y={-10} width={x + 4} height={height + 20} />
           </clipPath>
@@ -177,12 +198,12 @@ function Curve({ ages, position, onPoint }: CurveProps) {
               <path
                 d={linePath(ages, size)}
                 fill="none"
-                stroke="var(--color-ink)"
+                stroke="white"
                 strokeWidth="3"
                 strokeLinejoin="round"
               />
             </g>
-            <circle cx={x} cy={y} r="8" fill="var(--color-ink)" stroke="white" strokeWidth="3" />
+            <circle cx={x} cy={y} r="8" fill="white" stroke="var(--color-asphalt)" strokeWidth="3" />
           </g>
         </svg>
       )}

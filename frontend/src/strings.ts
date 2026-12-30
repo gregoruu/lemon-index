@@ -34,14 +34,19 @@ export const strings = {
         `The ${name} has ${results} inspection results in ${years}, more than any other model.`,
       description:
         "The big number is the share of those results with the fault. The bars show what was wrong, and the grey line is the average car of the same age.",
+      sameAge: (name: string) =>
+        `The same age means that a 10-year-old ${name} is compared with all 10-year-old cars, because older cars fail more often.`,
       averageCar: (averageShare: string) => `Average car of the same age: ${averageShare}`,
-      open: (name: string) => `Open the ${name}`,
+      open: (name: string) => `See all ${name} results`,
     },
     age: {
+      hint: "Failures by age",
       heading: "How often the average car fails at each age",
       description: (years: string) => `All passenger cars in Estonia, ${years}.`,
       age: (age: number) => `${age} years old`,
       axis: "Age of the car in years",
+      results: (vehicles: string) => `${vehicles} inspection results`,
+      faults: "Share of these cars with the fault",
       failed: (age: number, failureRate: string) => `${age} years old: ${failureRate} failed`,
     },
     noMatch: (query: string) => `Nothing with enough inspections matches “${query}”.`,

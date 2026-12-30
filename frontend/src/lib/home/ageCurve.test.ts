@@ -2,9 +2,9 @@ import { expect, test } from "vitest";
 import { areaPath, gridRates, linePath, pointAt, shownAges } from "./ageCurve";
 
 const ages = [
-  { age: 4, vehicles: 500, failureRate: 0 },
-  { age: 5, vehicles: 500, failureRate: 0.1 },
-  { age: 6, vehicles: 500, failureRate: 0.2 },
+  { age: 4, vehicles: 500, failureRate: 0, faultGroups: [] },
+  { age: 5, vehicles: 500, failureRate: 0.1, faultGroups: [] },
+  { age: 6, vehicles: 500, failureRate: 0.2, faultGroups: [] },
 ];
 const size = { width: 200, height: 100, highestRate: 0.2 };
 
@@ -25,11 +25,11 @@ test("draws the line and the area under it", () => {
 });
 
 test("leaves out cars older than 30", () => {
-  const old = { age: 31, vehicles: 500, failureRate: 0.2 };
+  const old = { age: 31, vehicles: 500, failureRate: 0.2, faultGroups: [] };
 
   expect(shownAges([...ages, old])).toEqual(ages);
 });
 
 test("draws a grid line above the highest rate", () => {
-  expect(gridRates([{ age: 25, vehicles: 500, failureRate: 0.25 }])).toHaveLength(4);
+  expect(gridRates([{ age: 25, vehicles: 500, failureRate: 0.25, faultGroups: [] }])).toHaveLength(4);
 });

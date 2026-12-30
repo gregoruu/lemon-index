@@ -6,6 +6,7 @@ import static org.mockito.BDDMockito.given;
 import java.util.List;
 
 import ee.lemonindex.statistics.model.AgeFailureRate;
+import ee.lemonindex.statistics.model.AgeFaultShare;
 import ee.lemonindex.statistics.model.AverageCar;
 import ee.lemonindex.statistics.service.AverageCarService;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,8 @@ class AverageCarControllerTests {
 
 	@Test
 	void returnsTheFailureRateOfEachAge() {
-		AgeFailureRate eight = new AgeFailureRate(8, 400, 0.1);
+		AgeFaultShare brakes = new AgeFaultShare("1", 0.05);
+		AgeFailureRate eight = new AgeFailureRate(8, 400, 0.1, List.of(brakes));
 		AverageCar averageCar = new AverageCar(List.of(2024, 2025), List.of(eight));
 		given(averageCarService.averageCar()).willReturn(averageCar);
 
@@ -36,7 +38,7 @@ class AverageCarControllerTests {
 		assertThat(result).bodyJson().isStrictlyEqualTo("""
 				{
 				  "years": [2024, 2025],
-				  "ages": [{ "age": 8, "vehicles": 400, "failureRate": 0.1 }]
+				  "ages": [{ "age": 8, "vehicles": 400, "failureRate": 0.1, "faultGroups": [{ "code": "1", "share": 0.05 }] }]
 				}
 				""");
 	}
