@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type PointerEvent, useId, useRef, useState } from "react";
+import { isPageGliding, movePageBy } from "@/components/motion/pageScroll";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import type { AgeFailureRate } from "@/lib/api/models";
 import { formatPercent } from "@/lib/format";
@@ -21,6 +22,7 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
   const texts = strings.home.age;
   const lastIndex = ages.length - 1;
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [scrolledTo, setScrolledTo] = useState(lastIndex);
   const [pointedTo, setPointedTo] = useState<number>();
   const position = pointedTo ?? scrolledTo;
@@ -28,11 +30,30 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
 
   useGSAP(
     () => {
-      let drawnTo = 0;
+      let isDrawn = false;
+      let isReleased = false;
 
       function drawTo({ progress }: ScrollTrigger) {
-        drawnTo = Math.max(drawnTo, Math.min(1, progress / 0.9) * lastIndex);
-        setScrolledTo(drawnTo);
+        const part = Math.min(1, progress / 0.9);
+        isDrawn = isDrawn || part === 1;
+        setScrolledTo(isDrawn ? lastIndex : part * lastIndex);
+      }
+
+      function releasePage() {
+        const section = sectionRef.current;
+        const stage = stageRef.current;
+        if (!isDrawn || isReleased || !section || !stage) {
+          return;
+        }
+        isReleased = true;
+        const page = document.documentElement;
+        page.style.overflowAnchor = "none";
+        const before = stage.getBoundingClientRect().top;
+        section.style.height = "100svh";
+        const after = stage.getBoundingClientRect().top;
+        movePageBy(after - before);
+        ScrollTrigger.refresh();
+        requestAnimationFrame(() => page.style.removeProperty("overflow-anchor"));
       }
 
       const media = gsap.matchMedia();
@@ -44,9 +65,14 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
           onUpdate: (trigger) => {
             setPointedTo(undefined);
             drawTo(trigger);
+            if (trigger.direction < 0 && isPageGliding()) {
+              queueMicrotask(releasePage);
+            }
           },
           onRefresh: drawTo,
         });
+        ScrollTrigger.addEventListener("scrollEnd", releasePage);
+        return () => ScrollTrigger.removeEventListener("scrollEnd", releasePage);
       });
     },
     { scope: sectionRef, dependencies: [lastIndex] },
@@ -54,7 +80,10 @@ export function AgeCurve({ ages, years }: AgeCurveProps) {
 
   return (
     <section ref={sectionRef} className="age-curve motion-safe:h-[180svh]">
-      <div className="top-0 flex flex-col justify-center gap-8 py-16 motion-safe:sticky motion-safe:h-svh">
+      <div
+        ref={stageRef}
+        className="top-0 flex flex-col justify-center gap-8 py-16 motion-safe:sticky motion-safe:h-svh"
+      >
         <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
           <div>
             <h2 className="display max-w-3xl text-[clamp(2rem,9vw,2.5rem)] sm:text-6xl">{texts.heading}</h2>

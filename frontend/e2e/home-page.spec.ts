@@ -175,3 +175,23 @@ test("draws the failure rate by age while scrolling", async ({ page }) => {
   await expect(rate).toHaveText("16.0%");
   await expect(section.getByRole("listitem").first()).toHaveText("4 years old: 4.0% failed");
 });
+
+test("scrolls straight past the drawn age chart on the way back up", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator(".age-curve");
+  const heading = section.getByRole("heading", { level: 2 });
+  const story = page.locator(".fault-story");
+  const viewportHeight = page.viewportSize()?.height ?? 0;
+  await story.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
+
+  await expect(section).toHaveCSS("height", `${viewportHeight}px`);
+  const storyTop = await story.evaluate((element) => element.getBoundingClientRect().top);
+  expect(Math.abs(storyTop)).toBeLessThan(2);
+
+  await page.evaluate((distance) => window.scrollBy(0, -distance), viewportHeight);
+  const before = await heading.boundingBox();
+  await page.evaluate(() => window.scrollBy(0, -200));
+  const after = await heading.boundingBox();
+  const moved = (after?.y ?? 0) - (before?.y ?? 0);
+  expect(moved).toBeCloseTo(200, 0);
+});
