@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Convoy } from "@/components/home/Convoy";
 import { InspectionRoad } from "@/components/home/InspectionRoad";
-import { useElementWidth } from "@/hooks/useElementWidth";
+import { useElementSize } from "@/hooks/useElementSize";
 import { usePrefersLessMotion } from "@/hooks/usePrefersLessMotion";
 import { convoyAtGate, convoysOnRoad, openingSeconds, roadOf, stillSeconds } from "@/lib/home/convoy";
 import { formatPercent } from "@/lib/format";
@@ -13,7 +13,7 @@ import type { LineCar } from "@/lib/home/inspectionLine";
 import { strings } from "@/strings";
 
 export function InspectionLine({ cars }: { cars: LineCar[] }) {
-  const { ref, width } = useElementWidth<HTMLDivElement>();
+  const { ref, width } = useElementSize<HTMLDivElement>();
   const road = useMemo(() => roadOf(width), [width]);
   const seconds = useMotionValue(0);
   const prefersStill = usePrefersLessMotion();
@@ -60,7 +60,7 @@ export function InspectionLine({ cars }: { cars: LineCar[] }) {
         type="button"
         aria-label={playing ? strings.home.line.pause : strings.home.line.play}
         onClick={() => setChosenToPlay(!playing)}
-        className="relative z-40 mx-auto -mt-26 mb-16 flex size-10 cursor-pointer items-center justify-center rounded-full bg-neutral-900 text-white transition outline-none hover:scale-105 hover:bg-neutral-700 focus-visible:ring-2 focus-visible:ring-chart-model focus-visible:ring-offset-2"
+        className="relative z-40 ml-auto -mt-26 mb-16 flex size-10 cursor-pointer items-center justify-center rounded-full bg-neutral-900 text-white transition outline-none hover:scale-105 hover:bg-neutral-700 focus-visible:ring-2 focus-visible:ring-chart-model focus-visible:ring-offset-2"
       >
         {playing ? <PauseIcon /> : <PlayIcon />}
       </button>

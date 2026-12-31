@@ -3,9 +3,11 @@ package ee.lemonindex.statistics.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Year;
+import java.util.List;
 
 import ee.lemonindex.TestcontainersConfiguration;
 import ee.lemonindex.statistics.model.AgeFailureRate;
+import ee.lemonindex.statistics.model.AgeFaultShare;
 import ee.lemonindex.statistics.model.AverageCar;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,10 +41,14 @@ class AverageCarServiceTests {
 		insert("PASSAT", lastYear, 100, 30);
 		insert("GOLF", currentYear, 100, 90);
 
+		insertFaultTotal("1", 20);
+		insertFaultTotal("1.1", 15);
+
 		AverageCar averageCar = averageCarService.averageCar();
 
+		AgeFaultShare brakes = new AgeFaultShare("1", 0.1);
 		assertThat(averageCar.years()).containsExactly(lastYear);
-		assertThat(averageCar.ages()).containsExactly(new AgeFailureRate(8, 200, 0.2));
+		assertThat(averageCar.ages()).containsExactly(new AgeFailureRate(8, 200, 0.2, List.of(brakes)));
 	}
 
 	@Test
@@ -51,6 +57,17 @@ class AverageCarServiceTests {
 
 		assertThat(averageCar.years()).isEmpty();
 		assertThat(averageCar.ages()).isEmpty();
+	}
+
+	private void insertFaultTotal(String code, int vehiclesWithFault) {
+		jdbcClient.sql("""
+				insert into fault_count_total (inspection_year, code, vehicle_age, vehicles_with_fault)
+				values (:inspectionYear, :code, 8, :vehiclesWithFault)
+				""")
+			.param("inspectionYear", lastYear)
+			.param("code", code)
+			.param("vehiclesWithFault", vehiclesWithFault)
+			.update();
 	}
 
 	private void insert(String model, int inspectionYear, int vehicles, int failedVehicles) {

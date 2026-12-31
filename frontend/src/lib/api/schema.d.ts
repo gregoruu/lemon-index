@@ -149,8 +149,14 @@ export interface components {
             age: number;
             /** Format: double */
             failureRate: number;
+            faultGroups: components["schemas"]["AgeFaultShare"][];
             /** Format: int64 */
             vehicles: number;
+        };
+        AgeFaultShare: {
+            code: string;
+            /** Format: double */
+            share: number;
         };
         AverageCar: {
             ages: components["schemas"]["AgeFailureRate"][];

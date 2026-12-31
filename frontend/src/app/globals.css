@@ -59,6 +59,10 @@
     animation: page-enter 0.25s ease-out;
   }
 
+  .scroll-hint-arrow {
+    animation: scroll-hint 1.4s ease-in-out infinite;
+  }
+
   .rising-letter {
     animation: rising-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     animation-delay: calc(var(--letter) * 35ms);
@@ -70,6 +74,12 @@
 
   .ratio-interval {
     animation: ratio-interval 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes scroll-hint {
+  50% {
+    transform: translateY(4px);
   }
 }
 

@@ -4,6 +4,7 @@ import { InspectionLine } from "@/components/home/InspectionLine";
 import { InspectionRoad } from "@/components/home/InspectionRoad";
 import { ModelSearch } from "@/components/search/ModelSearch";
 import { FaultStory } from "@/components/home/FaultStory";
+import { ScrollHint } from "@/components/home/ScrollHint";
 import { RisingTitle } from "@/components/home/RisingTitle";
 import { bodyShapeOf } from "@/lib/car/bodyShape";
 import { inspectionYears, pageName } from "@/lib/model/modelPage";
@@ -39,9 +40,14 @@ export default async function Home() {
             <LineOfCars />
           </Suspense>
         </div>
+        <Suspense>
+          <HintOfAges />
+        </Suspense>
       </LemonBand>
       <Suspense>
         <AverageCarByAge />
+      </Suspense>
+      <Suspense>
         {summaries.length > 0 && <StoryOfFaults mostInspected={summaries[0]} />}
       </Suspense>
     </main>
@@ -72,6 +78,12 @@ async function StoryOfFaults({ mostInspected }: { mostInspected: ModelSummary })
       steps={steps}
     />
   );
+}
+
+async function HintOfAges() {
+  const averageCar = await getAverageCar();
+  const ages = shownAges(averageCar.ages);
+  return ages.length < 2 ? null : <ScrollHint href="#failures-by-age" />;
 }
 
 async function AverageCarByAge() {

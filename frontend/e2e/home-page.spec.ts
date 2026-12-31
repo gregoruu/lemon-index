@@ -146,7 +146,7 @@ test("tells why one model fails with a car that follows the scrolling", async ({
   await story.locator(".story-step").nth(1).scrollIntoViewIfNeeded();
   await expect(story.locator(".story-car canvas")).toBeVisible();
 
-  await story.getByRole("link", { name: "Open the Mitsubishi Outlander" }).click();
+  await story.getByRole("link", { name: "See all Mitsubishi Outlander results" }).click();
   await expect(page).toHaveURL("/models/mitsubishi/outlander");
 });
 
@@ -173,7 +173,7 @@ test("draws the failure rate by age while scrolling", async ({ page }) => {
   await section.evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
   await page.waitForTimeout(500);
   await expect(rate).toHaveText("16.0%");
-  await expect(section.getByRole("listitem").first()).toHaveText("4 years old: 4.0% failed");
+  await expect(section.getByRole("listitem").first()).toHaveText("4 years old: 4.0% failed, Brakes 2.0%, Lights and electrics 3.0%");
 });
 
 test("scrolls straight past the drawn age chart on the way back up", async ({ page }) => {
@@ -194,4 +194,17 @@ test("scrolls straight past the drawn age chart on the way back up", async ({ pa
   const after = await heading.boundingBox();
   const moved = (after?.y ?? 0) - (before?.y ?? 0);
   expect(moved).toBeCloseTo(200, 0);
+});
+
+test("points down to the age chart on a short screen", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/");
+  const hint = page.getByRole("link", { name: "Failures by age" });
+  await expect(hint).toBeInViewport({ ratio: 1 });
+
+  await hint.click();
+
+  const heading = page.locator(".age-curve").getByRole("heading", { level: 2 });
+  await expect(heading).toBeInViewport();
+  await expect(hint).not.toBeInViewport();
 });
